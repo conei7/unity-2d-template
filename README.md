@@ -6,7 +6,7 @@ Unity 2Dゲームをすばやく作り始めるための個人用テンプレー
 
 ## 動作環境
 
-- Unity `6000.5.5f1`
+- Unity `6000.6.9f1`
 - Universal Render Pipeline（2D Renderer）
 - Input System
 - TextMesh Pro
