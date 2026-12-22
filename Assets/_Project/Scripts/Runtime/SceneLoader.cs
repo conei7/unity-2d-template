@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Unity2DTemplate
 {
@@ -13,8 +12,7 @@ namespace Unity2DTemplate
                 return;
             }
 
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(sceneName);
+            ScreenFader.LoadScene(sceneName);
         }
     }
 }

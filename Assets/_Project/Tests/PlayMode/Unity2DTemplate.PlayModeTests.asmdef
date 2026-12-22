@@ -2,7 +2,10 @@
   "name": "Unity2DTemplate.PlayModeTests",
   "rootNamespace": "Unity2DTemplate.Tests.PlayMode",
   "references": [
-    "Unity2DTemplate.Runtime"
+    "Unity2DTemplate.Runtime",
+    "Unity.InputSystem",
+    "Unity.InputSystem.TestFramework",
+    "Unity.TextMeshPro"
   ],
   "optionalUnityReferences": [
     "TestAssemblies"

@@ -18,8 +18,9 @@ Unity 2Dゲームをすばやく作り始めるための個人用テンプレー
 2. Unity Hubでリポジトリ直下を開きます。
 3. [Title.unity](Assets/_Project/Scenes/Title.unity)を開き、Playして一通りの画面を確認します。
 4. Player SettingsのCompany Name、Product Name、Package Nameを変更します。
-5. `Title`、`Game`、`Result`の仮テキストとゲーム部分を作品用に置き換えます。
-6. 不要な任意機能は、後述の「機能を外す」を参考に削除します。
+5. [画面の見た目](#画面の見た目)を選び、色や文字の大きさを作品に合わせます。
+6. `Title`、`Game`、`Result`の仮テキストとゲーム部分を作品用に置き換えます。
+7. 不要な任意機能は、後述の「機能を外す」を参考に削除します。
 
 `Library`、`Temp`、`Logs`、`UserSettings`などの生成フォルダは
 Gitで管理しません。
@@ -45,7 +46,7 @@ Assets/
    ├─ Art/             # Sprite、Animationなど
    ├─ Audio/           # BGM、SE、AudioMixer
    ├─ Data/            # ScriptableObjectのゲームデータ
-   ├─ Prefabs/         # 共通Prefab
+   ├─ Prefabs/         # 共通Prefab（ボタンや行はUI/）
    ├─ Resources/       # Noto Sans JPなどの共有アセット
    ├─ Scenes/          # 基本フローと任意機能のScene
    ├─ Scripts/
@@ -69,7 +70,7 @@ Title ──> Game ──> Result ──> Title
          └──> Gallery
 ```
 
-- `Title`：ゲーム開始、任意機能、終了
+- `Title`：ゲーム開始、記録（`Extras`）、設定、終了
 - `Game`：ゲーム本編の差し替え先
 - `Result`：リザルト画面の差し替え先
 - `Extras`：任意機能へ移動するハブ
@@ -81,6 +82,45 @@ Title ──> Game ──> Result ──> Title
 遷移先はBuild Settingsの番号ではなく、
 `SceneLoader.LoadScene(string)`へシーン名を明示して指定します。
 新しいシーンを追加した場合は、Build Settingsにも忘れず追加してください。
+
+## 画面の見た目
+
+色・文字の大きさ・角の丸みは`Assets/_Project/Data/UiThemes/`の設定ファイルにまとめています。
+値を変えると、この設定につないだ画面がすべて変わります。
+今つながっているのはタイトルと設定の2画面です。
+
+`Night`（夜）、`Paper`（紙）、`Pop`（ポップ）の3種類があります。
+`Tools > Unity 2D Template > 画面の見た目`で切り替えます。Play中でも切り替わります。
+
+自分の配色を足すときは次の順に作業します。
+
+1. 3種類のどれかを複製して値を変えます。
+2. `Assets/_Project/Resources/UiThemeSettings.asset`の`Theme`へ設定します。
+3. EditModeのテストを実行します。文字と背景の明るさの比が4.5未満だと失敗します。
+
+ボタンの音は`UiThemeSettings.asset`に設定します。空のままなら鳴りません。
+
+### 共通プレハブ
+
+`Assets/_Project/Prefabs/UI/`にあります。
+
+- `MenuButton`：ボタン
+- `SliderRow`：名前・スライダー・数字の行
+- `ListRow`：名前と値だけの行
+- `HelpFooter`：選んだ項目の説明を画面の下に出す1行
+- `ScreenFader`：シーンを替えるときのフェード
+
+ボタンや行を並べた親に`UiMenu`を付けると、最初の項目が選ばれます。
+上下キーで移動でき、端まで行くと反対の端へ回ります。
+項目を増減したときや押せるかどうかを変えたときは`UiMenu.Rebuild()`を呼びます。
+
+新しく置いた文字や絵には、次のコンポーネントを付けて設定につなぎます。
+
+- `ThemedColor`：色
+- `ThemedTextSize`：文字の大きさ
+- `ThemedCorner`：角の丸み
+
+文字のマテリアルには`NotoSansJP-UI`を選びます。元の書体が細いので線を太めにしてあります。
 
 ## 新しいシーンを作る
 
@@ -104,12 +144,16 @@ Title ──> Game ──> Result ──> Title
 sceneLoader.LoadScene("Game");
 ```
 
+`Title`に置いた`ScreenFader`は全シーンに残り、`SceneLoader`の移動をフェードでつなぎます。
+`Title`を通らずに途中のシーンからPlayしたときは、フェードなしで切り替わります。
+
 Titleの終了ボタンは確認後に`Application.Quit()`を呼びます。
 Unity Editorでは終了せず、ビルドしたゲームで動作します。
 
 ## 設定画面と音声
 
-どのシーンでも`Esc`で設定画面を開閉できます。
+どのシーンでも`Esc`で設定画面を開閉できます。タイトルでは「設定」ボタンからも開けます。
+「タイトルへ戻る」はタイトル画面では隠れます。
 設定画面を開いている間は`Time.timeScale`が0になります。
 
 `AudioManager`はBGMとSEの再生、AudioMixerの音量、音量設定の保存を担当します。
@@ -230,7 +274,10 @@ EditorでPlayしたときに生成された文字Atlasは、Play終了後に自�
 `Assets/_Project/Tests/`にテンプレートのスモークテストがあります。
 
 - EditMode：Build Settingsの基本シーンと、シーン内のMissing Scriptを確認する
+- EditMode：配色ごとに文字と背景の明るさの比を測る
+- EditMode：タイトルと設定の文字が見た目の設定につながっているかを確認する
 - PlayMode：Build Settingsで有効な全シーンを実際に順番にロードする
+- PlayMode：タイトルと設定を仮想のキーボードとマウスで操作する
 
 Unityの`Window > General > Test Runner`からEditMode、PlayModeを実行できます。
 テンプレートを複製した直後と、共通シーンやPrefabを変更した後に実行してください。

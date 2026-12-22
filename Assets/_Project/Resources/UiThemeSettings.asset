@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f17b2eaea355f43bef1bf11609e82c, type: 3}
+  m_Name: UiThemeSettings
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.UiThemeSettings
+  theme: {fileID: 11400000, guid: 6834ec42b7f9d5d4eb61c974d8bc2332, type: 2}
+  selectSound: {fileID: 0}
+  submitSound: {fileID: 0}

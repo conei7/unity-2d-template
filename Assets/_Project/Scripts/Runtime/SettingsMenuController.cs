@@ -1,14 +1,14 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace Unity2DTemplate
 {
     public sealed class SettingsMenuController : MonoBehaviour
     {
-        [SerializeField] private GameObject settingsPanel;
-        [SerializeField] private Slider bgmSlider;
-        [SerializeField] private Slider seSlider;
+        [SerializeField] private UiPanelFade settingsPanel;
+        [SerializeField] private UiSliderRow bgmRow;
+        [SerializeField] private UiSliderRow seRow;
+        [SerializeField, Tooltip("タイトル画面では隠す")] private GameObject returnToTitleButton;
         [SerializeField] private ConfirmationDialog confirmationDialog;
         [SerializeField] private SceneLoader sceneLoader;
         [SerializeField] private string titleSceneName = "Title";
@@ -20,7 +20,12 @@ namespace Unity2DTemplate
         {
             if (settingsPanel != null)
             {
-                settingsPanel.SetActive(false);
+                settingsPanel.HideNow();
+            }
+
+            if (returnToTitleButton != null)
+            {
+                returnToTitleButton.SetActive(gameObject.scene.name != titleSceneName);
             }
         }
 
@@ -31,6 +36,11 @@ namespace Unity2DTemplate
 
         private void Update()
         {
+            if (ScreenFader.IsLeaving)
+            {
+                return;
+            }
+
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (confirmationDialog != null && confirmationDialog.IsOpen)
@@ -65,8 +75,8 @@ namespace Unity2DTemplate
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             isOpen = true;
-            settingsPanel.SetActive(true);
             RefreshSliders();
+            settingsPanel.Open();
         }
 
         public void Close()
@@ -77,7 +87,7 @@ namespace Unity2DTemplate
             }
 
             isOpen = false;
-            settingsPanel.SetActive(false);
+            settingsPanel.Close();
             Time.timeScale = previousTimeScale;
             AudioManager.Instance?.SaveVolumeSettings();
         }
@@ -113,8 +123,8 @@ namespace Unity2DTemplate
                 return;
             }
 
-            bgmSlider?.SetValueWithoutNotify(AudioManager.Instance.BgmVolume);
-            seSlider?.SetValueWithoutNotify(AudioManager.Instance.SeVolume);
+            bgmRow?.SetValueWithoutNotify(AudioManager.Instance.BgmVolume);
+            seRow?.SetValueWithoutNotify(AudioManager.Instance.SeVolume);
         }
 
         private void OnDestroy()
@@ -127,7 +137,9 @@ namespace Unity2DTemplate
 
         private void ReturnToTitle()
         {
-            Close();
+            // 画面が替わるまで開いたままにして、止めたゲームが動いて見えるのを防ぐ。
+            previousTimeScale = 1f;
+            AudioManager.Instance?.SaveVolumeSettings();
             sceneLoader?.LoadScene(titleSceneName);
         }
     }
