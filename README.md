@@ -10,7 +10,7 @@ Unity 2Dゲームをすばやく作り始めるための個人用テンプレー
 - Universal Render Pipeline（2D Renderer）
 - Input System
 - TextMesh Pro
-- [MCP for Unity](https://github.com/CoplayDev/unity-mcp) `v10.1.2`
+- [MCP for Unity](https://github.com/CoplayDev/unity-mcp) `v10.3.0`
 
 ## 新しいゲームを始める
 
