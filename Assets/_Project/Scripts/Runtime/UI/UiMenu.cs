@@ -27,7 +27,8 @@ namespace Unity2DTemplate
         /// <summary>この並びで今選んでいる項目。まだ無ければ null。</summary>
         public GameObject Current => lastSelected;
 
-        private bool IsFront => OpenMenus.Count > 0 && OpenMenus[OpenMenus.Count - 1] == this;
+        /// <summary>重ねて開いた中で一番手前か。操作を受けるのは手前の並びだけ。</summary>
+        public bool IsFront => OpenMenus.Count > 0 && OpenMenus[OpenMenus.Count - 1] == this;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetOpenMenus()

@@ -3,6 +3,7 @@
   "rootNamespace": "Unity2DTemplate",
   "references": [
     "Unity.InputSystem",
+    "Unity.InputSystem.ForUI",
     "Unity.TextMeshPro"
   ]
 }

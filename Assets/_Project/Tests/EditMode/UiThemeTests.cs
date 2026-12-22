@@ -11,8 +11,6 @@ namespace Unity2DTemplate.Tests.EditMode
     public sealed class UiThemeTests
     {
         private const float ReadableRatio = 4.5f;
-        private const string TitleScenePath = "Assets/_Project/Scenes/Title.unity";
-        private const string SettingsPrefabPath = "Assets/_Project/Prefabs/SettingsMenu.prefab";
 
         private static IEnumerable<TestCaseData> TextPairs()
         {
@@ -22,7 +20,9 @@ namespace Unity2DTemplate.Tests.EditMode
                 (UiColorRole.Text, UiColorRole.Panel),
                 (UiColorRole.SubText, UiColorRole.Background),
                 (UiColorRole.SubText, UiColorRole.Panel),
-                (UiColorRole.OnAccent, UiColorRole.Accent)
+                (UiColorRole.OnAccent, UiColorRole.Accent),
+                (UiColorRole.Accent, UiColorRole.Background),
+                (UiColorRole.Text, UiColorRole.Line)
             };
 
             foreach (string guid in AssetDatabase.FindAssets("t:UiTheme"))
@@ -53,35 +53,42 @@ namespace Unity2DTemplate.Tests.EditMode
         }
 
         [Test]
-        public void TitleTextsFollowTheTheme()
+        public void SceneTextsFollowTheTheme()
         {
-            var scene = EditorSceneManager.OpenPreviewScene(TitleScenePath);
-            try
+            foreach (EditorBuildSettingsScene entry in EditorBuildSettings.scenes.Where(entry => entry.enabled))
             {
-                GameObject canvas = scene.GetRootGameObjects().Single(root => root.name == "UI Canvas");
-                AssertTextsFollowTheTheme(canvas.transform);
-            }
-            finally
-            {
-                EditorSceneManager.ClosePreviewScene(scene);
+                var scene = EditorSceneManager.OpenPreviewScene(entry.path);
+                try
+                {
+                    AssertTextsFollowTheTheme(
+                        entry.path,
+                        scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<TMP_Text>(true)));
+                }
+                finally
+                {
+                    EditorSceneManager.ClosePreviewScene(scene);
+                }
             }
         }
 
         [Test]
-        public void SettingsTextsFollowTheTheme()
+        public void PrefabTextsFollowTheTheme()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SettingsPrefabPath);
-            AssertTextsFollowTheTheme(prefab.transform.Find("Settings Panel"));
+            string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project/Prefabs" });
+            foreach (string path in guids.Select(AssetDatabase.GUIDToAssetPath))
+            {
+                AssertTextsFollowTheTheme(
+                    path,
+                    AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<TMP_Text>(true));
+            }
         }
 
-        private static void AssertTextsFollowTheTheme(Transform root)
+        private static void AssertTextsFollowTheTheme(string place, IEnumerable<TMP_Text> labels)
         {
-            TMP_Text[] labels = root.GetComponentsInChildren<TMP_Text>(true);
-            Assert.That(labels, Is.Not.Empty);
             foreach (TMP_Text label in labels)
             {
-                Assert.That(label.GetComponent<ThemedColor>(), Is.Not.Null, $"{label.name} の色が設定につながっていない");
-                Assert.That(label.GetComponent<ThemedTextSize>(), Is.Not.Null, $"{label.name} の大きさが設定につながっていない");
+                Assert.That(label.GetComponent<ThemedColor>(), Is.Not.Null, $"{place} の {label.name} の色が設定につながっていない");
+                Assert.That(label.GetComponent<ThemedTextSize>(), Is.Not.Null, $"{place} の {label.name} の大きさが設定につながっていない");
             }
         }
     }

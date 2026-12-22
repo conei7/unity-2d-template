@@ -2,9 +2,6 @@ using System.Collections;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -12,56 +9,10 @@ using UnityEngine.UI;
 namespace Unity2DTemplate.Tests.PlayMode
 {
     /// <summary>タイトルと設定を、仮想のキーボードとマウスで操作して確かめる。</summary>
-    public sealed class TitleAndSettingsTests
+    public sealed class TitleAndSettingsTests : ScreenTestBase
     {
-        private const float LongEnough = 3f;
-
-        private readonly InputTestFixture input = new InputTestFixture();
-        private Keyboard keyboard;
-        private Mouse mouse;
-        private float bgmVolume;
-        private float seVolume;
-
-        private static string SelectedLabel
-        {
-            get
-            {
-                GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-                if (selected == null)
-                {
-                    return "(なし)";
-                }
-
-                var row = selected.GetComponentInParent<UiSliderRow>();
-                return (row != null ? row.gameObject : selected).GetComponentInChildren<TMP_Text>().text;
-            }
-        }
-
         private static GameObject SettingsPanel =>
             Object.FindAnyObjectByType<SettingsMenuController>().transform.Find("Settings Panel").gameObject;
-
-        [UnitySetUp]
-        public IEnumerator SetUp()
-        {
-            input.Setup();
-            keyboard = InputSystem.AddDevice<Keyboard>();
-            mouse = InputSystem.AddDevice<Mouse>();
-            yield return SceneManager.LoadSceneAsync("Title");
-            yield return null;
-            yield return null;
-            bgmVolume = AudioManager.Instance.BgmVolume;
-            seVolume = AudioManager.Instance.SeVolume;
-        }
-
-        [UnityTearDown]
-        public IEnumerator TearDown()
-        {
-            AudioManager.Instance.SetBgmVolume(bgmVolume);
-            AudioManager.Instance.SetSeVolume(seVolume);
-            Time.timeScale = 1f;
-            yield return null;
-            input.TearDown();
-        }
 
         [UnityTest]
         public IEnumerator KeyboardMovesThroughTitleAndWrapsAround()
@@ -225,48 +176,6 @@ namespace Unity2DTemplate.Tests.PlayMode
             {
                 settings.Use(original);
                 Object.Destroy(other);
-            }
-        }
-
-        private IEnumerator Press(ButtonControl key)
-        {
-            input.Press(key);
-            yield return null;
-            input.Release(key);
-            yield return null;
-        }
-
-        private IEnumerator Click()
-        {
-            input.Press(mouse.leftButton);
-            yield return null;
-            input.Release(mouse.leftButton);
-            yield return null;
-        }
-
-        private IEnumerator MoveMouse(Vector2 point)
-        {
-            input.Set(mouse.position, point - new Vector2(4f, 0f));
-            yield return null;
-            input.Set(mouse.position, point);
-            yield return null;
-            yield return null;
-        }
-
-        private static Vector2 ScreenPoint(GameObject target, float horizontal)
-        {
-            var rect = (RectTransform)target.transform;
-            var local = new Vector2(Mathf.Lerp(rect.rect.xMin, rect.rect.xMax, horizontal), rect.rect.center.y);
-            return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(local));
-        }
-
-        private static IEnumerator WaitUntil(System.Func<bool> condition)
-        {
-            float limit = Time.realtimeSinceStartup + LongEnough;
-            while (!condition())
-            {
-                Assert.That(Time.realtimeSinceStartup, Is.LessThan(limit), "時間内に終わらなかった");
-                yield return null;
             }
         }
     }

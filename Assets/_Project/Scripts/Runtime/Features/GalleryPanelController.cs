@@ -16,6 +16,7 @@ namespace Unity2DTemplate.Features
         [SerializeField] private TMP_Text detailTitle;
         [SerializeField] private TMP_Text detailCreator;
         [SerializeField] private TMP_Text detailDescription;
+        [SerializeField] private GameObject audioButton;
         [SerializeField] private TMP_Text audioButtonLabel;
         [SerializeField] private Slider audioProgress;
         [SerializeField] private AudioSource audioSource;
@@ -102,7 +103,7 @@ namespace Unity2DTemplate.Features
         {
             currentEntry = entry;
             detailTitle.text = entry.title;
-            detailCreator.text = $"by {entry.creator}";
+            detailCreator.text = $"制作 {entry.creator}";
             detailDescription.text = entry.description;
 
             if (detailImage != null)
@@ -118,9 +119,9 @@ namespace Unity2DTemplate.Features
                 audioProgress.SetValueWithoutNotify(0f);
             }
 
-            if (audioButtonLabel != null)
+            if (audioButton != null)
             {
-                audioButtonLabel.transform.parent.gameObject.SetActive(entry.audioClip != null);
+                audioButton.SetActive(entry.audioClip != null);
             }
 
             detailRoot.SetActive(true);

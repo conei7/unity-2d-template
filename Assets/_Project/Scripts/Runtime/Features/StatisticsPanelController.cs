@@ -1,5 +1,4 @@
 using System;
-using TMPro;
 using UnityEngine;
 
 namespace Unity2DTemplate.Features
@@ -8,7 +7,6 @@ namespace Unity2DTemplate.Features
     {
         [SerializeField] private StatisticsCatalog catalog;
         [SerializeField] private StatisticRowView[] rows;
-        [SerializeField] private TMP_Text capacityText;
 
         private bool hasWarnedAboutCapacity;
 
@@ -42,20 +40,12 @@ namespace Unity2DTemplate.Features
             {
                 StatisticDefinition definition = catalog.Definitions[index];
                 double value = GameProfile.Instance?.GetStatistic(definition.id) ?? 0d;
-                rows[index].Bind(
-                    definition.label,
-                    FormatValue(value, definition),
-                    index % 2 != 0);
+                rows[index].Bind(definition.label, FormatValue(value, definition));
             }
 
             for (int index = visibleCount; index < rows.Length; index++)
             {
                 rows[index].Hide();
-            }
-
-            if (capacityText != null)
-            {
-                capacityText.text = $"{visibleCount} / {catalog.Definitions.Count}";
             }
 
             if (!hasWarnedAboutCapacity && catalog.Definitions.Count > rows.Length)

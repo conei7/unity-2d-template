@@ -6,6 +6,22 @@ namespace Unity2DTemplate
     {
         [SerializeField] private ConfirmationDialog confirmationDialog;
 
+        private void Awake()
+        {
+            // ブラウザではゲームの側から画面を閉じられない。
+            if (Application.platform != RuntimePlatform.WebGLPlayer)
+            {
+                return;
+            }
+
+            gameObject.SetActive(false);
+            UiMenu menu = GetComponentInParent<UiMenu>(true);
+            if (menu != null)
+            {
+                menu.Rebuild();
+            }
+        }
+
         public void RequestQuit()
         {
             if (confirmationDialog == null)
@@ -16,7 +32,7 @@ namespace Unity2DTemplate
 
             confirmationDialog.Show(
                 "ゲームを終了しますか？",
-                "タイトル画面を閉じます。",
+                "記録は保存されます。",
                 Quit);
         }
 

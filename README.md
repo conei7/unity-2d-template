@@ -72,8 +72,8 @@ Title ──> Game ──> Result ──> Title
 
 - `Title`：ゲーム開始、記録（`Extras`）、設定、終了
 - `Game`：ゲーム本編の差し替え先
-- `Result`：リザルト画面の差し替え先
-- `Extras`：任意機能へ移動するハブ
+- `Result`：結果の画面。スコアの数字は仮の値なので作品に合わせて差し替える
+- `Extras`：記録の画面。統計などの任意機能へ移動する
 - `Credits`：クレジット
 - `Statistics`：統計
 - `Achievements`：実績
@@ -87,9 +87,9 @@ Title ──> Game ──> Result ──> Title
 
 色・文字の大きさ・角の丸みは`Assets/_Project/Data/UiThemes/`の設定ファイルにまとめています。
 値を変えると、この設定につないだ画面がすべて変わります。
-今つながっているのはタイトルと設定の2画面です。
+タイトルから確認ダイアログまで、すべての画面がつながっています。
 
-`Night`（夜）、`Paper`（紙）、`Pop`（ポップ）の3種類があります。
+`Night`（夜）、`Paper`（紙）、`Pop`（ポップ）の3種類があります。標準は夜です。
 `Tools > Unity 2D Template > 画面の見た目`で切り替えます。Play中でも切り替わります。
 
 自分の配色を足すときは次の順に作業します。
@@ -106,7 +106,10 @@ Title ──> Game ──> Result ──> Title
 
 - `MenuButton`：ボタン
 - `SliderRow`：名前・スライダー・数字の行
-- `ListRow`：名前と値だけの行
+- `ListRow`：名前と値だけの行（統計で使う）
+- `AchievementRow`：実績の行
+- `CreditSection`：クレジットの1区切り
+- `GalleryRow`：ギャラリーの行
 - `HelpFooter`：選んだ項目の説明を画面の下に出す1行
 - `ScreenFader`：シーンを替えるときのフェード
 
@@ -116,7 +119,7 @@ Title ──> Game ──> Result ──> Title
 
 新しく置いた文字や絵には、次のコンポーネントを付けて設定につなぎます。
 
-- `ThemedColor`：色
+- `ThemedColor`：色と透け具合
 - `ThemedTextSize`：文字の大きさ
 - `ThemedCorner`：角の丸み
 
@@ -156,6 +159,9 @@ Unity Editorでは終了せず、ビルドしたゲームで動作します。
 「タイトルへ戻る」はタイトル画面では隠れます。
 設定画面を開いている間は`Time.timeScale`が0になります。
 
+`Game`では同じ画面をポーズとして使います。見出しとボタンの文字だけをシーンの側で変えています。
+ゲーム用のシーンを増やすときは、`Game`の`SettingsMenu`を複製すると同じ文字になります。
+
 `AudioManager`はBGMとSEの再生、AudioMixerの音量、音量設定の保存を担当します。
 
 ```csharp
@@ -183,6 +189,7 @@ confirmationDialog.Show(
 - 初期選択は安全側の「いいえ」です。
 - `SettingsMenu.prefab`にはあらかじめ組み込み済みです。
 - Settings Menuから表示した場合は、`Esc`でもキャンセルできます。
+- 本文は2行まで入ります。
 
 ## 統計・実績・ギャラリーの保存
 
@@ -205,8 +212,8 @@ GameProfile.Instance.UnlockGalleryEntry("ending_art");
 1. `Assets/_Project/Data/Features/StatisticsCatalog.asset`を開きます。
 2. 一意で変更しない文字列ID、表示名、表示形式を追加します。
 3. ゲーム中の必要なタイミングで`GameProfile`の記録APIを呼びます。
-4. 表示件数が既存の行数を超える場合は、`Statistics`シーンでRowを複製し、
-   `StatisticsPanelController`のRows配列へ登録します。
+4. 行が足りなくなったら`Statistics`シーンの`Menu`でRowを複製します。
+   複製した行は`StatisticsPanelController`のRows配列へ登録します。6行まで画面に収まります。
 
 表示形式は整数、小数、時間から選択できます。
 
@@ -215,7 +222,8 @@ GameProfile.Instance.UnlockGalleryEntry("ending_art");
 1. `Assets/_Project/Data/Features/AchievementCatalog.asset`を開きます。
 2. 一意で変更しない文字列ID、タイトル、説明、アイコンを追加します。
 3. 達成条件を満たした場所で`UnlockAchievement(id)`を呼びます。
-4. 表示件数が増えた場合は、`Achievements`シーンでRowを複製して配列へ登録します。
+4. 表示件数が増えた場合は、`Achievements`シーンの`Menu`でRowを複製して配列へ登録します。
+   4行まで画面に収まります。
 
 実績解除時は`SettingsMenu.prefab`内のトーストが表示されます。
 
@@ -225,7 +233,8 @@ GameProfile.Instance.UnlockGalleryEntry("ending_art");
 2. ID、タイトル、制作者、説明、画像、音声を設定します。
 3. 最初から表示する項目は`Unlocked By Default`を有効にします。
 4. 条件付き項目は`UnlockGalleryEntry(id)`で解除します。
-5. 項目数が増えた場合は、`Gallery`シーンでSlotを複製して配列へ登録します。
+5. 項目数が増えた場合は、`Gallery`シーンの`Menu`でSlotを複製して配列へ登録します。
+   4件まで画面に収まります。
 
 画像表示と音声再生は同じ項目に設定できます。ギャラリー音声はSEの
 AudioMixerグループへ出力されます。
@@ -233,12 +242,13 @@ AudioMixerグループへ出力されます。
 ## クレジットを編集する
 
 `Assets/_Project/Data/Features/CreditsCatalog.asset`で、
-セクション名と本文を編集します。フォントのライセンス表記を消す場合は、
+セクション名と本文を編集します。画面に入りきらない分は、上下キーかマウスのホイールで送れます。
+フォントのライセンス表記を消す場合は、
 使用しているフォントのライセンス条件を先に確認してください。
 
 ## UIを増やすとき
 
-統計行、実績行、ギャラリーカードを増やす場合は、
+統計・実績・ギャラリーの行を増やす場合は、
 Unity Editor上で既存のRowまたはSlotを複製し、
 Controllerのシリアライズ配列へ追加してください。
 
@@ -269,15 +279,26 @@ EditorでPlayしたときに生成された文字Atlasは、Play終了後に自�
 フォントはSIL Open Font Licenseです。ライセンスは
 `Assets/_Project/Resources/Fonts/NotoSansJP/OFL.txt`を参照してください。
 
+## ブラウザ版（WebGL）
+
+`Assets/WebGLTemplates/Fit16x9`を使って書き出します。最初から選んであります。
+
+- 狭い枠でも16:9のまま縮むので、画面の端が切れません。
+- 記録の保存場所をProduct Nameで分けます。同じサイトに置いた別のゲームの記録を消しません。
+- 公開したあとにProduct NameかURLを変えると、それまでの記録は引き継がれません。
+- タイトルの「終了」は表示しません。ゲームの側からブラウザを閉じられないためです。
+
+ひな形のまま書き出すと、どの作品も同じ保存場所になります。複製したら先にProduct Nameを変えてください。
+
 ## 自動テスト
 
 `Assets/_Project/Tests/`にテンプレートのスモークテストがあります。
 
 - EditMode：Build Settingsの基本シーンと、シーン内のMissing Scriptを確認する
 - EditMode：配色ごとに文字と背景の明るさの比を測る
-- EditMode：タイトルと設定の文字が見た目の設定につながっているかを確認する
+- EditMode：全シーンと共通Prefabの文字が見た目の設定につながっているかを確認する
 - PlayMode：Build Settingsで有効な全シーンを実際に順番にロードする
-- PlayMode：タイトルと設定を仮想のキーボードとマウスで操作する
+- PlayMode：すべての画面を仮想のキーボードとマウスで操作する
 
 Unityの`Window > General > Test Runner`からEditMode、PlayModeを実行できます。
 テンプレートを複製した直後と、共通シーンやPrefabを変更した後に実行してください。

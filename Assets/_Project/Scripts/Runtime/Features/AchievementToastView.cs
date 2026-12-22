@@ -10,7 +10,7 @@ namespace Unity2DTemplate.Features
     public sealed class AchievementToastView : MonoBehaviour
     {
         [SerializeField] private AchievementCatalog catalog;
-        [SerializeField] private GameObject toastRoot;
+        [SerializeField] private UiPanelFade toast;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private Image iconImage;
         [SerializeField, Min(0.1f)] private float visibleSeconds = 3f;
@@ -19,7 +19,10 @@ namespace Unity2DTemplate.Features
 
         private void Awake()
         {
-            toastRoot?.SetActive(false);
+            if (toast != null)
+            {
+                toast.HideNow();
+            }
         }
 
         private void Start()
@@ -38,10 +41,11 @@ namespace Unity2DTemplate.Features
             }
         }
 
-        private void Show(string id)
+        /// <summary>実績の通知を出す。達成したときは自動で呼ばれる。</summary>
+        public void Show(string id)
         {
             AchievementDefinition definition = catalog?.Find(id);
-            if (definition == null || toastRoot == null)
+            if (definition == null || toast == null)
             {
                 return;
             }
@@ -63,9 +67,9 @@ namespace Unity2DTemplate.Features
 
         private IEnumerator ShowRoutine()
         {
-            toastRoot.SetActive(true);
+            toast.Open();
             yield return new WaitForSecondsRealtime(visibleSeconds);
-            toastRoot.SetActive(false);
+            toast.Close();
             activeRoutine = null;
         }
     }

@@ -14,6 +14,7 @@ namespace Unity2DTemplate
         [SerializeField, Tooltip("ふだんの色")] private UiColorRole role = UiColorRole.Text;
         [SerializeField, Tooltip("選んだときに色を変える")] private bool changesWhenSelected;
         [SerializeField, Tooltip("選んだときの色")] private UiColorRole selectedRole = UiColorRole.Accent;
+        [SerializeField, Range(0f, 1f), Tooltip("濃さ。1 で透けない")] private float opacity = 1f;
 
         private Graphic graphic;
         private float selectedAmount;
@@ -40,7 +41,7 @@ namespace Unity2DTemplate
             Color normal = theme.GetColor(role);
             if (!changesWhenSelected)
             {
-                graphic.color = normal;
+                graphic.color = Fade(normal);
                 return;
             }
 
@@ -55,7 +56,13 @@ namespace Unity2DTemplate
                 selected = new Color(normal.r, normal.g, normal.b, 0f);
             }
 
-            graphic.color = Color.Lerp(normal, selected, selectedAmount);
+            graphic.color = Fade(Color.Lerp(normal, selected, selectedAmount));
+        }
+
+        private Color Fade(Color color)
+        {
+            color.a *= opacity;
+            return color;
         }
     }
 }

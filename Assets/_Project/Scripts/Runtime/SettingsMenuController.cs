@@ -112,7 +112,7 @@ namespace Unity2DTemplate
 
             confirmationDialog.Show(
                 "タイトルへ戻りますか？",
-                "保存されていない進行状況は失われます。",
+                "途中のゲームは続きから遊べません。",
                 ReturnToTitle);
         }
 

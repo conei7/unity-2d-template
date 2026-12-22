@@ -15,16 +15,16 @@ MonoBehaviour:
   definitions:
   - id: first_steps
     title: "\u306F\u3058\u3081\u306E\u4E00\u6B69"
-    description: "Game\u30B7\u30FC\u30F3\u3092\u521D\u3081\u3066\u958B\u59CB\u3059\u308B\u3002"
+    description: "\u30B2\u30FC\u30E0\u3092\u521D\u3081\u3066\u59CB\u3081\u308B"
     isSecret: 0
     icon: {fileID: 0}
   - id: first_clear
     title: "\u30B2\u30FC\u30E0\u30AF\u30EA\u30A2"
-    description: "Result\u30B7\u30FC\u30F3\u3078\u521D\u3081\u3066\u9032\u3080\u3002"
+    description: "\u30B2\u30FC\u30E0\u3092\u521D\u3081\u3066\u30AF\u30EA\u30A2\u3059\u308B"
     isSecret: 0
     icon: {fileID: 0}
   - id: extras_visited
     title: "\u5BC4\u308A\u9053"
-    description: "Extras\u753B\u9762\u3092\u958B\u304F\u3002"
+    description: "\u8A18\u9332\u306E\u753B\u9762\u3092\u958B\u304F"
     isSecret: 0
     icon: {fileID: 0}

@@ -1,5 +1,4 @@
-using System.Text;
-using TMPro;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Unity2DTemplate.Features
@@ -7,7 +6,10 @@ namespace Unity2DTemplate.Features
     public sealed class CreditsPanelController : MonoBehaviour
     {
         [SerializeField] private CreditsCatalog catalog;
-        [SerializeField] private TMP_Text bodyText;
+        [SerializeField, Tooltip("1区切り分のプレハブ")] private CreditSectionView sectionPrefab;
+        [SerializeField, Tooltip("区切りを並べる場所")] private Transform content;
+
+        private readonly List<CreditSectionView> views = new List<CreditSectionView>();
 
         private void OnEnable()
         {
@@ -16,39 +18,29 @@ namespace Unity2DTemplate.Features
 
         public void Refresh()
         {
-            if (bodyText == null)
+            foreach (CreditSectionView view in views)
             {
-                return;
+                Destroy(view.gameObject);
             }
 
+            views.Clear();
             if (catalog == null)
             {
-                bodyText.text = "CreditsCatalog is not assigned.";
+                Debug.LogWarning("CreditsCatalog が設定されていない", this);
                 return;
             }
 
-            var builder = new StringBuilder();
-            for (int sectionIndex = 0; sectionIndex < catalog.Sections.Count; sectionIndex++)
+            foreach (CreditSection section in catalog.Sections)
             {
-                CreditSection section = catalog.Sections[sectionIndex];
                 if (section == null)
                 {
                     continue;
                 }
 
-                if (builder.Length > 0)
-                {
-                    builder.AppendLine();
-                }
-
-                builder.AppendLine(section.heading);
-                for (int lineIndex = 0; lineIndex < section.lines.Count; lineIndex++)
-                {
-                    builder.Append("  ").AppendLine(section.lines[lineIndex]);
-                }
+                CreditSectionView view = Instantiate(sectionPrefab, content);
+                view.Bind(section);
+                views.Add(view);
             }
-
-            bodyText.text = builder.ToString().TrimEnd();
         }
     }
 }

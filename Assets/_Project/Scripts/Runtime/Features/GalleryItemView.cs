@@ -9,7 +9,7 @@ namespace Unity2DTemplate.Features
         [SerializeField] private Image thumbnailImage;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text creatorText;
-        [SerializeField] private GameObject lockedOverlay;
+        [SerializeField] private GameObject lockedMark;
 
         private GalleryEntryDefinition entry;
         private GalleryPanelController owner;
@@ -26,7 +26,7 @@ namespace Unity2DTemplate.Features
             isUnlocked = unlocked;
 
             titleText.text = unlocked ? definition.title : "???";
-            creatorText.text = unlocked ? $"by {definition.creator}" : "LOCKED";
+            creatorText.text = unlocked ? $"制作 {definition.creator}" : "まだ見られない";
 
             if (thumbnailImage != null)
             {
@@ -34,9 +34,9 @@ namespace Unity2DTemplate.Features
                 thumbnailImage.enabled = unlocked && definition.image != null;
             }
 
-            if (lockedOverlay != null)
+            if (lockedMark != null)
             {
-                lockedOverlay.SetActive(!unlocked);
+                lockedMark.SetActive(!unlocked);
             }
         }
 

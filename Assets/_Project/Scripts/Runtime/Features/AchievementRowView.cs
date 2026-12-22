@@ -10,7 +10,7 @@ namespace Unity2DTemplate.Features
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text descriptionText;
         [SerializeField] private TMP_Text statusText;
-        [SerializeField] private GameObject lockedOverlay;
+        [SerializeField, Tooltip("達成すると強調の色になる部品")] private ThemedColor[] unlockedColors;
 
         public void Bind(AchievementDefinition definition, bool unlocked, System.DateTime? unlockedAtUtc)
         {
@@ -18,11 +18,11 @@ namespace Unity2DTemplate.Features
 
             bool hideDetails = definition.isSecret && !unlocked;
             titleText.text = hideDetails ? "???" : definition.title;
-            descriptionText.text = hideDetails ? "条件は秘密です。" : definition.description;
+            descriptionText.text = hideDetails ? "条件は秘密" : definition.description;
             statusText.text = unlocked
                 ? unlockedAtUtc.HasValue
                     ? $"達成 {unlockedAtUtc.Value.ToLocalTime():yyyy/MM/dd}"
-                    : "達成済み"
+                    : "達成"
                 : "未達成";
 
             if (iconImage != null)
@@ -31,9 +31,9 @@ namespace Unity2DTemplate.Features
                 iconImage.enabled = !hideDetails && definition.icon != null;
             }
 
-            if (lockedOverlay != null)
+            foreach (ThemedColor color in unlockedColors)
             {
-                lockedOverlay.SetActive(!unlocked);
+                color.SetSelectedAmount(unlocked ? 1f : 0f);
             }
         }
 

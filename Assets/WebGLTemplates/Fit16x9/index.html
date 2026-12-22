@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <!--
+      16:9 を保ったまま、ウィンドウや iframe に収まる大きさで描くテンプレート。
+      Unity の既定のテンプレートは大きさが固定で、それより狭い枠では画面の端が切れる。余った所は黒い帯になる。
+    -->
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+      #unity-canvas {
+        position: absolute; inset: 0; margin: auto; display: block;
+        width: min(100vw, calc(100vh * 16 / 9));
+        height: min(100vh, calc(100vw * 9 / 16));
+        background: #10151f; outline: none;
+      }
+      #loading { position: fixed; left: 50%; top: 50%; width: 240px; height: 6px; margin: -3px 0 0 -120px; background: #33405a; }
+      #loading-fill { width: 0; height: 100%; background: #ffc857; }
+      #banner { position: fixed; left: 0; right: 0; top: 0; color: #fff; font: 14px sans-serif; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading"><div id="loading-fill"></div></div>
+    <div id="banner"></div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var banner = document.querySelector("#banner");
+
+      function unityShowBanner(msg, type) {
+        var div = document.createElement("div");
+        div.innerHTML = msg;
+        div.style.padding = "8px";
+        div.style.background = type == "error" ? "#b00020" : "#806000";
+        banner.appendChild(div);
+        if (type != "error") setTimeout(function () { banner.removeChild(div); }, 5000);
+      }
+
+      // Unity はどのゲームも記録を同じ名前のデータベース（/idbfs）に入れ、保存のたびに自分の知らないファイルを消す。
+      // 同じサイトに何本も置くと、別のタブで開いているゲームの記録まで消える。
+      // そこで、開く名前にゲーム名を足して保存場所を分ける。
+      try {
+        var openDatabase = indexedDB.open.bind(indexedDB);
+        indexedDB.open = function (name) {
+          var args = Array.prototype.slice.call(arguments);
+          if (name === "/idbfs") args[0] = name + "/" + {{{ JSON.stringify(PRODUCT_NAME) }}};
+          return openDatabase.apply(null, args);
+        };
+      } catch (e) {
+        console.warn("記録の保存場所を分けられませんでした", e);
+      }
+
+      var buildUrl = "Build";
+      var config = {
+        arguments: [],
+#if PROGRESSIVE_ASSET_LOADING
+        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+#endif
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: unityShowBanner,
+      };
+
+      var script = document.createElement("script");
+      script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      script.onload = function () {
+        var loading = document.querySelector("#loading");
+        var fill = document.querySelector("#loading-fill");
+        createUnityInstance(canvas, config, function (progress) {
+          fill.style.width = 100 * progress + "%";
+        }).then(function () {
+          loading.style.display = "none";
+          canvas.focus();
+        }).catch(function (message) {
+          alert(message);
+        });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
