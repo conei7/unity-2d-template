@@ -45,9 +45,14 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
 
             yield return Press(keyboard.downArrowKey);
-            Assert.That(SelectedLabel, Is.EqualTo("効果音"));
-            yield return Press(keyboard.downArrowKey);
-            Assert.That(SelectedLabel, Is.EqualTo("とじる"), "タイトルでは「タイトルへ戻る」を飛ばす");
+            foreach (string expected in new[] { "効果音", "画面のゆれ", "光を弱める", "全画面", "とじる" })
+            {
+                Assert.That(SelectedLabel, Is.EqualTo(expected), "タイトルでは「タイトルへ戻る」を飛ばす");
+                if (expected != "とじる")
+                {
+                    yield return Press(keyboard.downArrowKey);
+                }
+            }
 
             yield return Press(keyboard.enterKey);
             yield return WaitUntil(() => !SettingsPanel.activeSelf);
@@ -97,8 +102,9 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(SelectedLabel, Is.EqualTo("音楽"));
             Assert.That(Time.timeScale, Is.EqualTo(0f));
 
-            yield return Press(keyboard.downArrowKey);
-            yield return Press(keyboard.downArrowKey);
+            yield return Press(keyboard.upArrowKey);
+            Assert.That(SelectedLabel, Is.EqualTo("つづける"));
+            yield return Press(keyboard.leftArrowKey);
             Assert.That(SelectedLabel, Is.EqualTo("タイトルへ戻る"));
             yield return Press(keyboard.enterKey);
             yield return null;

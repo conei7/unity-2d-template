@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Unity2DTemplate.Features
@@ -6,9 +7,10 @@ namespace Unity2DTemplate.Features
     public sealed class StatisticsPanelController : MonoBehaviour
     {
         [SerializeField] private StatisticsCatalog catalog;
-        [SerializeField] private StatisticRowView[] rows;
+        [SerializeField, Tooltip("1行分のプレハブ")] private StatisticRowView rowPrefab;
+        [SerializeField, Tooltip("行を並べる場所")] private Transform content;
 
-        private bool hasWarnedAboutCapacity;
+        private readonly List<StatisticRowView> rows = new List<StatisticRowView>();
 
         private void OnEnable()
         {
@@ -30,31 +32,18 @@ namespace Unity2DTemplate.Features
 
         public void Refresh()
         {
-            if (catalog == null || rows == null)
+            if (catalog == null)
             {
+                Debug.LogWarning("StatisticsCatalog が設定されていない", this);
                 return;
             }
 
-            int visibleCount = Mathf.Min(catalog.Definitions.Count, rows.Length);
-            for (int index = 0; index < visibleCount; index++)
+            RowList.Resize(rows, catalog.Definitions.Count, rowPrefab, content);
+            for (int index = 0; index < rows.Count; index++)
             {
                 StatisticDefinition definition = catalog.Definitions[index];
                 double value = GameProfile.Instance?.GetStatistic(definition.id) ?? 0d;
                 rows[index].Bind(definition.label, FormatValue(value, definition));
-            }
-
-            for (int index = visibleCount; index < rows.Length; index++)
-            {
-                rows[index].Hide();
-            }
-
-            if (!hasWarnedAboutCapacity && catalog.Definitions.Count > rows.Length)
-            {
-                hasWarnedAboutCapacity = true;
-                Debug.LogWarning(
-                    $"Statistics panel has {rows.Length} rows for {catalog.Definitions.Count} definitions. " +
-                    "Duplicate a row in the scene and assign it to the array.",
-                    this);
             }
         }
 

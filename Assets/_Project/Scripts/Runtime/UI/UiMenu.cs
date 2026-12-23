@@ -8,6 +8,7 @@ namespace Unity2DTemplate
     /// <summary>
     /// ボタンや行の並びを、キーボードかゲームパッドだけで操作できるようにする。
     /// 開いたとき最初の項目を選び、端まで行くと反対の端へ回る。
+    /// HorizontalLayoutGroup で横に並べた項目どうしは、左右キーで移る。
     /// 「戻る」を押すと、決めておいた項目を押したのと同じになる。
     /// 重ねて開いたときは最後に開いた並びだけが動き、閉じると前の並びの同じ項目へ戻る。
     /// </summary>
@@ -18,7 +19,6 @@ namespace Unity2DTemplate
     {
         [SerializeField, Tooltip("最初に選ぶ項目。空なら先頭")] private Selectable first;
         [SerializeField, Tooltip("「戻る」で押す項目。空なら何も起きない")] private Selectable back;
-        [SerializeField, Tooltip("左右に並んでいる")] private bool horizontal;
 
         private static readonly List<UiMenu> OpenMenus = new List<UiMenu>();
 
@@ -102,19 +102,46 @@ namespace Unity2DTemplate
             GetComponentsInChildren(false, items);
             items.RemoveAll(item => !item.enabled || !item.IsInteractable());
 
-            for (int i = 0; i < items.Count; i++)
+            List<List<Selectable>> rows = SplitIntoRows();
+            for (int i = 0; i < rows.Count; i++)
             {
-                Selectable previous = items[(i + items.Count - 1) % items.Count];
-                Selectable next = items[(i + 1) % items.Count];
-                items[i].navigation = new Navigation
+                List<Selectable> row = rows[i];
+                List<Selectable> above = rows[(i + rows.Count - 1) % rows.Count];
+                List<Selectable> below = rows[(i + 1) % rows.Count];
+                for (int k = 0; k < row.Count; k++)
                 {
-                    mode = Navigation.Mode.Explicit,
-                    selectOnUp = horizontal ? null : previous,
-                    selectOnDown = horizontal ? null : next,
-                    selectOnLeft = horizontal ? previous : null,
-                    selectOnRight = horizontal ? next : null
-                };
+                    // 横の並びへ上下から入るときは右端を選ぶ。右端には「とじる」のような押しても困らない項目を置く。
+                    row[k].navigation = new Navigation
+                    {
+                        mode = Navigation.Mode.Explicit,
+                        selectOnUp = rows.Count > 1 ? above[above.Count - 1] : null,
+                        selectOnDown = rows.Count > 1 ? below[below.Count - 1] : null,
+                        selectOnLeft = row.Count > 1 ? row[(k + row.Count - 1) % row.Count] : null,
+                        selectOnRight = row.Count > 1 ? row[(k + 1) % row.Count] : null
+                    };
+                }
             }
+        }
+
+        // 横に並べた項目は1段にまとめる。ほかは1つで1段。
+        private List<List<Selectable>> SplitIntoRows()
+        {
+            var rows = new List<List<Selectable>>();
+            Transform lastGroup = null;
+            foreach (Selectable item in items)
+            {
+                Transform parent = item.transform.parent;
+                Transform group = parent.GetComponent<HorizontalLayoutGroup>() != null ? parent : null;
+                if (group == null || group != lastGroup)
+                {
+                    rows.Add(new List<Selectable>());
+                }
+
+                rows[rows.Count - 1].Add(item);
+                lastGroup = group;
+            }
+
+            return rows;
         }
 
         private GameObject FirstItem()

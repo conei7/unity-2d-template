@@ -54,6 +54,17 @@ namespace Unity2DTemplate.Tests.PlayMode
             GameObject slider = GameObject.Find("SE Row/Slider");
             yield return Swipe(ScreenPoint(slider, 0.6f), ScreenPoint(slider, 0.25f));
             Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.25f).Within(0.03f));
+
+            GameSettings.ReduceFlash = false;
+            slider = GameObject.Find("Shake Row/Slider");
+            yield return Swipe(ScreenPoint(slider, 0.9f), ScreenPoint(slider, 0.5f));
+            Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.5f).Within(0.03f));
+            yield return Tap("Reduce Flash Row");
+            Assert.That(GameSettings.ReduceFlash, Is.True);
+            yield return Tap("Full Screen Row");
+            Assert.That(GameSettings.FullScreen, Is.True);
+            yield return Tap("Full Screen Row");
+            Assert.That(GameSettings.FullScreen, Is.False);
             yield return Tap("Close Button");
             yield return WaitUntil(() => GameObject.Find("Settings Panel") == null);
 
@@ -119,6 +130,23 @@ namespace Unity2DTemplate.Tests.PlayMode
             var stroke = new Vector2(0f, Screen.height * 0.2f);
             yield return Swipe(middle - stroke, middle + stroke);
             Assert.That(scroll.verticalNormalizedPosition, Is.LessThan(0.95f), "指の動きについてこない");
+            for (int i = 0; i < 20 && scroll.verticalNormalizedPosition > 0.01f; i++)
+            {
+                yield return Swipe(middle - stroke, middle + stroke);
+            }
+
+            Assert.That(scroll.verticalNormalizedPosition, Is.LessThanOrEqualTo(0.01f));
+            yield return Tap("Back Button");
+            yield return WaitForScene("Extras");
+        }
+
+        [UnityTest]
+        public IEnumerator LongRecordsScrollByFinger()
+        {
+            yield return OpenAchievementsWithManyItems(12);
+            var scroll = Object.FindAnyObjectByType<ScrollRect>();
+            Vector2 middle = ScreenPoint(scroll.viewport.gameObject, 0.5f);
+            var stroke = new Vector2(0f, Screen.height * 0.2f);
             for (int i = 0; i < 20 && scroll.verticalNormalizedPosition > 0.01f; i++)
             {
                 yield return Swipe(middle - stroke, middle + stroke);

@@ -23,6 +23,10 @@ namespace Unity2DTemplate.Tests.PlayMode
         protected Mouse mouse;
         private float bgmVolume;
         private float seVolume;
+        private float shakeStrength;
+        private bool reduceFlash;
+        private ScriptableObject catalog;
+        private string catalogBefore;
 
         protected static string SelectedLabel
         {
@@ -50,6 +54,8 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return null;
             bgmVolume = AudioManager.Instance.BgmVolume;
             seVolume = AudioManager.Instance.SeVolume;
+            shakeStrength = GameSettings.ShakeStrength;
+            reduceFlash = GameSettings.ReduceFlash;
         }
 
         [UnityTearDown]
@@ -57,6 +63,11 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             AudioManager.Instance.SetBgmVolume(bgmVolume);
             AudioManager.Instance.SetSeVolume(seVolume);
+            GameSettings.ShakeStrength = shakeStrength;
+            GameSettings.ReduceFlash = reduceFlash;
+            GameSettings.FullScreen = false;
+            RestoreCatalog();
+            PlayerPrefs.Save();
             Time.timeScale = 1f;
             yield return null;
             input.TearDown();
@@ -106,6 +117,39 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return null;
             yield return null;
             Assert.That(scroll.verticalNormalizedPosition, Is.EqualTo(1f).Within(0.01f));
+        }
+
+        /// <summary>
+        /// 実績の画面を開き、データだけを増やして、画面に入りきらない数にする。
+        /// 使い終わったら <see cref="RestoreCatalog"/> で戻す。
+        /// </summary>
+        protected IEnumerator OpenAchievementsWithManyItems(int count)
+        {
+            yield return SceneManager.LoadSceneAsync("Achievements");
+            yield return null;
+            FillCatalog(Resources.FindObjectsOfTypeAll<AchievementCatalog>().First(), "title", count);
+            Object.FindAnyObjectByType<AchievementsPanelController>().Refresh();
+            yield return null;
+            yield return null;
+        }
+
+        /// <summary>一覧のデータを、番号の付いた項目だけにする。テストが終わると元に戻る。</summary>
+        protected void FillCatalog(ScriptableObject target, string nameField, int count)
+        {
+            catalog = target;
+            catalogBefore = JsonUtility.ToJson(target);
+            string items = string.Join(",", Enumerable.Range(1, count)
+                .Select(number => $"{{\"id\":\"test_{number}\",\"{nameField}\":\"項目{number}\"}}"));
+            JsonUtility.FromJsonOverwrite($"{{\"definitions\":[{items}]}}", target);
+        }
+
+        protected void RestoreCatalog()
+        {
+            if (catalog != null)
+            {
+                JsonUtility.FromJsonOverwrite(catalogBefore, catalog);
+                catalog = null;
+            }
         }
 
         protected static IEnumerator WaitUntil(System.Func<bool> condition)

@@ -106,15 +106,18 @@ Title ──> Game ──> Result ──> Title
 
 - `MenuButton`：ボタン
 - `SliderRow`：名前・スライダー・数字の行
+- `ToggleRow`：名前・スイッチ・オンかオフの文字の行
 - `ListRow`：名前と値だけの行（統計で使う）
 - `AchievementRow`：実績の行
 - `CreditSection`：クレジットの1区切り
 - `GalleryRow`：ギャラリーの行
+- `ScrollList`：行を並べて、入りきらない分を送れる枠（統計と実績で使う）
 - `HelpFooter`：選んだ項目の説明とキーの案内を画面の下に出す1行
 - `ScreenFader`：シーンを替えるときのフェード
 
 ボタンや行を並べた親に`UiMenu`を付けると、最初の項目が選ばれます。
 上下キーで移動でき、端まで行くと反対の端へ回ります。
+`HorizontalLayoutGroup`で横に並べた項目どうしは左右キーで移ります。
 `Back`に「もどる」のボタンを入れると、ゲームパッドのBで押せます。
 項目を増減したときや押せるかどうかを変えたときは`UiMenu.Rebuild()`を呼びます。
 
@@ -136,7 +139,8 @@ Title ──> Game ──> Result ──> Title
 | 決める | Enter | A | 項目に触る |
 | 前の画面へ戻る | 「もどる」を選ぶ | B | 「もどる」に触る |
 | ポーズ・設定 | Esc | Start | 右上のボタン |
-| 長いクレジットを送る | 上下キー | 十字ボタン・スティック | 指で送る |
+| 値を変える | 左右キー（スイッチはEnterも可） | 左右（スイッチはAも可） | つまみを動かす・行に触る |
+| 長い一覧を送る | 上下キー | 十字ボタン・スティック | 指で送る |
 
 - タイトルと結果の画面には前の画面がないので、Bを押しても何も起きません。
 - ポーズのキーとボタンは`SettingsMenu.prefab`の`Pause Action`で変えます。ほかの操作はInput System付属の設定を使っています。
@@ -193,6 +197,38 @@ AudioManager.Instance.PlaySe(seClip);
 音量は`MainAudioMixer`の`BGM`・`SE`グループへ反映され、
 `PlayerPrefs`へ保存されます。
 
+### 設定の項目
+
+| 項目 | 変わるもの | Web版 |
+| --- | --- | --- |
+| 音楽・効果音 | `AudioManager`で鳴らす音 | 出る |
+| 画面のゆれ | `ScreenShake`のゆれの強さ | 出る |
+| 光を弱める | `ScreenFlash`の光の濃さ | 出る |
+| 全画面 | 画面いっぱいの表示と窓の切り替え | 出ない |
+
+- 値は設定を閉じたときに`PlayerPrefs`へ保存されます。前の版で保存した音量もそのまま読みます。
+- 全画面はUnityが覚えるので、次に開いたときも同じ大きさになります。
+- Web版では全画面を出しません。開き直すと必ず元に戻るうえ、iPhoneでは使えないためです。
+- 画面のゆれと光は、値を変えるとその場で見本が出ます。
+- `SettingsMenu.prefab`の行は5つまで画面に収まります。
+
+ゲームの中では次のように使います。強さの設定は自動で掛かります。
+
+```csharp
+[SerializeField] private ScreenShake shake;  // Main Cameraに付いたもの
+[SerializeField] private ScreenFlash flash;  // SettingsMenuのScreen Flash
+
+shake.Shake(0.5f);                           // 強さは0〜1
+flash.Flash(new Color(1f, 1f, 1f, 0.5f));    // 透け具合が光の強さになる
+```
+
+- `ScreenShake`は`Game`シーンのMain Cameraに付けてあります。ゲーム用のシーンを増やしたら同じように付けます。
+- `ScreenFlash`は1秒に3回までしか光りません。速い点滅で気分が悪くなるのを防ぐためです。
+- 自分で作った演出にも同じ設定を使えます。ゆれには`GameSettings.ShakeStrength`、光には`GameSettings.FlashScale`を掛けます。
+
+項目を足すときは、まず`GameSettings`に値を足します。
+次に`SettingsMenu.prefab`の`Menu`へ行を置き、`SettingsMenuController`につなぎます。
+
 ## はい／いいえ確認ダイアログ
 
 `ConfirmationDialog.prefab`は、タイトル、本文、「はい」「いいえ」を持つ
@@ -233,8 +269,9 @@ GameProfile.Instance.UnlockGalleryEntry("ending_art");
 1. `Assets/_Project/Data/Features/StatisticsCatalog.asset`を開きます。
 2. 一意で変更しない文字列ID、表示名、表示形式を追加します。
 3. ゲーム中の必要なタイミングで`GameProfile`の記録APIを呼びます。
-4. 行が足りなくなったら`Statistics`シーンの`Menu`でRowを複製します。
-   複製した行は`StatisticsPanelController`のRows配列へ登録します。6行まで画面に収まります。
+
+行はデータから自動で並びます。シーンを直す必要はありません。
+6行を超えた分はクレジットと同じ操作で送れます。
 
 表示形式は整数、小数、時間から選択できます。
 
@@ -243,8 +280,8 @@ GameProfile.Instance.UnlockGalleryEntry("ending_art");
 1. `Assets/_Project/Data/Features/AchievementCatalog.asset`を開きます。
 2. 一意で変更しない文字列ID、タイトル、説明、アイコンを追加します。
 3. 達成条件を満たした場所で`UnlockAchievement(id)`を呼びます。
-4. 表示件数が増えた場合は、`Achievements`シーンの`Menu`でRowを複製して配列へ登録します。
-   4行まで画面に収まります。
+
+行は統計と同じくデータから自動で並びます。4行を超えた分は送って見ます。
 
 実績解除時は`SettingsMenu.prefab`内のトーストが表示されます。
 
@@ -269,8 +306,8 @@ AudioMixerグループへ出力されます。
 
 ## UIを増やすとき
 
-統計・実績・ギャラリーの行を増やす場合は、
-Unity Editor上で既存のRowまたはSlotを複製し、
+統計・実績・クレジットの行はデータから自動で作られます。
+ギャラリーだけは、Unity Editor上で既存のSlotを複製し、
 Controllerのシリアライズ配列へ追加してください。
 
 ## 機能を外す
@@ -319,8 +356,10 @@ EditorでPlayしたときに生成された文字Atlasは、Play終了後に自�
 - EditMode：Build Settingsの基本シーンと、シーン内のMissing Scriptを確認する
 - EditMode：配色ごとに文字と背景の明るさの比を測る
 - EditMode：全シーンと共通Prefabの文字が見た目の設定につながっているかを確認する
+- EditMode：統計と実績のデータに、IDの重なりや名前の抜けが無いかを確認する
 - PlayMode：Build Settingsで有効な全シーンを実際に順番にロードする
 - PlayMode：すべての画面を仮想のキーボード、マウス、ゲームパッド、タッチで操作する
+- PlayMode：設定の項目で画面が変わることと、保存した値を読み直せることを確かめる
 - PlayMode：指で押す所の大きさと、押す所どうしが重なっていないかを確かめる
 
 Unityの`Window > General > Test Runner`からEditMode、PlayModeを実行できます。

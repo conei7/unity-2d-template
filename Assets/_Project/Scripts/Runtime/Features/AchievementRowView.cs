@@ -14,8 +14,6 @@ namespace Unity2DTemplate.Features
 
         public void Bind(AchievementDefinition definition, bool unlocked, System.DateTime? unlockedAtUtc)
         {
-            gameObject.SetActive(true);
-
             bool hideDetails = definition.isSecret && !unlocked;
             titleText.text = hideDetails ? "???" : definition.title;
             descriptionText.text = hideDetails ? "条件は秘密" : definition.description;
@@ -35,11 +33,6 @@ namespace Unity2DTemplate.Features
             {
                 color.SetSelectedAmount(unlocked ? 1f : 0f);
             }
-        }
-
-        public void Hide()
-        {
-            gameObject.SetActive(false);
         }
     }
 }

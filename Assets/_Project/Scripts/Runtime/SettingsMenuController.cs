@@ -8,6 +8,11 @@ namespace Unity2DTemplate
         [SerializeField] private UiPanelFade settingsPanel;
         [SerializeField] private UiSliderRow bgmRow;
         [SerializeField] private UiSliderRow seRow;
+        [SerializeField] private UiSliderRow shakeRow;
+        [SerializeField] private UiToggleRow reduceFlashRow;
+        [SerializeField, Tooltip("全画面を切り替えられない所では隠す")] private UiToggleRow fullScreenRow;
+        [SerializeField, Tooltip("ゆれの強さを変えたとき、見本としてゆらす物")] private ScreenShake shakeSample;
+        [SerializeField, Tooltip("光の強さを変えたとき、見本として光らせる物")] private ScreenFlash flash;
         [SerializeField, Tooltip("タイトル画面では隠す")] private GameObject returnToTitleButton;
         [SerializeField, Tooltip("画面の右上に置く、設定を開くボタン。タイトル画面では隠す")] private GameObject openButton;
         [SerializeField] private ConfirmationDialog confirmationDialog;
@@ -15,7 +20,10 @@ namespace Unity2DTemplate
         [SerializeField] private string titleSceneName = "Title";
         [SerializeField, Tooltip("ポーズと設定を開け閉めするキーとボタン")] private InputAction pauseAction = DefaultPause();
 
+        private static readonly Color FlashSample = new Color(1f, 1f, 1f, 0.6f);
+
         private bool isOpen;
+        private bool wasFullScreen;
         private float previousTimeScale = 1f;
 
         private void Awake()
@@ -35,11 +43,16 @@ namespace Unity2DTemplate
             {
                 openButton.SetActive(!isTitle);
             }
+
+            if (fullScreenRow != null)
+            {
+                fullScreenRow.gameObject.SetActive(GameSettings.CanChangeFullScreen);
+            }
         }
 
         private void Start()
         {
-            RefreshSliders();
+            RefreshRows();
             UiInput.StartPause(pauseAction);
         }
 
@@ -65,6 +78,12 @@ namespace Unity2DTemplate
 
                 Toggle();
             }
+
+            // Alt+Enter で替わったときも、開いている画面の表示を合わせる。
+            if (isOpen && wasFullScreen != GameSettings.FullScreen)
+            {
+                RefreshFullScreen();
+            }
         }
 
         public void Toggle()
@@ -89,7 +108,7 @@ namespace Unity2DTemplate
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             isOpen = true;
-            RefreshSliders();
+            RefreshRows();
             settingsPanel.Open();
         }
 
@@ -116,6 +135,29 @@ namespace Unity2DTemplate
             AudioManager.Instance?.SetSeVolume(volume);
         }
 
+        public void SetShake(float strength)
+        {
+            GameSettings.ShakeStrength = strength;
+            if (shakeSample != null)
+            {
+                shakeSample.Shake();
+            }
+        }
+
+        public void SetReduceFlash(bool reduce)
+        {
+            GameSettings.ReduceFlash = reduce;
+            if (flash != null)
+            {
+                flash.Flash(FlashSample);
+            }
+        }
+
+        public void SetFullScreen(bool fullScreen)
+        {
+            GameSettings.FullScreen = fullScreen;
+        }
+
         public void RequestReturnToTitle()
         {
             if (confirmationDialog == null)
@@ -137,8 +179,19 @@ namespace Unity2DTemplate
             return action;
         }
 
-        private void RefreshSliders()
+        private void RefreshRows()
         {
+            if (shakeRow != null)
+            {
+                shakeRow.SetValueWithoutNotify(GameSettings.ShakeStrength);
+            }
+
+            if (reduceFlashRow != null)
+            {
+                reduceFlashRow.SetIsOnWithoutNotify(GameSettings.ReduceFlash);
+            }
+
+            RefreshFullScreen();
             if (AudioManager.Instance == null)
             {
                 return;
@@ -146,6 +199,15 @@ namespace Unity2DTemplate
 
             bgmRow?.SetValueWithoutNotify(AudioManager.Instance.BgmVolume);
             seRow?.SetValueWithoutNotify(AudioManager.Instance.SeVolume);
+        }
+
+        private void RefreshFullScreen()
+        {
+            wasFullScreen = GameSettings.FullScreen;
+            if (fullScreenRow != null)
+            {
+                fullScreenRow.SetIsOnWithoutNotify(wasFullScreen);
+            }
         }
 
         private void OnDestroy()

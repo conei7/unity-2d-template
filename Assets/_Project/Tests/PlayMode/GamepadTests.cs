@@ -98,8 +98,8 @@ namespace Unity2DTemplate.Tests.PlayMode
 
             yield return Press(pad.startButton);
             yield return null;
-            yield return Press(pad.dpad.down);
-            yield return Press(pad.dpad.down);
+            yield return Press(pad.dpad.up);
+            yield return Press(pad.dpad.left);
             Assert.That(SelectedLabel, Is.EqualTo("タイトルへ戻る"));
             yield return Press(pad.buttonSouth);
             yield return null;
@@ -149,6 +149,46 @@ namespace Unity2DTemplate.Tests.PlayMode
             input.Set(pad.leftStick, Vector2.zero);
             yield return null;
             Assert.That(SelectedLabel, Is.EqualTo("もどる"));
+        }
+
+        [UnityTest]
+        public IEnumerator EverySettingChangesByGamepad()
+        {
+            GameSettings.ShakeStrength = 1f;
+            GameSettings.ReduceFlash = false;
+            yield return Press(pad.startButton);
+            yield return null;
+            yield return Press(pad.dpad.down);
+            yield return Press(pad.dpad.down);
+            Assert.That(SelectedLabel, Is.EqualTo("画面のゆれ"));
+            yield return PushStick(Vector2.left);
+            Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.9f).Within(0.001f));
+
+            yield return Press(pad.dpad.down);
+            Assert.That(SelectedLabel, Is.EqualTo("光を弱める"));
+            yield return Press(pad.buttonSouth);
+            Assert.That(GameSettings.ReduceFlash, Is.True);
+            yield return PushStick(Vector2.left);
+            Assert.That(GameSettings.ReduceFlash, Is.False);
+
+            yield return Press(pad.dpad.down);
+            Assert.That(SelectedLabel, Is.EqualTo("全画面"));
+            yield return Press(pad.dpad.right);
+            Assert.That(GameSettings.FullScreen, Is.True);
+            yield return Press(pad.buttonSouth);
+            Assert.That(GameSettings.FullScreen, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator LongRecordsScrollByStick()
+        {
+            yield return OpenAchievementsWithManyItems(12);
+            var scroll = Object.FindAnyObjectByType<ScrollRect>();
+            input.Set(pad.leftStick, Vector2.down);
+            yield return WaitUntil(() => scroll.verticalNormalizedPosition <= 0.01f);
+            input.Set(pad.leftStick, Vector2.zero);
+            yield return Press(pad.buttonEast);
+            yield return WaitForScene("Extras");
         }
 
         [UnityTest]

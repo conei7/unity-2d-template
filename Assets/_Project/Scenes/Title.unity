@@ -902,7 +902,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1601273431705656412, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: helpText
-      value: "\u97F3\u306E\u5927\u304D\u3055\u3092\u5909\u3048\u308B"
+      value: "\u97F3\u3068\u753B\u9762\u306E\u8A2D\u5B9A\u3092\u5909\u3048\u308B"
       objectReference: {fileID: 0}
     - target: {fileID: 4488333835751762228, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_Name
@@ -1485,7 +1485,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.UiMenu
   first: {fileID: 0}
   back: {fileID: 0}
-  horizontal: 0
 --- !u!114 &1731751952
 MonoBehaviour:
   m_ObjectHideFlags: 0

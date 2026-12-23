@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using TMPro;
 using Unity2DTemplate.Features;
@@ -63,6 +64,50 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync("Credits");
             yield return null;
             Assert.That(Object.FindObjectsByType<CreditSectionView>(), Has.Length.EqualTo(3));
+        }
+
+        [UnityTest]
+        public IEnumerator AddingDataAloneAddsStatisticsRows()
+        {
+            yield return SceneManager.LoadSceneAsync("Statistics");
+            yield return null;
+            var panel = Object.FindAnyObjectByType<StatisticsPanelController>();
+            FillCatalog(Resources.FindObjectsOfTypeAll<StatisticsCatalog>().First(), "label", 12);
+            panel.Refresh();
+            yield return null;
+            yield return null;
+            StatisticRowView[] rows = panel.GetComponentsInChildren<StatisticRowView>();
+            Assert.That(rows, Has.Length.EqualTo(12));
+            Assert.That(rows[11].GetComponentInChildren<TMP_Text>().text, Is.EqualTo("項目12"));
+
+            // 入りきらない行は送って見る。最後の行の下の端まで見える所に来る。
+            var scroll = panel.GetComponentInChildren<ScrollRect>();
+            Assert.That(scroll.verticalNormalizedPosition, Is.EqualTo(1f).Within(0.01f), "開いたときは一番上");
+            input.Press(keyboard.downArrowKey);
+            yield return WaitUntil(() => scroll.verticalNormalizedPosition <= 0.001f);
+            input.Release(keyboard.downArrowKey);
+            yield return null;
+            var row = new Vector3[4];
+            var view = new Vector3[4];
+            ((RectTransform)rows[11].transform).GetWorldCorners(row);
+            scroll.viewport.GetWorldCorners(view);
+            Assert.That(row[0].y, Is.GreaterThanOrEqualTo(view[0].y - 1f));
+
+            RestoreCatalog();
+            panel.Refresh();
+            yield return null;
+            Assert.That(panel.GetComponentsInChildren<StatisticRowView>(), Has.Length.EqualTo(4), "減らしたときも行の数が合う");
+        }
+
+        [UnityTest]
+        public IEnumerator AddingDataAloneAddsAchievementRows()
+        {
+            yield return OpenAchievementsWithManyItems(9);
+            AchievementRowView[] rows = Object.FindAnyObjectByType<AchievementsPanelController>()
+                .GetComponentsInChildren<AchievementRowView>();
+            Assert.That(rows, Has.Length.EqualTo(9));
+            Assert.That(rows[8].transform.Find("Title").GetComponent<TMP_Text>().text, Is.EqualTo("項目9"));
+            Assert.That(rows[8].transform.Find("Status").GetComponent<TMP_Text>().text, Is.EqualTo("未達成"));
         }
 
         [UnityTest]

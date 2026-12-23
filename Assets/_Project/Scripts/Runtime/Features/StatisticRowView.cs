@@ -10,14 +10,8 @@ namespace Unity2DTemplate.Features
 
         public void Bind(string label, string value)
         {
-            gameObject.SetActive(true);
             labelText.text = label;
             valueText.text = value;
-        }
-
-        public void Hide()
-        {
-            gameObject.SetActive(false);
         }
     }
 }
