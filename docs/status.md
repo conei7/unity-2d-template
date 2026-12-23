@@ -1,7 +1,7 @@
 ---
 stage: 運用中
 waiting: AI
-blocker: なし
+blocker: 
 next: 設定項目を足す（全画面表示など）
 updated: 2026-12-23
 ---
