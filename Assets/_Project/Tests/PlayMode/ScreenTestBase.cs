@@ -1,12 +1,15 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using TMPro;
+using Unity2DTemplate.Features;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Unity2DTemplate.Tests.PlayMode
 {
@@ -89,6 +92,20 @@ namespace Unity2DTemplate.Tests.PlayMode
             var rect = (RectTransform)target.transform;
             var local = new Vector2(Mathf.Lerp(rect.rect.xMin, rect.rect.xMax, horizontal), rect.rect.center.y);
             return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(local));
+        }
+
+        /// <summary>クレジットの区切りを増やして、画面に入りきらない長さにする。</summary>
+        protected static IEnumerator MakeCreditsLong(ScrollRect scroll)
+        {
+            CreditSectionView section = Object.FindObjectsByType<CreditSectionView>().First();
+            for (int i = 0; i < 10; i++)
+            {
+                Object.Instantiate(section, scroll.content);
+            }
+
+            yield return null;
+            yield return null;
+            Assert.That(scroll.verticalNormalizedPosition, Is.EqualTo(1f).Within(0.01f));
         }
 
         protected static IEnumerator WaitUntil(System.Func<bool> condition)

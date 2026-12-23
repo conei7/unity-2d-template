@@ -527,6 +527,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.UiMenu
   first: {fileID: 0}
+  back: {fileID: 0}
   horizontal: 0
 --- !u!114 &641486984
 MonoBehaviour:
@@ -546,7 +547,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: 12
+  m_Spacing: 24
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
@@ -572,7 +573,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 120, y: -420}
-  m_SizeDelta: {x: 480, y: 84}
+  m_SizeDelta: {x: 480, y: 100}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &720269761
 GameObject:
@@ -758,6 +759,14 @@ PrefabInstance:
       propertyPath: m_text
       value: "\u30DD\u30FC\u30BA"
       objectReference: {fileID: 0}
+    - target: {fileID: 2389432948227843818, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: gamepadHint
+      value: "A \u6C7A\u5B9A\u3000B \u3064\u3065\u3051\u308B"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2528318219407548430, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: m_text
+      value: "\u30DD\u30FC\u30BA"
+      objectReference: {fileID: 0}
     - target: {fileID: 3257294204713951997, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
       propertyPath: m_text
       value: "Esc \u3064\u3065\u3051\u308B"
@@ -927,6 +936,10 @@ PrefabInstance:
       propertyPath: menu
       value: 
       objectReference: {fileID: 641486983}
+    - target: {fileID: 5904092062876256396, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: gamepadHint
+      value: "Start \u30DD\u30FC\u30BA"
+      objectReference: {fileID: 0}
     - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_text
       value: "Esc \u30DD\u30FC\u30BA"
@@ -1135,19 +1148,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1155,7 +1168,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 84
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_LocalPosition.x

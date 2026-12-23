@@ -87,6 +87,12 @@ namespace Unity2DTemplate
                 return;
             }
 
+            // 並びに入れず、押すだけに使うボタン。
+            if (selectable.navigation.mode == Navigation.Mode.None)
+            {
+                return;
+            }
+
             if (menu != null && !menu.HasPointerMoved(eventData.position))
             {
                 return;

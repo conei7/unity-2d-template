@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Linq;
 using NUnit.Framework;
 using TMPro;
 using Unity2DTemplate.Features;
@@ -139,15 +138,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync("Credits");
             yield return null;
             var scroll = Object.FindAnyObjectByType<ScrollRect>();
-            CreditSectionView section = Object.FindObjectsByType<CreditSectionView>().First();
-            for (int i = 0; i < 10; i++)
-            {
-                Object.Instantiate(section, scroll.content);
-            }
-
-            yield return null;
-            yield return null;
-            Assert.That(scroll.verticalNormalizedPosition, Is.EqualTo(1f).Within(0.01f));
+            yield return MakeCreditsLong(scroll);
             input.Press(keyboard.downArrowKey);
             yield return WaitUntil(() => scroll.verticalNormalizedPosition <= 0.01f);
             input.Release(keyboard.downArrowKey);

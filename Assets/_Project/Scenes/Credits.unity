@@ -543,6 +543,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.UiMenu
   first: {fileID: 0}
+  back: {fileID: 1209832452}
   horizontal: 0
 --- !u!114 &567870297
 MonoBehaviour:
@@ -588,7 +589,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 120, y: 144}
-  m_SizeDelta: {x: 480, y: 84}
+  m_SizeDelta: {x: 480, y: 100}
   m_Pivot: {x: 0, y: 0}
 --- !u!1 &720295418
 GameObject:
@@ -1275,8 +1276,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 152, y: 10}
-  m_SizeDelta: {x: 1168, y: -484}
+  m_AnchoredPosition: {x: 152, y: 18}
+  m_SizeDelta: {x: 1168, y: -500}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1195422788
 MonoBehaviour:
@@ -1355,19 +1356,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1375,7 +1376,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 84
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1475,6 +1476,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
   m_PrefabInstance: {fileID: 1209832450}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1209832452 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7415991698994885763, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
+  m_PrefabInstance: {fileID: 1209832450}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1001 &1462565698
 PrefabInstance:
   m_ObjectHideFlags: 0

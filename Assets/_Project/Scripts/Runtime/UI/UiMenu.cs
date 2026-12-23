@@ -6,8 +6,9 @@ using UnityEngine.UI;
 namespace Unity2DTemplate
 {
     /// <summary>
-    /// ボタンや行の並びをキーボードだけで操作できるようにする。
+    /// ボタンや行の並びを、キーボードかゲームパッドだけで操作できるようにする。
     /// 開いたとき最初の項目を選び、端まで行くと反対の端へ回る。
+    /// 「戻る」を押すと、決めておいた項目を押したのと同じになる。
     /// 重ねて開いたときは最後に開いた並びだけが動き、閉じると前の並びの同じ項目へ戻る。
     /// </summary>
     // EventSystem のあと、ボタンの反応より前に動かす。選択が外れても同じフレームで戻る。
@@ -16,6 +17,7 @@ namespace Unity2DTemplate
     public sealed class UiMenu : MonoBehaviour
     {
         [SerializeField, Tooltip("最初に選ぶ項目。空なら先頭")] private Selectable first;
+        [SerializeField, Tooltip("「戻る」で押す項目。空なら何も起きない")] private Selectable back;
         [SerializeField, Tooltip("左右に並んでいる")] private bool horizontal;
 
         private static readonly List<UiMenu> OpenMenus = new List<UiMenu>();
@@ -69,6 +71,13 @@ namespace Unity2DTemplate
             EventSystem events = EventSystem.current;
             if (!IsFront || events == null)
             {
+                return;
+            }
+
+            if (back != null && back.isActiveAndEnabled && back.IsInteractable()
+                && !ScreenFader.IsLeaving && UiInput.TakeCancel())
+            {
+                ExecuteEvents.Execute(back.gameObject, new BaseEventData(events), ExecuteEvents.submitHandler);
                 return;
             }
 

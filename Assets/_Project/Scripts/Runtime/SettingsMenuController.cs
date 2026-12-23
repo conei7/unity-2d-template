@@ -9,9 +9,11 @@ namespace Unity2DTemplate
         [SerializeField] private UiSliderRow bgmRow;
         [SerializeField] private UiSliderRow seRow;
         [SerializeField, Tooltip("タイトル画面では隠す")] private GameObject returnToTitleButton;
+        [SerializeField, Tooltip("画面の右上に置く、設定を開くボタン。タイトル画面では隠す")] private GameObject openButton;
         [SerializeField] private ConfirmationDialog confirmationDialog;
         [SerializeField] private SceneLoader sceneLoader;
         [SerializeField] private string titleSceneName = "Title";
+        [SerializeField, Tooltip("ポーズと設定を開け閉めするキーとボタン")] private InputAction pauseAction = DefaultPause();
 
         private bool isOpen;
         private float previousTimeScale = 1f;
@@ -23,15 +25,27 @@ namespace Unity2DTemplate
                 settingsPanel.HideNow();
             }
 
+            bool isTitle = gameObject.scene.name == titleSceneName;
             if (returnToTitleButton != null)
             {
-                returnToTitleButton.SetActive(gameObject.scene.name != titleSceneName);
+                returnToTitleButton.SetActive(!isTitle);
+            }
+
+            if (openButton != null)
+            {
+                openButton.SetActive(!isTitle);
             }
         }
 
         private void Start()
         {
             RefreshSliders();
+            UiInput.StartPause(pauseAction);
+        }
+
+        private void OnDisable()
+        {
+            UiInput.StopPause();
         }
 
         private void Update()
@@ -41,7 +55,7 @@ namespace Unity2DTemplate
                 return;
             }
 
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (UiInput.PausePressed)
             {
                 if (confirmationDialog != null && confirmationDialog.IsOpen)
                 {
@@ -114,6 +128,13 @@ namespace Unity2DTemplate
                 "タイトルへ戻りますか？",
                 "途中のゲームは続きから遊べません。",
                 ReturnToTitle);
+        }
+
+        private static InputAction DefaultPause()
+        {
+            var action = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
+            action.AddBinding("<Gamepad>/start");
+            return action;
         }
 
         private void RefreshSliders()

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Unity2DTemplate
 {
-    /// <summary>画面に入りきらない長い文を、上下キーで送れるようにする。</summary>
+    /// <summary>画面に入りきらない長い文を、上下キーとゲームパッドで送れるようにする。指では ScrollRect がそのまま送る。</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(ScrollRect))]
     public sealed class UiKeyScroll : MonoBehaviour

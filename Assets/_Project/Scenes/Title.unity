@@ -157,7 +157,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 84
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_LocalPosition.x
@@ -328,7 +328,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 84
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_LocalPosition.x
@@ -850,7 +850,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 84
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1246,6 +1246,10 @@ PrefabInstance:
       propertyPath: menu
       value: 
       objectReference: {fileID: 1731751951}
+    - target: {fileID: 5904092062876256396, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: gamepadHint
+      value: "A \u6C7A\u5B9A"
+      objectReference: {fileID: 0}
     - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_fontColor.b
       value: 0.78431374
@@ -1480,6 +1484,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.UiMenu
   first: {fileID: 0}
+  back: {fileID: 0}
   horizontal: 0
 --- !u!114 &1731751952
 MonoBehaviour:
@@ -1499,7 +1504,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: 12
+  m_Spacing: 24
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
@@ -1528,7 +1533,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 120, y: -420}
-  m_SizeDelta: {x: 480, y: 420}
+  m_SizeDelta: {x: 480, y: 472}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &1749941705
 GameObject:
@@ -1674,7 +1679,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 84
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 586831615853640748, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_LocalPosition.x

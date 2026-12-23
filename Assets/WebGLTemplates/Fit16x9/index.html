@@ -14,16 +14,24 @@
         position: absolute; inset: 0; margin: auto; display: block;
         width: min(100vw, calc(100vh * 16 / 9));
         height: min(100vh, calc(100vw * 9 / 16));
+        /* スマホのブラウザでは、上下のバーを除いた高さに合わせる。 */
+        width: min(100vw, calc(100dvh * 16 / 9));
+        height: min(100dvh, calc(100vw * 9 / 16));
+        touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
         background: #10151f; outline: none;
       }
       #loading { position: fixed; left: 50%; top: 50%; width: 240px; height: 6px; margin: -3px 0 0 -120px; background: #33405a; }
       #loading-fill { width: 0; height: 100%; background: #ffc857; }
+      /* 縦向きのスマホではボタンが小さくなるので、横向きをすすめる。 */
+      #rotate { display: none; position: fixed; left: 0; right: 0; bottom: 12%; color: #a9b5c8; font: 16px sans-serif; text-align: center; }
+      @media (orientation: portrait) and (pointer: coarse) { #rotate { display: block; } }
       #banner { position: fixed; left: 0; right: 0; top: 0; color: #fff; font: 14px sans-serif; }
     </style>
   </head>
   <body>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
     <div id="loading"><div id="loading-fill"></div></div>
+    <div id="rotate">横向きにすると大きく見える</div>
     <div id="banner"></div>
     <script>
       var canvas = document.querySelector("#unity-canvas");

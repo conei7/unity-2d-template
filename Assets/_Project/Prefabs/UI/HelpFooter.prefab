@@ -154,6 +154,7 @@ MonoBehaviour:
   role: 4
   changesWhenSelected: 0
   selectedRole: 5
+  opacity: 1
 --- !u!114 &7046071366395704421
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -321,6 +322,7 @@ MonoBehaviour:
   role: 4
   changesWhenSelected: 0
   selectedRole: 5
+  opacity: 1
 --- !u!114 &2358719559196200032
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -425,6 +427,7 @@ MonoBehaviour:
   role: 7
   changesWhenSelected: 0
   selectedRole: 5
+  opacity: 1
 --- !u!1 &8238073886129797603
 GameObject:
   m_ObjectHideFlags: 0
@@ -478,3 +481,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.UiHelpFooter
   menu: {fileID: 0}
   helpLabel: {fileID: 2789856504326526082}
+  keyHintLabel: {fileID: 6769841776428879003}
+  gamepadHint: "A \u6C7A\u5B9A\u3000B \u3082\u3069\u308B"
