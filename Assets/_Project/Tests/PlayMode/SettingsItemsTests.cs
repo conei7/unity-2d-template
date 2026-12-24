@@ -2,30 +2,48 @@ using System.Collections;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Unity2DTemplate.Tests.PlayMode
 {
-    /// <summary>設定の項目が効くこと、残ること、前の版の記録を読めることを確かめる。</summary>
+    /// <summary>
+    /// 設定の項目が効くこと、残ること、前の版の記録を読めることを確かめる。
+    /// 項目を足したり外したりしたら、このファイルだけ直す。
+    /// </summary>
     public sealed class SettingsItemsTests : ScreenTestBase
     {
         [UnityTest]
+        public IEnumerator RowsAreInOrder()
+        {
+            yield return OpenSettings();
+            Assert.That(SelectedName, Is.EqualTo("BGM Row"));
+            foreach (string expected in new[] { "SE Row", "Shake Row", "Reduce Flash Row", "Full Screen Row", "Close Button" })
+            {
+                yield return Press(keyboard.downArrowKey);
+                Assert.That(SelectedName, Is.EqualTo(expected));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator EverySettingChangesByKeyboard()
         {
-            GameSettings.ShakeStrength = 1f;
-            GameSettings.ReduceFlash = false;
-            yield return Press(keyboard.escapeKey);
-            yield return null;
-            yield return Press(keyboard.downArrowKey);
-            yield return Press(keyboard.downArrowKey);
-            Assert.That(SelectedLabel, Is.EqualTo("画面のゆれ"));
+            yield return OpenSettings();
+            yield return Select("BGM Row");
+            yield return Press(keyboard.rightArrowKey);
+            Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
+            Assert.That(ValueOf("BGM Row"), Is.EqualTo("60"));
+
+            yield return Select("SE Row");
+            yield return Press(keyboard.leftArrowKey);
+            Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.4f).Within(0.001f));
+
+            yield return Select("Shake Row");
             yield return Press(keyboard.leftArrowKey);
             Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.9f).Within(0.001f));
             Assert.That(ValueOf("Shake Row"), Is.EqualTo("90"));
 
-            yield return Press(keyboard.downArrowKey);
+            yield return Select("Reduce Flash Row");
             yield return Press(keyboard.enterKey);
             Assert.That(GameSettings.ReduceFlash, Is.True);
             Assert.That(ValueOf("Reduce Flash Row"), Is.EqualTo("オン"));
@@ -35,10 +53,56 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(GameSettings.ReduceFlash, Is.False);
             Assert.That(ValueOf("Reduce Flash Row"), Is.EqualTo("オフ"));
 
-            yield return Press(keyboard.downArrowKey);
+            yield return Select("Full Screen Row");
             yield return Press(keyboard.enterKey);
             Assert.That(GameSettings.FullScreen, Is.True);
             Assert.That(ValueOf("Full Screen Row"), Is.EqualTo("オン"));
+        }
+
+        [UnityTest]
+        public IEnumerator EverySettingChangesByGamepad()
+        {
+            yield return ConnectGamepad();
+            yield return OpenSettings();
+            yield return Select("BGM Row");
+            yield return PushStick(Vector2.right);
+            Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
+
+            yield return Select("Shake Row");
+            yield return PushStick(Vector2.left);
+            Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.9f).Within(0.001f));
+
+            yield return Select("Reduce Flash Row");
+            yield return Press(pad.buttonSouth);
+            Assert.That(GameSettings.ReduceFlash, Is.True);
+            yield return PushStick(Vector2.left);
+            Assert.That(GameSettings.ReduceFlash, Is.False);
+
+            yield return Select("Full Screen Row");
+            yield return Press(pad.dpad.right);
+            Assert.That(GameSettings.FullScreen, Is.True);
+            yield return Press(pad.buttonSouth);
+            Assert.That(GameSettings.FullScreen, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator EverySettingChangesByTouch()
+        {
+            yield return ConnectTouchscreen();
+            yield return OpenSettings();
+            yield return WaitForSettingsToOpen();
+            GameObject slider = GameObject.Find("SE Row/Slider");
+            yield return Swipe(ScreenPoint(slider, 0.6f), ScreenPoint(slider, 0.25f));
+            Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.25f).Within(0.03f));
+
+            slider = GameObject.Find("Shake Row/Slider");
+            yield return Swipe(ScreenPoint(slider, 0.9f), ScreenPoint(slider, 0.5f));
+            Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.5f).Within(0.03f));
+
+            yield return Tap("Reduce Flash Row");
+            Assert.That(GameSettings.ReduceFlash, Is.True);
+            yield return Tap("Full Screen Row");
+            Assert.That(GameSettings.FullScreen, Is.True);
         }
 
         [UnityTest]
@@ -58,8 +122,8 @@ namespace Unity2DTemplate.Tests.PlayMode
             // 前の版が残したのは音量の2つだけ。
             PlayerPrefs.DeleteKey(GameSettings.ShakeKey);
             PlayerPrefs.DeleteKey(GameSettings.ReduceFlashKey);
-            PlayerPrefs.SetFloat("Audio.BgmVolume", 0.3f);
-            PlayerPrefs.SetFloat("Audio.SeVolume", 0.6f);
+            PlayerPrefs.SetFloat(AudioManager.BgmVolumeKey, 0.3f);
+            PlayerPrefs.SetFloat(AudioManager.SeVolumeKey, 0.6f);
             yield return ReopenWithSavedValues();
             Assert.That(ValueOf("BGM Row"), Is.EqualTo("30"));
             Assert.That(ValueOf("SE Row"), Is.EqualTo("60"));
@@ -101,7 +165,6 @@ namespace Unity2DTemplate.Tests.PlayMode
             var flash = target.AddComponent<ScreenFlash>();
             Assert.That(image.enabled, Is.False);
 
-            GameSettings.ReduceFlash = false;
             flash.Flash(new Color(1f, 1f, 1f, 0.5f));
             float normal = image.color.a;
             GameSettings.ReduceFlash = true;
@@ -120,14 +183,11 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator SettingsScreenShowsASampleOfShakeAndFlash()
         {
-            GameSettings.ReduceFlash = false;
             GameSettings.ShakeStrength = 0.9f;
-            yield return Press(keyboard.escapeKey);
-            yield return null;
+            yield return OpenSettings();
             Transform menu = GameObject.Find("Settings Panel/Menu").transform;
             Vector3 home = menu.localPosition;
-            yield return Press(keyboard.downArrowKey);
-            yield return Press(keyboard.downArrowKey);
+            yield return Select("Shake Row");
             input.Press(keyboard.rightArrowKey);
             float farthest = 0f;
             for (int i = 0; i < 30; i++)
@@ -140,13 +200,13 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(farthest, Is.GreaterThan(0.5f), "ポーズ中でも見本がゆれる");
             Assert.That(menu.localPosition.x, Is.EqualTo(home.x).Within(0.01f), "横にゆらすとスライダーの値がぶれる");
 
-            yield return Press(keyboard.downArrowKey);
+            yield return Select("Reduce Flash Row");
             yield return Press(keyboard.enterKey);
             var image = Object.FindAnyObjectByType<ScreenFlash>().GetComponent<Image>();
             Assert.That(image.enabled, Is.True);
             yield return WaitUntil(() => !image.enabled);
-            yield return Press(keyboard.escapeKey);
-            yield return WaitUntil(() => GameObject.Find("Settings Panel") == null);
+            Settings.Close();
+            yield return WaitForSettingsToClose();
             Assert.That(Vector3.Distance(menu.localPosition, home), Is.LessThan(0.01f));
         }
 
@@ -156,15 +216,12 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         // 起動し直したときと同じように、残っている記録から読み直して設定を開く。
-        private IEnumerator ReopenWithSavedValues()
+        private static IEnumerator ReopenWithSavedValues()
         {
             Object.Destroy(AudioManager.Instance.gameObject);
             yield return null;
-            yield return SceneManager.LoadSceneAsync("Title");
-            yield return null;
-            yield return null;
-            yield return Press(keyboard.escapeKey);
-            yield return null;
+            yield return Open("Title");
+            yield return OpenSettings();
         }
 
         private static IEnumerator MeasureShake(ScreenShake shake, Vector3 home, System.Action<float> result)

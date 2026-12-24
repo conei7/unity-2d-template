@@ -3,38 +3,25 @@ using UnityEditor;
 
 namespace Unity2DTemplate.Editor
 {
-    [InitializeOnLoad]
-    internal static class DynamicFontAssetCleaner
+    /// <summary>
+    /// Dynamic のフォントには、画面に出した文字の絵が書き足されていく。
+    /// Git の差分が毎回出ないように、保存する直前に消す。文字は次に出すときに作り直される。
+    /// </summary>
+    internal sealed class DynamicFontAssetCleaner : AssetModificationProcessor
     {
-        private const string FontAssetPath =
-            "Assets/_Project/Resources/Fonts/NotoSansJP/NotoSansJP-Dynamic.asset";
-
-        static DynamicFontAssetCleaner()
+        private static string[] OnWillSaveAssets(string[] paths)
         {
-            EditorApplication.playModeStateChanged += HandlePlayModeStateChanged;
-        }
-
-        private static void HandlePlayModeStateChanged(PlayModeStateChange state)
-        {
-            if (state == PlayModeStateChange.EnteredEditMode)
+            foreach (string path in paths)
             {
-                EditorApplication.delayCall += ClearGeneratedFontData;
-            }
-        }
-
-        [MenuItem("Tools/Unity 2D Template/Clear Dynamic Font Data")]
-        private static void ClearGeneratedFontData()
-        {
-            var fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
-            if (fontAsset == null ||
-                (fontAsset.characterTable.Count == 0 && fontAsset.glyphTable.Count == 0))
-            {
-                return;
+                var font = path.EndsWith(".asset") ? AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path) : null;
+                if (font != null && font.atlasPopulationMode == AtlasPopulationMode.Dynamic
+                    && (font.characterTable.Count > 0 || font.glyphTable.Count > 0))
+                {
+                    font.ClearFontAssetData(true);
+                }
             }
 
-            fontAsset.ClearFontAssetData(true);
-            EditorUtility.SetDirty(fontAsset);
-            AssetDatabase.SaveAssetIfDirty(fontAsset);
+            return paths;
         }
     }
 }

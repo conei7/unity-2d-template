@@ -8,6 +8,7 @@ using UnityEngine;
 
 namespace Unity2DTemplate.Tests.EditMode
 {
+    /// <summary>見た目の設定が全部の画面に届いているかと、文字の読みやすさを確かめる。</summary>
     public sealed class UiThemeTests
     {
         private const float ReadableRatio = 4.5f;
@@ -62,7 +63,7 @@ namespace Unity2DTemplate.Tests.EditMode
                 {
                     AssertTextsFollowTheTheme(
                         entry.path,
-                        scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<TMP_Text>(true)));
+                        scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<TextMeshProUGUI>(true)));
                 }
                 finally
                 {
@@ -79,16 +80,21 @@ namespace Unity2DTemplate.Tests.EditMode
             {
                 AssertTextsFollowTheTheme(
                     path,
-                    AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<TMP_Text>(true));
+                    AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<TextMeshProUGUI>(true));
             }
         }
 
-        private static void AssertTextsFollowTheTheme(string place, IEnumerable<TMP_Text> labels)
+        // 画面の文字だけを調べる。ゲームの世界に置く文字（TextMeshPro）は、大きさの単位が違うので対象にしない。
+        // 点数のような大きな文字は、ThemedTextSize を付けずに自分で決めてよい。
+        private static void AssertTextsFollowTheTheme(string place, IEnumerable<TextMeshProUGUI> labels)
         {
-            foreach (TMP_Text label in labels)
+            float smallest = UiThemeSettings.Current.GetSize(UiTextSize.Small);
+            foreach (TextMeshProUGUI label in labels)
             {
-                Assert.That(label.GetComponent<ThemedColor>(), Is.Not.Null, $"{place} の {label.name} の色が設定につながっていない");
-                Assert.That(label.GetComponent<ThemedTextSize>(), Is.Not.Null, $"{place} の {label.name} の大きさが設定につながっていない");
+                Assert.That(label.GetComponent<ThemedColor>(), Is.Not.Null,
+                    $"{place} の {label.name} に ThemedColor が無い。自分で決めた色にするときは、付けてからチェックを外す");
+                Assert.That(label.GetComponent<ThemedTextSize>() != null || label.fontSize >= smallest, Is.True,
+                    $"{place} の {label.name} の文字が小さい。ThemedTextSize を付けるか、{smallest} 以上にする");
             }
         }
     }

@@ -5,7 +5,11 @@ using UnityEngine.UI;
 
 namespace Unity2DTemplate
 {
-    /// <summary>画面に入りきらない長い文を、上下キーとゲームパッドで送れるようにする。指では ScrollRect がそのまま送る。</summary>
+    /// <summary>
+    /// 画面に入りきらない長い文や一覧を、キーボードとゲームパッドで送れるようにする。
+    /// 中にボタンがあれば、選んだボタンが見える所まで送る。無ければ上下キーで送る。
+    /// マウスと指では ScrollRect がそのまま送る。
+    /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(ScrollRect))]
     public sealed class UiKeyScroll : MonoBehaviour
@@ -14,6 +18,7 @@ namespace Unity2DTemplate
         [SerializeField, Min(0f), Tooltip("1秒に送る長さ（1920×1080 のとき）")] private float speed = 900f;
 
         private ScrollRect scroll;
+        private GameObject lastSelected;
 
         private void Awake()
         {
@@ -27,21 +32,53 @@ namespace Unity2DTemplate
                 return;
             }
 
+            GameObject selected = EventSystem.current.currentSelectedGameObject;
+            if (selected != null && selected.transform.IsChildOf(scroll.content))
+            {
+                // マウスで選んだときは送らない。送ると、マウスの下の項目が次々に替わってしまう。
+                if (selected != lastSelected
+                    && (UiInput.IsMoveHeld || UiMenu.AutoSelectedFrame == Time.frameCount))
+                {
+                    ScrollTo((RectTransform)selected.transform);
+                }
+
+                lastSelected = selected;
+                return;
+            }
+
+            lastSelected = null;
             var module = EventSystem.current.currentInputModule as InputSystemUIInputModule;
-            if (module == null || module.move == null)
+            if (module != null && module.move != null)
             {
-                return;
+                Scroll(module.move.action.ReadValue<Vector2>().y * speed * Time.unscaledDeltaTime);
             }
+        }
 
-            float direction = module.move.action.ReadValue<Vector2>().y;
+        // 選んだ項目の先も少し見せて、続きがあることが分かるようにする。
+        private void ScrollTo(RectTransform item)
+        {
+            Canvas.ForceUpdateCanvases();
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, item);
+            float margin = bounds.extents.y;
+            float above = bounds.max.y + margin - scroll.viewport.rect.yMax;
+            float below = scroll.viewport.rect.yMin - (bounds.min.y - margin);
+            if (above > 0f)
+            {
+                Scroll(above);
+            }
+            else if (below > 0f)
+            {
+                Scroll(-below);
+            }
+        }
+
+        private void Scroll(float upward)
+        {
             float hidden = scroll.content.rect.height - scroll.viewport.rect.height;
-            if (hidden <= 0f || Mathf.Approximately(direction, 0f))
+            if (hidden > 0f && !Mathf.Approximately(upward, 0f))
             {
-                return;
+                scroll.verticalNormalizedPosition = Mathf.Clamp01(scroll.verticalNormalizedPosition + upward / hidden);
             }
-
-            scroll.verticalNormalizedPosition = Mathf.Clamp01(
-                scroll.verticalNormalizedPosition + direction * speed * Time.unscaledDeltaTime / hidden);
         }
     }
 }

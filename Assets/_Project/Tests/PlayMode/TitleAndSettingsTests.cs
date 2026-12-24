@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -11,153 +13,152 @@ namespace Unity2DTemplate.Tests.PlayMode
     /// <summary>タイトルと設定を、仮想のキーボードとマウスで操作して確かめる。</summary>
     public sealed class TitleAndSettingsTests : ScreenTestBase
     {
-        private static GameObject SettingsPanel =>
-            Object.FindAnyObjectByType<SettingsMenuController>().transform.Find("Settings Panel").gameObject;
-
         [UnityTest]
         public IEnumerator KeyboardMovesThroughTitleAndWrapsAround()
         {
-            Assert.That(SelectedLabel, Is.EqualTo("はじめる"));
+            Button[] buttons = Object.FindAnyObjectByType<UiMenu>().GetComponentsInChildren<Button>()
+                .Where(button => button.IsInteractable()).ToArray();
+            string[] items = buttons.Select(button => button.name).ToArray();
+            Assert.That(items, Has.Length.GreaterThan(1));
+            Assert.That(SelectedName, Is.EqualTo(items[0]));
 
-            foreach (string expected in new[] { "記録", "設定", "終了", "はじめる" })
+            bool isRow = buttons[0].transform.parent.GetComponent<HorizontalLayoutGroup>() != null;
+            KeyControl next = isRow ? keyboard.rightArrowKey : keyboard.downArrowKey;
+            KeyControl previous = isRow ? keyboard.leftArrowKey : keyboard.upArrowKey;
+            foreach (string expected in items.Skip(1).Append(items[0]))
             {
-                yield return Press(keyboard.downArrowKey);
-                Assert.That(SelectedLabel, Is.EqualTo(expected));
+                yield return Press(next);
+                Assert.That(SelectedName, Is.EqualTo(expected));
             }
 
-            yield return Press(keyboard.upArrowKey);
-            Assert.That(SelectedLabel, Is.EqualTo("終了"));
+            yield return Press(previous);
+            Assert.That(SelectedName, Is.EqualTo(items.Last()));
         }
 
         [UnityTest]
-        public IEnumerator KeyboardOpensSettingsChangesVolumeAndComesBack()
+        public IEnumerator KeyboardOpensSettingsAndComesBack()
         {
-            AudioManager.Instance.SetBgmVolume(0.5f);
-            yield return Press(keyboard.downArrowKey);
-            yield return Press(keyboard.downArrowKey);
+            yield return Select("Settings Button");
             yield return Press(keyboard.enterKey);
             yield return null;
-
             Assert.That(SettingsPanel.activeSelf, Is.True);
-            Assert.That(SelectedLabel, Is.EqualTo("音楽"));
-
-            yield return Press(keyboard.rightArrowKey);
-            Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
-
-            yield return Press(keyboard.downArrowKey);
-            foreach (string expected in new[] { "効果音", "画面のゆれ", "光を弱める", "全画面", "とじる" })
-            {
-                Assert.That(SelectedLabel, Is.EqualTo(expected), "タイトルでは「タイトルへ戻る」を飛ばす");
-                if (expected != "とじる")
-                {
-                    yield return Press(keyboard.downArrowKey);
-                }
-            }
-
+            yield return Press(keyboard.upArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("Close Button"), "「とじる」はいつも一番下にあるので、上へ1回で届く");
             yield return Press(keyboard.enterKey);
-            yield return WaitUntil(() => !SettingsPanel.activeSelf);
-            Assert.That(SelectedLabel, Is.EqualTo("設定"));
+            yield return WaitForSettingsToClose();
+            Assert.That(SelectedName, Is.EqualTo("Settings Button"));
             Assert.That(Time.timeScale, Is.EqualTo(1f));
         }
 
         [UnityTest]
         public IEnumerator EscapeOpensAndClosesSettings()
         {
+            string before = SelectedName;
             yield return Press(keyboard.escapeKey);
             Assert.That(SettingsPanel.activeSelf, Is.True);
             yield return Press(keyboard.escapeKey);
-            yield return WaitUntil(() => !SettingsPanel.activeSelf);
-            Assert.That(SelectedLabel, Is.EqualTo("はじめる"));
+            yield return WaitForSettingsToClose();
+            Assert.That(SelectedName, Is.EqualTo(before));
         }
 
         [UnityTest]
-        public IEnumerator QuitDialogReturnsToQuitButton()
+        public IEnumerator DialogStartsFromNoAndComesBackToTheSameButton()
         {
-            yield return Press(keyboard.upArrowKey);
-            yield return Press(keyboard.enterKey);
+            string before = SelectedName;
+            bool confirmed = false;
+            Dialog.Show("質問", string.Empty, () => confirmed = true);
             yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo("いいえ"));
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("No Button"));
 
             yield return Press(keyboard.enterKey);
             yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo("終了"));
+            Assert.That(confirmed, Is.False);
+            Assert.That(SelectedName, Is.EqualTo(before));
         }
 
         [UnityTest]
-        public IEnumerator EnterStartsGameThroughFade()
+        public IEnumerator EnterStartsTheGameThroughFade()
         {
+            yield return Select("Start Button");
             yield return Press(keyboard.enterKey);
             Assert.That(ScreenFader.IsLeaving, Is.True);
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Title"), "暗くなる前に替わらない");
-            yield return WaitUntil(() => SceneManager.GetActiveScene().name == "Game" && !ScreenFader.IsLeaving);
-        }
-
-        [UnityTest]
-        public IEnumerator SettingsInGameCanReturnToTitle()
-        {
-            yield return SceneManager.LoadSceneAsync("Game");
-            yield return null;
-            yield return Press(keyboard.escapeKey);
-            yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo("音楽"));
-            Assert.That(Time.timeScale, Is.EqualTo(0f));
-
-            yield return Press(keyboard.upArrowKey);
-            Assert.That(SelectedLabel, Is.EqualTo("つづける"));
-            yield return Press(keyboard.leftArrowKey);
-            Assert.That(SelectedLabel, Is.EqualTo("タイトルへ戻る"));
-            yield return Press(keyboard.enterKey);
-            yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo("いいえ"));
-            yield return Press(keyboard.leftArrowKey);
-            Assert.That(SelectedLabel, Is.EqualTo("はい"));
-            yield return Press(keyboard.enterKey);
-            yield return WaitUntil(() => SceneManager.GetActiveScene().name == "Title" && !ScreenFader.IsLeaving);
-            yield return null;
-            Assert.That(Time.timeScale, Is.EqualTo(1f));
-            Assert.That(SelectedLabel, Is.EqualTo("はじめる"));
+            yield return WaitUntil(() => SceneManager.GetActiveScene().name != "Title" && !ScreenFader.IsLeaving);
         }
 
         [UnityTest]
         public IEnumerator MouseHoversOpensDragsAndCloses()
         {
-            GameObject settingsButton = GameObject.Find("Settings Button");
-            yield return MoveMouse(ScreenPoint(settingsButton, 0.5f));
-            Assert.That(SelectedLabel, Is.EqualTo("設定"));
-
+            yield return MoveMouse(ScreenPoint(GameObject.Find("Settings Button"), 0.5f));
+            Assert.That(SelectedName, Is.EqualTo("Settings Button"));
             yield return Click();
-            yield return WaitUntil(() => SettingsPanel.GetComponent<CanvasGroup>().alpha >= 1f);
+            yield return WaitForSettingsToOpen();
 
-            Slider slider = SettingsPanel.GetComponentsInChildren<Slider>()[1];
-            yield return MoveMouse(ScreenPoint(slider.gameObject, 0.5f));
-            Assert.That(SelectedLabel, Is.EqualTo("効果音"));
+            GameObject slider = GameObject.Find("SE Row/Slider");
+            yield return MoveMouse(ScreenPoint(slider, 0.5f));
+            Assert.That(SelectedName, Is.EqualTo("SE Row"));
             input.Press(mouse.leftButton);
             yield return null;
-            yield return MoveMouse(ScreenPoint(slider.gameObject, 0.25f));
+            yield return MoveMouse(ScreenPoint(slider, 0.25f));
             input.Release(mouse.leftButton);
             yield return null;
             Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.25f).Within(0.03f));
 
-            GameObject closeButton = GameObject.Find("Close Button");
-            yield return MoveMouse(ScreenPoint(closeButton, 0.5f));
+            yield return MoveMouse(ScreenPoint(GameObject.Find("Close Button"), 0.5f));
             yield return Click();
-            yield return WaitUntil(() => !SettingsPanel.activeSelf);
-            Assert.That(SelectedLabel, Is.EqualTo("設定"));
+            yield return WaitForSettingsToClose();
+            Assert.That(SelectedName, Is.EqualTo("Settings Button"));
         }
 
         [UnityTest]
         public IEnumerator PointerThatWasAlreadyThereDoesNotStealTheFirstSelection()
         {
+            string before = SelectedName;
             Vector2 point = ScreenPoint(GameObject.Find("Settings Button"), 0.5f);
             input.Set(mouse.position, point);
             yield return null;
             yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo("はじめる"));
+            Assert.That(SelectedName, Is.EqualTo(before));
 
             input.Set(mouse.position, point + new Vector2(4f, 0f));
             yield return null;
             yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo("設定"));
+            Assert.That(SelectedName, Is.EqualTo("Settings Button"));
+        }
+
+        [UnityTest]
+        public IEnumerator MouseThatDoesNotMoveStillClicksAfterTheSceneChanges()
+        {
+            yield return MoveMouse(ScreenPoint(GameObject.Find("Settings Button"), 0.5f));
+            yield return Open("Title");
+            yield return Click();
+            Assert.That(SettingsPanel.activeSelf, Is.True);
+        }
+
+        // P も Esc も、名前を入れる欄では文字を打つためのキーになる。
+        [UnityTest]
+        public IEnumerator TypingDoesNotOpenTheSettings()
+        {
+            var field = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources()).GetComponent<TMP_InputField>();
+            field.transform.SetParent(Object.FindAnyObjectByType<UiMenu>().transform, false);
+            yield return null;
+            foreach (KeyControl key in Settings.PauseAction.controls.OfType<KeyControl>().ToArray())
+            {
+                yield return Select(field.name);
+                field.ActivateInputField();
+                yield return null;
+                yield return null;
+                Assert.That(field.isFocused, Is.True);
+                yield return Press(key);
+                Assert.That(SettingsPanel.activeSelf, Is.False, key.name);
+            }
+
+            field.DeactivateInputField();
+            yield return null;
+            yield return null;
+            yield return Press(keyboard.escapeKey);
+            Assert.That(SettingsPanel.activeSelf, Is.True, "入力をやめたあとは、ふつうに開く");
         }
 
         [UnityTest]
@@ -167,16 +168,17 @@ namespace Unity2DTemplate.Tests.PlayMode
             UiTheme original = UiThemeSettings.Current;
             UiTheme other = Object.Instantiate(original);
             JsonUtility.FromJsonOverwrite(
-                "{\"background\":{\"r\":0.2,\"g\":0.4,\"b\":0.6,\"a\":1},\"titleSize\":70}", other);
-            var background = GameObject.Find("UI Canvas/Background").GetComponent<Graphic>();
-            var title = GameObject.Find("UI Canvas/Scene Title").GetComponent<TMP_Text>();
+                "{\"background\":{\"r\":0.2,\"g\":0.4,\"b\":0.6,\"a\":1},\"headingSize\":70}", other);
+            yield return OpenSettings();
+            var background = SettingsPanel.GetComponent<Graphic>();
+            var heading = SettingsPanel.transform.Find("Heading").GetComponent<TMP_Text>();
 
             settings.Use(other);
             try
             {
                 yield return null;
                 Assert.That(background.color.g, Is.EqualTo(0.4f).Within(0.001f));
-                Assert.That(title.fontSize, Is.EqualTo(70f));
+                Assert.That(heading.fontSize, Is.EqualTo(70f));
             }
             finally
             {

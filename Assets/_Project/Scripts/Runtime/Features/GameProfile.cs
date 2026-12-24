@@ -1,16 +1,31 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Unity2DTemplate.Features
 {
+    /// <summary>
+    /// 統計と実績の記録。シーンが替わっても1つだけ残る。
+    /// 変えた記録は、シーンが替わるとき・実績を解除したとき・ほかの窓へ移ったとき・終了するときに保存する。
+    /// </summary>
+    // ほかのスクリプトが Awake や OnEnable で使えるように、先に作る。
+    [DefaultExecutionOrder(-300)]
     [DisallowMultipleComponent]
     public sealed class GameProfile : MonoBehaviour
     {
+        /// <summary>
+        /// 保存の形の版。項目を足すだけなら変えない。前の記録では、足した項目が初期値になる。
+        /// 今ある項目の意味を変えるときだけ上げて、ProfileStorage で前の版の値を直す。
+        /// </summary>
         public const int CurrentSaveVersion = 1;
         public const string SaveIntegrityMarker = "unity-2d-template-profile-v1";
 
-        [SerializeField, Min(1f)] private float autoSaveIntervalSeconds = 30f;
+        // ブラウザは閉じられたことが分からないので、こまめに保存する。
+        private const float WebSaveInterval = 3f;
+
+        [SerializeField, Min(1f), Tooltip("変えた記録を保存するまでの秒数。Web版ではいつも3秒")]
+        private float autoSaveIntervalSeconds = 30f;
 
         private readonly Dictionary<string, StatisticRecord> statisticIndex =
             new Dictionary<string, StatisticRecord>(StringComparer.Ordinal);
@@ -25,6 +40,9 @@ namespace Unity2DTemplate.Features
 
         public event Action<string> StatisticChanged;
         public event Action<string> AchievementUnlocked;
+
+        /// <summary>記録を全部消したとき。開いている一覧を作り直すのに使う。</summary>
+        public event Action Cleared;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -44,6 +62,7 @@ namespace Unity2DTemplate.Features
             DontDestroyOnLoad(gameObject);
             data = ProfileStorage.Load();
             RebuildIndexes();
+            SceneManager.sceneLoaded += HandleSceneLoaded;
         }
 
         private void Update()
@@ -54,12 +73,14 @@ namespace Unity2DTemplate.Features
             }
 
             autoSaveTimer += Time.unscaledDeltaTime;
-            if (autoSaveTimer >= autoSaveIntervalSeconds)
+            bool isWeb = Application.platform == RuntimePlatform.WebGLPlayer;
+            if (autoSaveTimer >= (isWeb ? WebSaveInterval : autoSaveIntervalSeconds))
             {
                 SaveNow();
             }
         }
 
+        /// <summary>記録の値。まだ無ければ 0。</summary>
         public double GetStatistic(string id)
         {
             string normalizedId = NormalizeId(id);
@@ -102,28 +123,35 @@ namespace Unity2DTemplate.Features
             NotifyStatisticChanged(record.id);
         }
 
-        public void SetHighestStatistic(string id, double candidate)
+        /// <summary>前の記録より大きければ残す。最高点に使う。0以下は残さない。記録が替わったら true。</summary>
+        public bool SetHighestStatistic(string id, double candidate)
         {
-            if (IsFinite(candidate) && candidate > GetStatistic(id))
+            if (!IsFinite(candidate) || candidate <= GetStatistic(id))
             {
-                SetStatistic(id, candidate);
+                return false;
             }
+
+            SetStatistic(id, candidate);
+            return true;
         }
 
-        public void SetLowestPositiveStatistic(string id, double candidate)
+        /// <summary>前の記録より小さければ残す。最速の時間に使う。0以下は残さない。記録が替わったら true。</summary>
+        public bool SetLowestPositiveStatistic(string id, double candidate)
         {
-            if (!IsFinite(candidate) || candidate <= 0d)
-            {
-                return;
-            }
-
             double current = GetStatistic(id);
-            if (current <= 0d || candidate < current)
+            if (!IsFinite(candidate) || candidate <= 0d || (current > 0d && candidate >= current))
             {
-                SetStatistic(id, candidate);
+                return false;
             }
+
+            SetStatistic(id, candidate);
+            return true;
         }
 
+        /// <summary>
+        /// 実績を解除する。初めてなら true。通知は自動で出る。
+        /// ID は先に AchievementCatalog へ足す。無い ID でも記録には残るが、画面には出ない。
+        /// </summary>
         public bool UnlockAchievement(string id)
         {
             string normalizedId = NormalizeId(id);
@@ -142,6 +170,7 @@ namespace Unity2DTemplate.Features
             achievementIndex.Add(normalizedId, record);
             MarkDirty();
             AchievementUnlocked?.Invoke(normalizedId);
+            SaveNow();
             return true;
         }
 
@@ -164,6 +193,7 @@ namespace Unity2DTemplate.Features
             return new DateTime(record.unlockedUtcTicks, DateTimeKind.Utc);
         }
 
+        /// <summary>変えた記録をすぐ保存する。ふだんは自動で保存されるので呼ばなくてよい。</summary>
         public void SaveNow()
         {
             if (data == null || !isDirty)
@@ -171,10 +201,21 @@ namespace Unity2DTemplate.Features
                 return;
             }
 
-            if (ProfileStorage.Save(data))
+            // 保存できなかったときも、次に試すのは決めた秒数のあとにする。
+            autoSaveTimer = 0f;
+            isDirty = !ProfileStorage.Save(data);
+        }
+
+        /// <summary>統計と実績を全部消す。元には戻せない。</summary>
+        public static void DeleteAll()
+        {
+            ProfileStorage.Delete();
+            if (Instance != null)
             {
-                isDirty = false;
-                autoSaveTimer = 0f;
+                Instance.data = new ProfileData();
+                Instance.isDirty = false;
+                Instance.RebuildIndexes();
+                Instance.Cleared?.Invoke();
             }
         }
 
@@ -261,6 +302,19 @@ namespace Unity2DTemplate.Features
             return !double.IsNaN(value) && !double.IsInfinity(value);
         }
 
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            SaveNow();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+            {
+                SaveNow();
+            }
+        }
+
         private void OnApplicationPause(bool isPaused)
         {
             if (isPaused)
@@ -278,6 +332,7 @@ namespace Unity2DTemplate.Features
         {
             if (Instance == this)
             {
+                SceneManager.sceneLoaded -= HandleSceneLoaded;
                 SaveNow();
                 Instance = null;
             }

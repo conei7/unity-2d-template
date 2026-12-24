@@ -31,7 +31,7 @@ namespace Unity2DTemplate
 
         private void Update()
         {
-            UiInput.RefreshDevice();
+            UiInput.Refresh();
             ShowKeyHint();
 
             GameObject current = menu != null ? menu.Current : null;

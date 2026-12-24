@@ -8,7 +8,7 @@ namespace Unity2DTemplate
     /// </summary>
     public static class GameSettings
     {
-        // SmallGames の作品と同じ名前にしてある。
+        // 保存に使う名前。変えると、前に保存した設定は読まれなくなる。
         public const string ShakeKey = "Settings.ScreenShake";
         public const string ReduceFlashKey = "Settings.ReduceFlash";
 

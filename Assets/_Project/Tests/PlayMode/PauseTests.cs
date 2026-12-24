@@ -1,0 +1,163 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.TestTools;
+
+namespace Unity2DTemplate.Tests.PlayMode
+{
+    /// <summary>ゲームのシーンでのポーズを確かめる。シーンの中身を作り替えても通る。</summary>
+    public sealed class PauseTests : ScreenTestBase
+    {
+        [UnitySetUp]
+        public IEnumerator StartFromTheGame()
+        {
+            yield return OpenGame();
+        }
+
+        // ポーズのキーは作品で変えられるので、プレハブに決めてあるキーを全部試す。
+        [UnityTest]
+        public IEnumerator EveryPauseKeyStopsAndContinuesTheGame()
+        {
+            string before = SelectedName;
+            KeyControl[] keys = Settings.PauseAction.controls.OfType<KeyControl>().ToArray();
+            Assert.That(keys, Is.Not.Empty, "SettingsMenu の Pause Action にキーが無い");
+            foreach (KeyControl key in keys)
+            {
+                yield return Press(key);
+                Assert.That(Time.timeScale, Is.EqualTo(0f), key.name);
+                Assert.That(GameTime.IsPaused, Is.True, key.name);
+                yield return Press(key);
+                yield return WaitForSettingsToClose();
+                Assert.That(Time.timeScale, Is.EqualTo(1f), key.name);
+                Assert.That(GameTime.IsPaused, Is.False, key.name);
+                Assert.That(SelectedName, Is.EqualTo(before), key.name);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EnterRightAfterPausingContinues()
+        {
+            yield return Press(keyboard.escapeKey);
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("Close Button"));
+
+            // 「つづける」を押したボタンで、ゲームの自機まで動かないようにする。
+            input.Press(keyboard.enterKey);
+            yield return null;
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(GameTime.IsPaused, Is.True, "閉じたフレームは、まだポーズ中として扱う");
+            input.Release(keyboard.enterKey);
+            yield return null;
+            Assert.That(GameTime.IsPaused, Is.False);
+            yield return WaitForSettingsToClose();
+        }
+
+        [UnityTest]
+        public IEnumerator HoldingAMoveKeyWhilePausingMovesNothing()
+        {
+            // 押しっぱなしの送りが始まるまで、左へ走ってからポーズする。
+            input.Press(keyboard.aKey);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Press(keyboard.escapeKey);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(SelectedName, Is.EqualTo("Close Button"), "となりの「やり直す」へ動くと、うっかり押してしまう");
+            Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.5f).Within(0.001f));
+
+            input.Release(keyboard.aKey);
+            yield return null;
+            yield return Press(keyboard.leftArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("Retry Button"), "離したあとはふつうに動く");
+        }
+
+        [UnityTest]
+        public IEnumerator RetryStartsTheSameSceneAgain()
+        {
+            var leftover = new GameObject("前の回の物");
+            yield return OpenSettings();
+            yield return Press(keyboard.leftArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("Retry Button"));
+            yield return Press(keyboard.enterKey);
+            yield return WaitUntil(() => leftover == null);
+            yield return WaitForScene(GameScene);
+            Assert.That(SettingsPanel.activeSelf, Is.False);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator ReturningToTitleAsksFirst()
+        {
+            yield return OpenSettings();
+            yield return Select("Return To Title Button");
+            yield return Press(keyboard.enterKey);
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("No Button"));
+            yield return Press(keyboard.escapeKey);
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("Return To Title Button"), "1回の Esc で閉じるのは確認だけ");
+            Assert.That(Time.timeScale, Is.EqualTo(0f));
+
+            yield return Press(keyboard.enterKey);
+            yield return null;
+            yield return Press(keyboard.leftArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("Yes Button"));
+            yield return Press(keyboard.enterKey);
+            Assert.That(Time.timeScale, Is.EqualTo(0f), "画面が替わるまで、止めたゲームは動かない");
+            yield return WaitForScene("Title");
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator QuestionDuringPlayStopsTheGame()
+        {
+            bool answered = false;
+            Dialog.Show("次の階へ進みますか？", string.Empty, () => answered = true);
+            yield return null;
+            yield return null;
+            Assert.That(Time.timeScale, Is.EqualTo(0f));
+            yield return Press(keyboard.leftArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("Yes Button"));
+
+            input.Press(keyboard.spaceKey);
+            yield return null;
+            Assert.That(answered, Is.True);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(GameTime.IsPaused, Is.True, "答えたボタンで、自機がジャンプしない");
+            input.Release(keyboard.spaceKey);
+            yield return null;
+            Assert.That(GameTime.IsPaused, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator PauseCanBeRefusedForAWhile()
+        {
+            Settings.CanOpen = false;
+            Assert.That(GameObject.Find("Open Button"), Is.Null);
+            yield return Press(keyboard.escapeKey);
+            Assert.That(SettingsPanel.activeSelf, Is.False);
+
+            Settings.CanOpen = true;
+            Assert.That(GameObject.Find("Open Button"), Is.Not.Null);
+            yield return Press(keyboard.escapeKey);
+            Assert.That(SettingsPanel.activeSelf, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator SwitchingTheMenuOffWhileOpenDoesNotLeaveTheGameStopped()
+        {
+            SettingsMenuController settings = Settings;
+            yield return OpenSettings();
+            settings.RequestReturnToTitle();
+            settings.gameObject.SetActive(false);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            yield return null;
+            settings.gameObject.SetActive(true);
+            yield return null;
+            Assert.That(SettingsPanel.activeSelf, Is.False);
+            Assert.That(GameObject.Find("Dialog Panel"), Is.Null);
+            yield return Press(keyboard.escapeKey);
+            Assert.That(SettingsPanel.activeSelf, Is.True, "もう一度オンにしたあともポーズできる");
+        }
+    }
+}

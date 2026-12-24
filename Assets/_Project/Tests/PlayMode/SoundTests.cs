@@ -1,0 +1,109 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Unity2DTemplate.Tests.PlayMode
+{
+    /// <summary>曲の入れ替わりと大きさ、効果音の重なりを確かめる。</summary>
+    public sealed class SoundTests : ScreenTestBase
+    {
+        private static AudioSource[] Sources => AudioManager.Instance.GetComponentsInChildren<AudioSource>();
+
+        [UnityTest]
+        public IEnumerator EmptySceneBgmStopsTheMusicOfThePreviousScene()
+        {
+            AudioClip clip = MakeClip(10f);
+            AudioManager.Instance.PlayBgm(clip);
+            yield return null;
+            AudioSource bgm = Playing(clip).Single();
+            new GameObject("Scene Bgm").AddComponent<SceneBgm>();
+            yield return WaitUntil(() => bgm.clip != clip);
+        }
+
+        [UnityTest]
+        public IEnumerator MusicIsQuieterWhilePausedButNotWhileItsVolumeIsChosen()
+        {
+            yield return OpenGame();
+            AudioClip clip = MakeClip(10f);
+            AudioManager.Instance.PlayBgm(clip, 0.8f);
+            yield return null;
+            AudioSource bgm = Playing(clip).Single();
+            Assert.That(bgm.volume, Is.EqualTo(0.8f).Within(0.001f));
+
+            yield return OpenSettings();
+            yield return WaitUntil(() => bgm.volume < 0.5f);
+            yield return Select("BGM Row");
+            yield return WaitUntil(() => bgm.volume > 0.79f);
+            yield return Select("Close Button");
+            yield return WaitUntil(() => bgm.volume < 0.5f);
+            Settings.Close();
+            yield return WaitUntil(() => bgm.volume > 0.79f);
+        }
+
+        [UnityTest]
+        public IEnumerator SoundEffectsOverlapWithTheirOwnPitch()
+        {
+            AudioClip clip = MakeClip(1f);
+            AudioManager.Instance.PlaySe(clip, 0.5f, 0.9f);
+            AudioManager.Instance.PlaySe(clip, 1f, 1.1f);
+            yield return null;
+            Assert.That(Playing(clip).Select(source => source.pitch), Is.EquivalentTo(new[] { 0.9f, 1.1f }));
+        }
+
+        [UnityTest]
+        public IEnumerator SameSoundIsNotPiledUp()
+        {
+            AudioClip clip = MakeClip(5f);
+            for (int i = 0; i < 40; i++)
+            {
+                AudioManager.Instance.PlaySe(clip);
+            }
+
+            yield return null;
+            Assert.That(Playing(clip), Has.Length.EqualTo(2), "いちどに重ねると音が割れる");
+
+            // 少し間が空けば、前の音が鳴っていても重ねて鳴らす。鳴らせる数を超えてもエラーにならない。
+            for (int i = 0; i < Sources.Length + 1; i++)
+            {
+                yield return new WaitForSecondsRealtime(0.1f);
+                AudioManager.Instance.PlaySe(clip);
+            }
+
+            Assert.That(Playing(clip), Has.Length.GreaterThan(2));
+        }
+
+        [UnityTest]
+        public IEnumerator RightClickMakesNoSound()
+        {
+            AudioClip submit = UiThemeSettings.Instance.SubmitSound;
+            if (submit == null)
+            {
+                Assert.Ignore("ボタンの音を決めていない");
+            }
+
+            foreach (AudioSource source in Sources)
+            {
+                source.clip = null;
+            }
+
+            yield return MoveMouse(ScreenPoint(GameObject.Find("Settings Button"), 0.5f));
+            yield return Press(mouse.rightButton);
+            Assert.That(Sources.Any(source => source.clip == submit), Is.False);
+            yield return Click();
+            Assert.That(Sources.Any(source => source.clip == submit), Is.True);
+        }
+
+        private static AudioSource[] Playing(AudioClip clip)
+        {
+            return Sources.Where(source => source.clip == clip && source.isPlaying).ToArray();
+        }
+
+        private static AudioClip MakeClip(float seconds)
+        {
+            const int Rate = 22050;
+            return AudioClip.Create("Test Clip", Mathf.CeilToInt(Rate * seconds), 1, Rate, false);
+        }
+    }
+}

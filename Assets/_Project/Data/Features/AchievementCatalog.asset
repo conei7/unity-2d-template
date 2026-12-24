@@ -23,8 +23,3 @@ MonoBehaviour:
     description: "\u30B2\u30FC\u30E0\u3092\u521D\u3081\u3066\u30AF\u30EA\u30A2\u3059\u308B"
     isSecret: 0
     icon: {fileID: 0}
-  - id: extras_visited
-    title: "\u5BC4\u308A\u9053"
-    description: "\u8A18\u9332\u306E\u753B\u9762\u3092\u958B\u304F"
-    isSecret: 0
-    icon: {fileID: 0}

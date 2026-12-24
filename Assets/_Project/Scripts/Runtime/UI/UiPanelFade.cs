@@ -66,7 +66,7 @@ namespace Unity2DTemplate
         {
             while (!Mathf.Approximately(Group.alpha, goal))
             {
-                float step = seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f;
+                float step = seconds > 0f ? GameTime.RealDeltaTime / seconds : 1f;
                 Group.alpha = Mathf.MoveTowards(Group.alpha, goal, step);
                 yield return null;
             }

@@ -1,10 +1,15 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Unity2DTemplate
 {
+    /// <summary>設定とポーズの画面。開いている間はゲームを止める。タイトル以外では曲も小さくする。</summary>
     public sealed class SettingsMenuController : MonoBehaviour
     {
+        // つまみを動かしている間、音量の見本を鳴らす間隔。
+        private const float SampleSoundInterval = 0.1f;
+
         [SerializeField] private UiPanelFade settingsPanel;
         [SerializeField] private UiSliderRow bgmRow;
         [SerializeField] private UiSliderRow seRow;
@@ -13,56 +18,76 @@ namespace Unity2DTemplate
         [SerializeField, Tooltip("全画面を切り替えられない所では隠す")] private UiToggleRow fullScreenRow;
         [SerializeField, Tooltip("ゆれの強さを変えたとき、見本としてゆらす物")] private ScreenShake shakeSample;
         [SerializeField, Tooltip("光の強さを変えたとき、見本として光らせる物")] private ScreenFlash flash;
-        [SerializeField, Tooltip("タイトル画面では隠す")] private GameObject returnToTitleButton;
         [SerializeField, Tooltip("画面の右上に置く、設定を開くボタン。タイトル画面では隠す")] private GameObject openButton;
         [SerializeField] private ConfirmationDialog confirmationDialog;
         [SerializeField] private SceneLoader sceneLoader;
         [SerializeField] private string titleSceneName = "Title";
-        [SerializeField, Tooltip("ポーズと設定を開け閉めするキーとボタン")] private InputAction pauseAction = DefaultPause();
+        [SerializeField, TextArea, Tooltip("「タイトルへ戻る」を押したときに出す注意")]
+        private string returnToTitleWarning = "途中のゲームは続きから遊べません。";
+        [SerializeField, Tooltip("ほかの窓へ移ったときにも開いて止める。ゲームのシーンでだけオンにする")]
+        private bool pauseWhenUnfocused;
+        [SerializeField, Tooltip("ポーズと設定を開け閉めするキーとボタン")] private InputAction pauseAction;
 
         private static readonly Color FlashSample = new Color(1f, 1f, 1f, 0.6f);
 
+        private bool canOpen = true;
         private bool isOpen;
         private bool wasFullScreen;
-        private float previousTimeScale = 1f;
+        private float nextSampleSoundTime;
+
+        internal InputAction PauseAction => pauseAction;
+
+        private bool IsTitle => gameObject.scene.name == titleSceneName;
+
+        /// <summary>
+        /// 開けるか。ゲームのシーンの中で結果やカウントダウンを出す間だけ false にする。右上のボタンも隠れる。
+        /// </summary>
+        public bool CanOpen
+        {
+            get => canOpen;
+            set
+            {
+                canOpen = value;
+                ShowOpenButton();
+            }
+        }
 
         private void Awake()
         {
-            if (settingsPanel != null)
-            {
-                settingsPanel.HideNow();
-            }
-
-            bool isTitle = gameObject.scene.name == titleSceneName;
-            if (returnToTitleButton != null)
-            {
-                returnToTitleButton.SetActive(!isTitle);
-            }
-
-            if (openButton != null)
-            {
-                openButton.SetActive(!isTitle);
-            }
-
+            ShowOpenButton();
             if (fullScreenRow != null)
             {
                 fullScreenRow.gameObject.SetActive(GameSettings.CanChangeFullScreen);
             }
         }
 
+        private void OnEnable()
+        {
+            settingsPanel.HideNow();
+            UiInput.StartPause(pauseAction);
+        }
+
+        // 画面が替わる間にほかの窓へ移っていたら、OnApplicationFocus は届かないのでここで確かめる。
         private void Start()
         {
-            RefreshRows();
-            UiInput.StartPause(pauseAction);
+            OnApplicationFocus(Application.isFocused);
         }
 
         private void OnDisable()
         {
-            UiInput.StopPause();
+            UiInput.StopPause(pauseAction);
+            if (isOpen)
+            {
+                isOpen = false;
+                GameTime.SetPausedByMenu(false);
+                AudioManager.Instance?.SetBgmQuiet(false);
+            }
         }
 
         private void Update()
         {
+            // 画面の下の案内が無いシーンでも、最後に使った道具が分かるようにする。
+            UiInput.Refresh();
             if (ScreenFader.IsLeaving)
             {
                 return;
@@ -70,7 +95,7 @@ namespace Unity2DTemplate
 
             if (UiInput.PausePressed)
             {
-                if (confirmationDialog != null && confirmationDialog.IsOpen)
+                if (confirmationDialog.IsOpen)
                 {
                     confirmationDialog.Cancel();
                     return;
@@ -79,10 +104,29 @@ namespace Unity2DTemplate
                 Toggle();
             }
 
+            if (!isOpen)
+            {
+                return;
+            }
+
+            // 曲を小さくするのはポーズのときだけ。音量を変えている間は、本当の大きさで聞かせる。
+            AudioManager.Instance?.SetBgmQuiet(!IsTitle && !IsSelected(bgmRow));
+
             // Alt+Enter で替わったときも、開いている画面の表示を合わせる。
-            if (isOpen && wasFullScreen != GameSettings.FullScreen)
+            if (wasFullScreen != GameSettings.FullScreen)
             {
                 RefreshFullScreen();
+            }
+        }
+
+        // Editor では Console などを触るたびに止まって困るので、書き出したゲームでだけ働く。
+        // 確認の画面が出ている間は、もう止まっている。
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus && pauseWhenUnfocused && !Application.isEditor
+                && !ScreenFader.IsLeaving && !confirmationDialog.IsOpen)
+            {
+                Open();
             }
         }
 
@@ -100,14 +144,13 @@ namespace Unity2DTemplate
 
         public void Open()
         {
-            if (isOpen || settingsPanel == null)
+            if (isOpen || !canOpen)
             {
                 return;
             }
 
-            previousTimeScale = Time.timeScale;
-            Time.timeScale = 0f;
             isOpen = true;
+            GameTime.SetPausedByMenu(true);
             RefreshRows();
             settingsPanel.Open();
         }
@@ -121,7 +164,8 @@ namespace Unity2DTemplate
 
             isOpen = false;
             settingsPanel.Close();
-            Time.timeScale = previousTimeScale;
+            GameTime.SetPausedByMenu(false);
+            AudioManager.Instance?.SetBgmQuiet(false);
             AudioManager.Instance?.SaveVolumeSettings();
         }
 
@@ -133,6 +177,11 @@ namespace Unity2DTemplate
         public void SetSeVolume(float volume)
         {
             AudioManager.Instance?.SetSeVolume(volume);
+            if (Time.unscaledTime >= nextSampleSoundTime)
+            {
+                nextSampleSoundTime = Time.unscaledTime + SampleSoundInterval;
+                AudioManager.Instance?.PlaySe(UiThemeSettings.Instance?.SelectSound);
+            }
         }
 
         public void SetShake(float strength)
@@ -158,25 +207,39 @@ namespace Unity2DTemplate
             GameSettings.FullScreen = fullScreen;
         }
 
-        public void RequestReturnToTitle()
+        /// <summary>今のシーンを最初からやり直す。</summary>
+        public void Retry()
         {
-            if (confirmationDialog == null)
-            {
-                ReturnToTitle();
-                return;
-            }
-
-            confirmationDialog.Show(
-                "タイトルへ戻りますか？",
-                "途中のゲームは続きから遊べません。",
-                ReturnToTitle);
+            LeaveTo(gameObject.scene.name);
         }
 
-        private static InputAction DefaultPause()
+        public void RequestReturnToTitle()
         {
-            var action = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
-            action.AddBinding("<Gamepad>/start");
-            return action;
+            confirmationDialog.Show(
+                "タイトルへ戻りますか？",
+                returnToTitleWarning,
+                () => LeaveTo(titleSceneName));
+        }
+
+        // 画面が替わるまで開いたままにして、止めたゲームが動いて見えるのを防ぐ。次のシーンが開くと時間は動き出す。
+        private void LeaveTo(string sceneName)
+        {
+            AudioManager.Instance?.SaveVolumeSettings();
+            sceneLoader.LoadScene(sceneName);
+        }
+
+        private void ShowOpenButton()
+        {
+            if (openButton != null)
+            {
+                openButton.SetActive(canOpen && !IsTitle);
+            }
+        }
+
+        private static bool IsSelected(Component row)
+        {
+            GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            return row != null && selected != null && selected.transform.IsChildOf(row.transform);
         }
 
         private void RefreshRows()
@@ -191,14 +254,17 @@ namespace Unity2DTemplate
                 reduceFlashRow.SetIsOnWithoutNotify(GameSettings.ReduceFlash);
             }
 
-            RefreshFullScreen();
-            if (AudioManager.Instance == null)
+            if (bgmRow != null && AudioManager.Instance != null)
             {
-                return;
+                bgmRow.SetValueWithoutNotify(AudioManager.Instance.BgmVolume);
             }
 
-            bgmRow?.SetValueWithoutNotify(AudioManager.Instance.BgmVolume);
-            seRow?.SetValueWithoutNotify(AudioManager.Instance.SeVolume);
+            if (seRow != null && AudioManager.Instance != null)
+            {
+                seRow.SetValueWithoutNotify(AudioManager.Instance.SeVolume);
+            }
+
+            RefreshFullScreen();
         }
 
         private void RefreshFullScreen()
@@ -208,22 +274,6 @@ namespace Unity2DTemplate
             {
                 fullScreenRow.SetIsOnWithoutNotify(wasFullScreen);
             }
-        }
-
-        private void OnDestroy()
-        {
-            if (isOpen)
-            {
-                Time.timeScale = previousTimeScale;
-            }
-        }
-
-        private void ReturnToTitle()
-        {
-            // 画面が替わるまで開いたままにして、止めたゲームが動いて見えるのを防ぐ。
-            previousTimeScale = 1f;
-            AudioManager.Instance?.SaveVolumeSettings();
-            sceneLoader?.LoadScene(titleSceneName);
         }
     }
 }

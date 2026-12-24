@@ -1,26 +1,29 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace Unity2DTemplate
 {
+    /// <summary>「はい」か「いいえ」を聞く画面。出している間はゲームを止める。</summary>
     public sealed class ConfirmationDialog : MonoBehaviour
     {
         [SerializeField] private GameObject dialogPanel;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text messageText;
-        [SerializeField] private Button defaultButton;
 
         private Action confirmed;
         private Action cancelled;
 
         public bool IsOpen { get; private set; }
 
-        private void Awake()
+        private void OnEnable()
         {
-            HideWithoutCallback();
+            dialogPanel.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
+            SetOpen(false);
         }
 
         public void Show(
@@ -29,39 +32,40 @@ namespace Unity2DTemplate
             Action onConfirmed,
             Action onCancelled = null)
         {
+            SetOpen(true);
             confirmed = onConfirmed;
             cancelled = onCancelled;
             titleText.text = title;
             messageText.text = message;
-            IsOpen = true;
             dialogPanel.SetActive(true);
-
-            if (defaultButton != null && EventSystem.current != null)
-            {
-                EventSystem.current.SetSelectedGameObject(defaultButton.gameObject);
-            }
         }
 
         public void Confirm()
         {
-            Action callback = confirmed;
-            HideWithoutCallback();
-            callback?.Invoke();
+            Close(confirmed);
         }
 
         public void Cancel()
         {
-            Action callback = cancelled;
-            HideWithoutCallback();
+            Close(cancelled);
+        }
+
+        private void Close(Action callback)
+        {
+            SetOpen(false);
+            dialogPanel.SetActive(false);
             callback?.Invoke();
         }
 
-        public void HideWithoutCallback()
+        private void SetOpen(bool value)
         {
-            IsOpen = false;
             confirmed = null;
             cancelled = null;
-            dialogPanel?.SetActive(false);
+            if (IsOpen != value)
+            {
+                IsOpen = value;
+                GameTime.SetPausedByMenu(value);
+            }
         }
     }
 }

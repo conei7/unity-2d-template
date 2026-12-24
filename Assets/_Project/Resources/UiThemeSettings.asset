@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: UiThemeSettings
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.UiThemeSettings
   theme: {fileID: 11400000, guid: 6834ec42b7f9d5d4eb61c974d8bc2332, type: 2}
-  selectSound: {fileID: 0}
-  submitSound: {fileID: 0}
+  selectSound: {fileID: 8300000, guid: 5a434eab2d05ddd469133027a08c9c66, type: 3}
+  submitSound: {fileID: 8300000, guid: 8772b282d73f7d64cbb9f99859f7b7ca, type: 3}

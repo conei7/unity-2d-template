@@ -1,0 +1,37 @@
+using System.Collections;
+using NUnit.Framework;
+using TMPro;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Unity2DTemplate.Tests.PlayMode
+{
+    /// <summary>「+100」のような文字の動きを確かめる。遊びのシーンから外した作品では、このファイルごと消す。</summary>
+    public sealed class FloatingTextsTests : ScreenTestBase
+    {
+        [UnityTest]
+        public IEnumerator TextRisesDisappearsAndIsReused()
+        {
+            yield return OpenGame();
+            var texts = Object.FindAnyObjectByType<FloatingTexts>();
+            GameTime.HitStop(30f);
+            texts.Show("+100", Vector3.zero);
+            var label = texts.GetComponentInChildren<TMP_Text>();
+            Assert.That(label.text, Is.EqualTo("+100"));
+            float start = label.transform.position.y;
+            yield return WaitUntil(() => label.transform.position.y > start + 0.01f);
+
+            GameTime.SetPaused(true);
+            float paused = label.transform.position.y;
+            yield return null;
+            yield return null;
+            Assert.That(label.transform.position.y, Is.EqualTo(paused), "ポーズ中は止まる");
+            GameTime.SetPaused(false);
+            yield return WaitUntil(() => !label.gameObject.activeSelf);
+
+            texts.Show("+200", Vector3.one);
+            Assert.That(label.gameObject.activeSelf, Is.True, "出し終えた文字を使い回す");
+            Assert.That(label.text, Is.EqualTo("+200"));
+        }
+    }
+}

@@ -5,6 +5,7 @@ namespace Unity2DTemplate
     /// <summary>
     /// 付けた物をゆらす。カメラに付けると画面がゆれる。
     /// 強さには設定の「画面のゆれ」が掛かる。ヒットストップ中もポーズ中も動く。
+    /// ほかのスクリプトで動かす物には付けず、その子に付ける。カメラなら親の Camera Rig を動かす。
     /// </summary>
     [DefaultExecutionOrder(1000)]
     [DisallowMultipleComponent]
@@ -46,7 +47,7 @@ namespace Unity2DTemplate
             Move(Vector3.zero);
         }
 
-        // 前にずらした分を戻してから足す。ほかのスクリプトがカメラを動かしていても、元の位置を失わない。
+        // 前にずらした分を戻してから足す。シーンで決めた元の位置へ必ず戻る。
         private void Move(Vector3 offset)
         {
             transform.localPosition += offset - applied;

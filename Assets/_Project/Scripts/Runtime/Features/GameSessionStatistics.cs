@@ -2,8 +2,15 @@ using UnityEngine;
 
 namespace Unity2DTemplate.Features
 {
+    /// <summary>
+    /// 1回のプレイを数える。回数と時間は自動で残る。クリアしたら <see cref="CompleteSession"/> を呼ぶ。
+    /// ポーズ中の時間は数えない。
+    /// </summary>
     public sealed class GameSessionStatistics : MonoBehaviour
     {
+        // ブラウザは途中で閉じられたことが分からないので、Web版では終わりを待たずにこの間隔で足す。
+        private const float WebCommitSeconds = 10f;
+
         [SerializeField] private string startedStatisticId = "games_started";
         [SerializeField] private string playTimeStatisticId = "play_time_seconds";
         [SerializeField] private string clearsStatisticId = "games_cleared";
@@ -24,8 +31,14 @@ namespace Unity2DTemplate.Features
         private void Update()
         {
             elapsedSeconds += Time.deltaTime;
+            if (Application.platform == RuntimePlatform.WebGLPlayer
+                && elapsedSeconds - committedSeconds >= WebCommitSeconds)
+            {
+                CommitPlayTime();
+            }
         }
 
+        /// <summary>クリアの回数と最速の時間を残す。結果の画面へ移る前に1回だけ呼ぶ。</summary>
         public void CompleteSession()
         {
             if (completed || GameProfile.Instance == null)
@@ -54,6 +67,12 @@ namespace Unity2DTemplate.Features
         }
 
         private void OnDisable()
+        {
+            CommitPlayTime();
+        }
+
+        // 終了するときは、OnDisable より先に記録のほうが消えることがある。
+        private void OnApplicationQuit()
         {
             CommitPlayTime();
         }

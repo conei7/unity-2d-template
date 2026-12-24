@@ -35,6 +35,7 @@ namespace Unity2DTemplate
 
             instance = this;
             DontDestroyOnLoad(gameObject);
+            SceneManager.sceneUnloaded += HandleSceneUnloaded;
             group = GetComponent<CanvasGroup>();
             group.alpha = 0f;
             group.blocksRaycasts = false;
@@ -44,6 +45,7 @@ namespace Unity2DTemplate
         {
             if (instance == this)
             {
+                SceneManager.sceneUnloaded -= HandleSceneUnloaded;
                 instance = null;
             }
         }
@@ -53,7 +55,6 @@ namespace Unity2DTemplate
         {
             if (instance == null || !instance.isActiveAndEnabled)
             {
-                Time.timeScale = 1f;
                 SceneManager.LoadScene(sceneName);
                 return;
             }
@@ -72,6 +73,16 @@ namespace Unity2DTemplate
             instance.routine = instance.StartCoroutine(instance.FadeAndLoad(sceneName));
         }
 
+        // シーンが入れ替わるとき、次のシーンの Awake より前に呼ばれる。
+        // 開いたとたんに別のシーンへ移るときも受け付ける。
+        private void HandleSceneUnloaded(Scene scene)
+        {
+            if (!SceneManager.GetActiveScene().isLoaded)
+            {
+                leaving = false;
+            }
+        }
+
         private IEnumerator FadeAndLoad(string sceneName)
         {
             leaving = true;
@@ -84,7 +95,6 @@ namespace Unity2DTemplate
 
             yield return Fade(1f, fadeOutSeconds);
 
-            Time.timeScale = 1f;
             AsyncOperation load = SceneManager.LoadSceneAsync(sceneName);
             while (load != null && !load.isDone)
             {
@@ -107,7 +117,7 @@ namespace Unity2DTemplate
         {
             while (!Mathf.Approximately(group.alpha, goal))
             {
-                float step = seconds > 0f ? Time.unscaledDeltaTime / seconds : 1f;
+                float step = seconds > 0f ? GameTime.RealDeltaTime / seconds : 1f;
                 group.alpha = Mathf.MoveTowards(group.alpha, goal, step);
                 yield return null;
             }

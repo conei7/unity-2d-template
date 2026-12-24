@@ -1,87 +1,106 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Unity2DTemplate.Tests.EditMode
 {
+    /// <summary>Build Settings に入れたシーンと、プレハブのつなぎ忘れを見つける。</summary>
     public sealed class TemplateSceneConfigurationTests
     {
-        private static readonly string[] ExpectedScenePaths =
-        {
-            "Assets/_Project/Scenes/Title.unity",
-            "Assets/_Project/Scenes/Game.unity",
-            "Assets/_Project/Scenes/Result.unity",
-            "Assets/_Project/Scenes/Extras.unity",
-            "Assets/_Project/Scenes/Credits.unity",
-            "Assets/_Project/Scenes/Statistics.unity",
-            "Assets/_Project/Scenes/Achievements.unity"
-        };
+        private static string[] ScenePaths =>
+            EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
 
         [Test]
-        public void BuildSettingsContainExpectedEnabledScenesInOrder()
+        public void TitleIsTheFirstScene()
         {
-            var enabledScenePaths = EditorBuildSettings.scenes
-                .Where(scene => scene.enabled)
-                .Select(scene => scene.path)
-                .ToArray();
+            Assert.That(ScenePaths, Is.Not.Empty, "Build Settings にシーンが無い");
+            Assert.That(Path.GetFileNameWithoutExtension(ScenePaths[0]), Is.EqualTo("Title"), "起動すると先頭のシーンが開く");
+        }
 
-            CollectionAssert.AreEqual(ExpectedScenePaths, enabledScenePaths);
+        [TestCaseSource(nameof(ScenePaths))]
+        public void SceneHasNoMissingScripts(string path)
+        {
+            InScene(path, roots => AssertNoMissingScripts(path, roots));
         }
 
         [Test]
-        public void TemplateScenesExistAndContainNoMissingScripts()
+        public void PrefabsHaveNoMissingScripts()
         {
-            var previousSceneSetup = EditorSceneManager.GetSceneManagerSetup();
+            string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project" });
+            Assert.That(guids, Is.Not.Empty);
+            foreach (string path in guids.Select(AssetDatabase.GUIDToAssetPath))
+            {
+                AssertNoMissingScripts(path, new[] { AssetDatabase.LoadAssetAtPath<GameObject>(path) });
+            }
+        }
 
+        [TestCaseSource(nameof(ScenePaths))]
+        public void SceneButtonsAreConnected(string path)
+        {
+            string[] sceneNames = ScenePaths.Select(Path.GetFileNameWithoutExtension).ToArray();
+            InScene(path, roots =>
+            {
+                foreach (Button button in roots.SelectMany(root => root.GetComponentsInChildren<Button>(true)))
+                {
+                    AssertConnected($"{path} の {PathOf(button.transform)}", button, sceneNames);
+                }
+            });
+        }
+
+        // コードでつなぐボタンもあるので、何もつないでいないだけなら通す。
+        private static void AssertConnected(string place, Button button, string[] sceneNames)
+        {
+            SerializedProperty calls = new SerializedObject(button).FindProperty("m_OnClick.m_PersistentCalls.m_Calls");
+            for (int i = 0; i < calls.arraySize; i++)
+            {
+                SerializedProperty call = calls.GetArrayElementAtIndex(i);
+                UnityEngine.Object target = call.FindPropertyRelative("m_Target").objectReferenceValue;
+                string method = call.FindPropertyRelative("m_MethodName").stringValue;
+                Assert.That(target, Is.Not.Null, $"{place} の押したときの相手が無い");
+                Assert.That(target.GetType().GetMethods().Select(item => item.Name), Does.Contain(method),
+                    $"{place} が呼ぶ {method} が {target.GetType().Name} に無い");
+                if (target is SceneLoader)
+                {
+                    string destination = call.FindPropertyRelative("m_Arguments.m_StringArgument").stringValue;
+                    Assert.That(sceneNames, Does.Contain(destination), $"{place} の行き先が Build Settings に無い");
+                }
+            }
+        }
+
+        private static void AssertNoMissingScripts(string place, IEnumerable<GameObject> roots)
+        {
+            foreach (Transform item in roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true)))
+            {
+                Assert.That(
+                    GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(item.gameObject),
+                    Is.Zero,
+                    $"{place} の {PathOf(item)} に、中身の無いスクリプトが付いている");
+            }
+        }
+
+        private static void InScene(string path, Action<GameObject[]> check)
+        {
+            Scene scene = EditorSceneManager.OpenPreviewScene(path);
             try
             {
-                foreach (var scenePath in ExpectedScenePaths)
-                {
-                    var sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath);
-                    Assert.That(sceneAsset, Is.Not.Null, $"Scene asset was not found: {scenePath}");
-
-                    var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
-                    foreach (var rootObject in scene.GetRootGameObjects())
-                    {
-                        AssertNoMissingScriptsRecursively(rootObject, scenePath);
-                    }
-                }
+                check(scene.GetRootGameObjects());
             }
             finally
             {
-                if (previousSceneSetup.Any(sceneSetup => sceneSetup.isLoaded))
-                {
-                    EditorSceneManager.RestoreSceneManagerSetup(previousSceneSetup);
-                }
-                else
-                {
-                    EditorSceneManager.OpenScene(ExpectedScenePaths[0], OpenSceneMode.Single);
-                }
+                EditorSceneManager.ClosePreviewScene(scene);
             }
         }
 
-        private static void AssertNoMissingScriptsRecursively(GameObject gameObject, string scenePath)
+        private static string PathOf(Transform item)
         {
-            var missingScriptCount = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(gameObject);
-            Assert.That(
-                missingScriptCount,
-                Is.Zero,
-                $"Missing Script found on '{GetHierarchyPath(gameObject.transform)}' in {scenePath}");
-
-            foreach (Transform child in gameObject.transform)
-            {
-                AssertNoMissingScriptsRecursively(child.gameObject, scenePath);
-            }
-        }
-
-        private static string GetHierarchyPath(Transform transform)
-        {
-            return transform.parent == null
-                ? transform.name
-                : $"{GetHierarchyPath(transform.parent)}/{transform.name}";
+            return item.parent == null ? item.name : $"{PathOf(item.parent)}/{item.name}";
         }
     }
 }

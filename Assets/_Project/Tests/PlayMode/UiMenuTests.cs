@@ -1,0 +1,270 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Unity2DTemplate.Tests.PlayMode
+{
+    /// <summary>ボタンの並びをキーで移る決まりと、項目が増減したときの動きを確かめる。</summary>
+    public sealed class UiMenuTests : ScreenTestBase
+    {
+        private UiMenu menu;
+
+        [UnityTest]
+        public IEnumerator GridMovesInTwoDirectionsAndSkipsLockedItems()
+        {
+            // 1 2 3
+            // 4 5 6   6 は押せない
+            // もどる
+            yield return MakeGrid(3, "1", "2", "3", "4", "5", "6");
+            AddButton("もどる", menu.transform);
+            Lock("6");
+            yield return null;
+
+            Assert.That(SelectedName, Is.EqualTo("1"));
+            yield return Press(keyboard.rightArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("2"));
+            yield return Press(keyboard.downArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("5"), "上下では同じ列へ移る");
+            yield return Press(keyboard.rightArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("4"), "押せない項目は飛ばして、段の反対の端へ回る");
+            yield return Press(keyboard.downArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("もどる"));
+            yield return Press(keyboard.downArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("3"), "1つだけの段からは右端へ入る");
+        }
+
+        // ステージが1つずつ開いていくと、途中でこの形になる。
+        [UnityTest]
+        public IEnumerator GridWithGapsMovesToTheNearestColumn()
+        {
+            // 1 2 3
+            // 4 5 6   4 は押せない
+            // 7
+            yield return MakeGrid(3, "1", "2", "3", "4", "5", "6", "7");
+            Lock("4");
+            yield return null;
+
+            yield return Press(keyboard.downArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("5"), "同じ列に無ければ、一番近い列へ移る");
+            yield return Select("7");
+            yield return Press(keyboard.downArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("1"), "1つしか無い段でも、列は左端のまま");
+        }
+
+        [UnityTest]
+        public IEnumerator LockedOrRemovedItemHandsTheSelectionToItsPlace()
+        {
+            yield return MakeGrid(4, "1", "2", "3", "4");
+            yield return Select("2");
+            Object.Destroy(Item("2"));
+            yield return null;
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("3"), "消えた項目の場所に来た項目を選ぶ");
+            yield return Press(keyboard.leftArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("1"), "消えた項目は通らない");
+
+            yield return Select("4");
+            Lock("4");
+            yield return null;
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("3"));
+        }
+
+        [UnityTest]
+        public IEnumerator ListCanBeClearedAndFilledAgain()
+        {
+            yield return MakeGrid(1, "1", "2");
+            foreach (string name in new[] { "1", "2" })
+            {
+                Object.Destroy(Item(name));
+            }
+
+            yield return null;
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("(なし)"));
+            AddButton("3", menu.transform.Find("Items"));
+            AddButton("4", menu.transform.Find("Items"));
+            yield return null;
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("3"));
+            yield return Press(keyboard.downArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("4"));
+        }
+
+        [UnityTest]
+        public IEnumerator ReopenedMenuStartsFromTheFirstItem()
+        {
+            yield return MakeGrid(2, "1", "2");
+            yield return Press(keyboard.rightArrowKey);
+            menu.enabled = false;
+            yield return null;
+            menu.enabled = true;
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("1"));
+        }
+
+        [UnityTest]
+        public IEnumerator KeysDoNotPressTheScreenBehindAWaitingMenu()
+        {
+            yield return Select("Settings Button");
+            yield return MakeGrid(1, "1");
+            yield return ReopenWithWait();
+            yield return Press(keyboard.enterKey);
+            Assert.That(SettingsPanel.activeSelf, Is.False, "後ろのタイトルの「設定」が押された");
+            yield return WaitUntil(() => SelectedName == "1");
+        }
+
+        // 遊んでいる間に出すボタンは、ジャンプのキーで押されると困る。
+        [UnityTest]
+        public IEnumerator ButtonOutsideAMenuIsPressedOnlyByPointer()
+        {
+            Object.FindAnyObjectByType<UiMenu>().gameObject.SetActive(false);
+            GameObject button = AddButton("HUD Button", MakeFrontCanvas());
+            button.AddComponent<UiSelectableFeel>();
+            int count = 0;
+            button.GetComponent<Button>().onClick.AddListener(() => count++);
+            yield return null;
+
+            yield return MoveMouse(ScreenPoint(button, 0.5f));
+            yield return Click();
+            Assert.That(count, Is.EqualTo(1));
+            yield return Press(keyboard.spaceKey);
+            yield return Press(keyboard.enterKey);
+            Assert.That(count, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator SwitchingFullScreenByAltEnterPressesNothing()
+        {
+            yield return Select("Settings Button");
+            input.Press(keyboard.leftAltKey);
+            yield return null;
+            yield return Press(keyboard.enterKey);
+            Assert.That(SettingsPanel.activeSelf, Is.False);
+            input.Release(keyboard.leftAltKey);
+            yield return null;
+            yield return Press(keyboard.enterKey);
+            Assert.That(SettingsPanel.activeSelf, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator LongListShowsTheSelectedButton()
+        {
+            const int Count = 10;
+            ScrollRect list = MakeLongList(Count);
+            yield return null;
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("1"));
+
+            for (int i = 2; i <= Count; i++)
+            {
+                yield return Press(keyboard.downArrowKey);
+                Assert.That(SelectedName, Is.EqualTo(i.ToString()), "スクロールバーは並びに入らない");
+                AssertIsVisible(list, i.ToString());
+            }
+
+            yield return Press(keyboard.downArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("1"));
+            AssertIsVisible(list, "1");
+        }
+
+        private static void AssertIsVisible(ScrollRect list, string item)
+        {
+            var button = (RectTransform)list.content.Find(item);
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(list.viewport, button);
+            Assert.That(bounds.max.y, Is.LessThanOrEqualTo(list.viewport.rect.yMax + 0.1f), $"{item} が上へはみ出している");
+            Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(list.viewport.rect.yMin - 0.1f), $"{item} が下へはみ出している");
+        }
+
+        private GameObject Item(string name)
+        {
+            return menu.transform.Find("Items/" + name).gameObject;
+        }
+
+        private void Lock(string name)
+        {
+            Item(name).GetComponent<Button>().interactable = false;
+        }
+
+        // 結果の画面のように、開いてしばらく何も受け付けない並びにする。
+        private IEnumerator ReopenWithWait()
+        {
+            menu.enabled = false;
+            JsonUtility.FromJsonOverwrite("{\"acceptAfterSeconds\":0.5}", menu);
+            menu.enabled = true;
+            yield return null;
+        }
+
+        private IEnumerator MakeGrid(int columns, params string[] names)
+        {
+            var root = new GameObject("Test Menu", typeof(RectTransform));
+            root.transform.SetParent(MakeFrontCanvas(), false);
+            var grid = new GameObject("Items", typeof(RectTransform)).AddComponent<GridLayoutGroup>();
+            grid.transform.SetParent(root.transform, false);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = columns;
+            foreach (string name in names)
+            {
+                AddButton(name, grid.transform);
+            }
+
+            menu = root.AddComponent<UiMenu>();
+            yield return null;
+            yield return null;
+        }
+
+        // 高さ100の枠に、高さ50のボタンを縦に並べる。
+        private static ScrollRect MakeLongList(int count)
+        {
+            var root = new GameObject("Test Menu", typeof(RectTransform));
+            root.SetActive(false);
+            root.transform.SetParent(MakeFrontCanvas(), false);
+            root.AddComponent<UiMenu>();
+
+            var list = new GameObject("List", typeof(RectTransform)).AddComponent<ScrollRect>();
+            list.transform.SetParent(root.transform, false);
+            list.viewport = (RectTransform)list.transform;
+            list.viewport.sizeDelta = new Vector2(300f, 100f);
+            list.gameObject.AddComponent<UiKeyScroll>();
+
+            var content = new GameObject("Content", typeof(RectTransform)).AddComponent<VerticalLayoutGroup>();
+            content.transform.SetParent(list.transform, false);
+            content.childControlHeight = false;
+            content.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            list.content = (RectTransform)content.transform;
+            list.content.pivot = new Vector2(0.5f, 1f);
+            for (int i = 1; i <= count; i++)
+            {
+                ((RectTransform)AddButton(i.ToString(), content.transform).transform).sizeDelta = new Vector2(200f, 50f);
+            }
+
+            var bar = new GameObject("Scrollbar", typeof(RectTransform), typeof(Image)).AddComponent<Scrollbar>();
+            bar.transform.SetParent(list.transform, false);
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            bar.navigation = new Navigation { mode = Navigation.Mode.None };
+            list.verticalScrollbar = bar;
+            root.SetActive(true);
+            return list;
+        }
+
+        private static Transform MakeFrontCanvas()
+        {
+            var canvas = new GameObject("Test Canvas", typeof(Canvas), typeof(GraphicRaycaster)).GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 100;
+            return canvas.transform;
+        }
+
+        private static GameObject AddButton(string name, Transform parent)
+        {
+            var button = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            button.transform.SetParent(parent, false);
+            return button;
+        }
+    }
+}

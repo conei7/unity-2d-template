@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,6 +16,7 @@ namespace Unity2DTemplate.Features
             if (GameProfile.Instance != null)
             {
                 GameProfile.Instance.StatisticChanged += HandleStatisticChanged;
+                GameProfile.Instance.Cleared += Refresh;
             }
 
             Refresh();
@@ -27,6 +27,7 @@ namespace Unity2DTemplate.Features
             if (GameProfile.Instance != null)
             {
                 GameProfile.Instance.StatisticChanged -= HandleStatisticChanged;
+                GameProfile.Instance.Cleared -= Refresh;
             }
         }
 
@@ -43,30 +44,13 @@ namespace Unity2DTemplate.Features
             {
                 StatisticDefinition definition = catalog.Definitions[index];
                 double value = GameProfile.Instance?.GetStatistic(definition.id) ?? 0d;
-                rows[index].Bind(definition.label, FormatValue(value, definition));
+                rows[index].Bind(definition.label, definition.Format(value));
             }
         }
 
         private void HandleStatisticChanged(string _)
         {
             Refresh();
-        }
-
-        private static string FormatValue(double value, StatisticDefinition definition)
-        {
-            switch (definition.format)
-            {
-                case StatisticDisplayFormat.Duration:
-                    TimeSpan elapsed = TimeSpan.FromSeconds(Math.Max(0d, value));
-                    long hours = (long)elapsed.TotalHours;
-                    return $"{hours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
-
-                case StatisticDisplayFormat.Decimal:
-                    return Math.Max(0d, value).ToString($"N{definition.decimalPlaces}");
-
-                default:
-                    return Math.Max(0d, value).ToString("N0");
-            }
         }
     }
 }

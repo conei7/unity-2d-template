@@ -9,16 +9,9 @@ namespace Unity2DTemplate
         private void Awake()
         {
             // ブラウザではゲームの側から画面を閉じられない。
-            if (Application.platform != RuntimePlatform.WebGLPlayer)
+            if (Application.platform == RuntimePlatform.WebGLPlayer)
             {
-                return;
-            }
-
-            gameObject.SetActive(false);
-            UiMenu menu = GetComponentInParent<UiMenu>(true);
-            if (menu != null)
-            {
-                menu.Rebuild();
+                gameObject.SetActive(false);
             }
         }
 

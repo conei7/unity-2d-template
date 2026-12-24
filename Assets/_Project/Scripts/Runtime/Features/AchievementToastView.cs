@@ -1,28 +1,39 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Unity2DTemplate.Features
 {
-    // Subscribe before gameplay components record achievements in Start().
+    /// <summary>
+    /// 実績を解除したときの通知。続けて解除したら順に出す。
+    /// 見せ終わる前にシーンが替わったら、次のシーンで出し直す。
+    /// </summary>
+    // ゲームのスクリプトが Start で実績を解除しても出せるように、先に動く。
     [DefaultExecutionOrder(-50)]
     public sealed class AchievementToastView : MonoBehaviour
     {
+        // まだ見せ終わっていない実績の ID。シーンが替わっても残るように、全シーンで同じ物を使う。
+        private static readonly Queue<string> Waiting = new Queue<string>();
+
         [SerializeField] private AchievementCatalog catalog;
         [SerializeField] private UiPanelFade toast;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private Image iconImage;
+        [SerializeField, Tooltip("絵を決めていない実績に出す印")] private GameObject checkMark;
         [SerializeField, Min(0.1f)] private float visibleSeconds = 3f;
 
-        private Coroutine activeRoutine;
-
-        private void Awake()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        internal static void ClearWaiting()
         {
-            if (toast != null)
-            {
-                toast.HideNow();
-            }
+            Waiting.Clear();
+        }
+
+        private void OnEnable()
+        {
+            toast.HideNow();
+            StartCoroutine(ShowInTurn());
         }
 
         private void Start()
@@ -41,36 +52,43 @@ namespace Unity2DTemplate.Features
             }
         }
 
-        /// <summary>実績の通知を出す。達成したときは自動で呼ばれる。</summary>
+        /// <summary>実績の通知を出す。解除したときは自動で呼ばれる。</summary>
         public void Show(string id)
         {
-            AchievementDefinition definition = catalog?.Find(id);
-            if (definition == null || toast == null)
+            if (catalog.Find(id) == null)
             {
+                Debug.LogWarning($"実績 {id} が {catalog.name} に無いので、通知も一覧も出ない", catalog);
                 return;
             }
 
-            titleText.text = definition.title;
-            if (iconImage != null)
-            {
-                iconImage.sprite = definition.icon;
-                iconImage.enabled = definition.icon != null;
-            }
-
-            if (activeRoutine != null)
-            {
-                StopCoroutine(activeRoutine);
-            }
-
-            activeRoutine = StartCoroutine(ShowRoutine());
+            Waiting.Enqueue(id);
         }
 
-        private IEnumerator ShowRoutine()
+        private IEnumerator ShowInTurn()
         {
-            toast.Open();
-            yield return new WaitForSecondsRealtime(visibleSeconds);
-            toast.Close();
-            activeRoutine = null;
+            while (true)
+            {
+                if (Waiting.Count == 0)
+                {
+                    yield return null;
+                    continue;
+                }
+
+                AchievementDefinition definition = catalog.Find(Waiting.Peek());
+                titleText.text = definition.title;
+                iconImage.sprite = definition.icon;
+                iconImage.enabled = definition.icon != null;
+                checkMark.SetActive(definition.icon == null);
+                toast.Open();
+                yield return new WaitForSecondsRealtime(visibleSeconds);
+
+                Waiting.TryDequeue(out _);
+                toast.Close();
+                while (toast.gameObject.activeSelf)
+                {
+                    yield return null;
+                }
+            }
         }
     }
 }

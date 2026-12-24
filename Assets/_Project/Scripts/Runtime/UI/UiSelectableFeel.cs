@@ -7,6 +7,7 @@ namespace Unity2DTemplate
     /// <summary>
     /// ボタンと行の反応。選ぶと少し大きくなって色が変わり、押すと縮む。
     /// マウスを動かすとその下の項目が選ばれるので、光る項目はいつも1つになる。
+    /// UiMenu の外に置くと、マウスと指で押すだけのボタンになる。遊んでいる間に出すボタンに使う。
     /// ポーズ中も動く。
     /// </summary>
     [DisallowMultipleComponent]
@@ -45,7 +46,17 @@ namespace Unity2DTemplate
             }
 
             colors = GetComponentsInChildren<ThemedColor>(true);
+        }
+
+        // 作ったあとで親を決めることもあるので、Awake では調べない。
+        private void Start()
+        {
             menu = GetComponentInParent<UiMenu>(true);
+            if (menu == null && selectable != null)
+            {
+                // 押したあと選ばれたままになると、次のジャンプのキーでもう一度押してしまう。
+                selectable.navigation = new Navigation { mode = Navigation.Mode.None };
+            }
         }
 
         private void OnEnable()
@@ -64,7 +75,7 @@ namespace Unity2DTemplate
             if (selected != wasSelected)
             {
                 wasSelected = selected;
-                if (selected)
+                if (selected && UiMenu.AutoSelectedFrame != Time.frameCount)
                 {
                     PlaySelectSound();
                 }
@@ -103,7 +114,7 @@ namespace Unity2DTemplate
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            held = selectable != null && selectable.IsInteractable();
+            held = IsLeftButton(eventData) && selectable != null && selectable.IsInteractable();
         }
 
         public void OnPointerUp(PointerEventData eventData)
@@ -113,7 +124,7 @@ namespace Unity2DTemplate
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (selectable != null && selectable.gameObject == gameObject)
+            if (IsLeftButton(eventData) && selectable != null && selectable.gameObject == gameObject)
             {
                 PlaySubmitSound();
             }
@@ -144,6 +155,12 @@ namespace Unity2DTemplate
                     color.SetSelectedAmount(selectedAmount);
                 }
             }
+        }
+
+        // 右や真ん中のボタンでは何も起きないので、反応もしない。指で押したときは左と同じになる。
+        private static bool IsLeftButton(PointerEventData eventData)
+        {
+            return eventData.button == PointerEventData.InputButton.Left;
         }
 
         private static void PlaySelectSound()

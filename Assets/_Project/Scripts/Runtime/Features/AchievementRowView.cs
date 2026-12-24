@@ -7,6 +7,7 @@ namespace Unity2DTemplate.Features
     public sealed class AchievementRowView : MonoBehaviour
     {
         [SerializeField] private Image iconImage;
+        [SerializeField, Tooltip("絵を決めていない実績を解除したときに出す印")] private GameObject checkMark;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text descriptionText;
         [SerializeField] private TMP_Text statusText;
@@ -23,11 +24,9 @@ namespace Unity2DTemplate.Features
                     : "達成"
                 : "未達成";
 
-            if (iconImage != null)
-            {
-                iconImage.sprite = hideDetails ? null : definition.icon;
-                iconImage.enabled = !hideDetails && definition.icon != null;
-            }
+            iconImage.sprite = definition.icon;
+            iconImage.enabled = !hideDetails && definition.icon != null;
+            checkMark.SetActive(unlocked && definition.icon == null);
 
             foreach (ThemedColor color in unlockedColors)
             {

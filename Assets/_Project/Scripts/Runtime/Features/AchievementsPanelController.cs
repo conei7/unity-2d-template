@@ -16,6 +16,7 @@ namespace Unity2DTemplate.Features
             if (GameProfile.Instance != null)
             {
                 GameProfile.Instance.AchievementUnlocked += HandleAchievementUnlocked;
+                GameProfile.Instance.Cleared += Refresh;
             }
 
             Refresh();
@@ -26,6 +27,7 @@ namespace Unity2DTemplate.Features
             if (GameProfile.Instance != null)
             {
                 GameProfile.Instance.AchievementUnlocked -= HandleAchievementUnlocked;
+                GameProfile.Instance.Cleared -= Refresh;
             }
         }
 

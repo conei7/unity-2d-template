@@ -6,9 +6,10 @@ using UnityEngine.UI;
 namespace Unity2DTemplate
 {
     /// <summary>
-    /// ボタンや行の並びを、キーボードかゲームパッドだけで操作できるようにする。
-    /// 開いたとき最初の項目を選び、端まで行くと反対の端へ回る。
+    /// ボタンや行の並びを、キーボードかゲームパッドだけで操作できるようにする。1つの画面に1つだけ、全部のボタンの親に付ける。
+    /// 開いたとき最初の項目を選び、端まで行くと反対の端へ回る。項目が増減すると、次のフレームで並びを作り直す。
     /// HorizontalLayoutGroup で横に並べた項目どうしは、左右キーで移る。
+    /// ステージ選択のような格子は、GridLayoutGroup の Constraint を Fixed Column Count にすると列の数が伝わる。
     /// 「戻る」を押すと、決めておいた項目を押したのと同じになる。
     /// 重ねて開いたときは最後に開いた並びだけが動き、閉じると前の並びの同じ項目へ戻る。
     /// </summary>
@@ -19,15 +20,28 @@ namespace Unity2DTemplate
     {
         [SerializeField, Tooltip("最初に選ぶ項目。空なら先頭")] private Selectable first;
         [SerializeField, Tooltip("「戻る」で押す項目。空なら何も起きない")] private Selectable back;
+        [SerializeField, Min(0f), Tooltip("開いてからこの秒数は何も受け付けない。結果の画面を連打で飛ばさないために使う")]
+        private float acceptAfterSeconds;
+        [SerializeField, Tooltip("受け付けない間、マウスと指も止める。上の秒数が 0 なら空でよい")] private CanvasGroup pointerBlocker;
 
         private static readonly List<UiMenu> OpenMenus = new List<UiMenu>();
 
         private readonly List<Selectable> items = new List<Selectable>();
-        private GameObject lastSelected;
+        private readonly List<Selectable> found = new List<Selectable>();
+        private Selectable selectedItem;
+        private int selectedPlace;
         private Vector2? firstPointerPosition;
+        private float waitSeconds;
+        private bool ignoresHeldMove;
+
+        /// <summary>
+        /// プレイヤーではなく並びのほうが項目を選んだフレーム。
+        /// 画面を開いただけで「選んだ音」が鳴らないように、音を鳴らす側が見る。
+        /// </summary>
+        public static int AutoSelectedFrame { get; private set; }
 
         /// <summary>この並びで今選んでいる項目。まだ無ければ null。</summary>
-        public GameObject Current => lastSelected;
+        public GameObject Current => selectedItem != null ? selectedItem.gameObject : null;
 
         /// <summary>重ねて開いた中で一番手前か。操作を受けるのは手前の並びだけ。</summary>
         public bool IsFront => OpenMenus.Count > 0 && OpenMenus[OpenMenus.Count - 1] == this;
@@ -36,14 +50,21 @@ namespace Unity2DTemplate
         private static void ResetOpenMenus()
         {
             OpenMenus.Clear();
+            AutoSelectedFrame = -1;
         }
 
         private void OnEnable()
         {
             OpenMenus.Add(this);
-            lastSelected = null;
+            selectedItem = null;
+            selectedPlace = -1;
             firstPointerPosition = null;
+            ignoresHeldMove = true;
             Rebuild();
+            SetWait(acceptAfterSeconds);
+
+            // 後ろの画面の項目を選んだままにすると、この画面が選び直すまでの間に押される。
+            Select(EventSystem.current, null);
         }
 
         /// <summary>
@@ -64,14 +85,39 @@ namespace Unity2DTemplate
         private void OnDisable()
         {
             OpenMenus.Remove(this);
+
+            // 閉じた並びの項目を選んだままにすると、次に開いたとき最初の項目から始まらない。
+            EventSystem events = EventSystem.current;
+            if (events != null && Current != null && events.currentSelectedGameObject == Current)
+            {
+                Select(events, null);
+            }
         }
 
         private void Update()
         {
+            bool isWaiting = waitSeconds > 0f;
+            if (isWaiting)
+            {
+                SetWait(waitSeconds - GameTime.RealDeltaTime);
+            }
+
             EventSystem events = EventSystem.current;
             if (!IsFront || events == null)
             {
                 return;
+            }
+
+            if (isWaiting)
+            {
+                Select(events, null);
+                return;
+            }
+
+            // Alt+Enter は全画面の切り替えなので、ボタンを押したことにしない。
+            if (!ScreenFader.IsLeaving)
+            {
+                events.sendNavigationEvents = !UiInput.IsAltHeld;
             }
 
             if (back != null && back.isActiveAndEnabled && back.IsInteractable()
@@ -81,77 +127,190 @@ namespace Unity2DTemplate
                 return;
             }
 
-            GameObject selected = events.currentSelectedGameObject;
-            if (selected != null && selected.activeInHierarchy && selected.transform.IsChildOf(transform))
+            if (HasChanged())
             {
-                lastSelected = selected;
+                Rebuild();
+            }
+
+            KeepSelection(events);
+        }
+
+        // いつも1つだけ選ばれているようにする。
+        private void KeepSelection(EventSystem events)
+        {
+            // 移動しながらポーズしたとき、押したままの方向で「つづける」から動かないようにする。一度離せばふつうに動く。
+            ignoresHeldMove = ignoresHeldMove && UiInput.IsMoveHeld;
+
+            GameObject selected = events.currentSelectedGameObject;
+            bool isInMenu = selected != null && selected.transform.IsChildOf(transform);
+            if (isInMenu && !(ignoresHeldMove && selectedItem != null)
+                && selected.TryGetComponent(out Selectable item) && CanSelect(item))
+            {
+                selectedItem = item;
                 return;
             }
 
-            GameObject next = lastSelected != null && lastSelected.activeInHierarchy ? lastSelected : FirstItem();
-            if (next != null)
+            if (!CanSelect(selectedItem))
             {
-                lastSelected = next;
-                events.SetSelectedGameObject(next);
+                selectedItem = ItemInstead();
+            }
+
+            if (Current != selected)
+            {
+                AutoSelectedFrame = Time.frameCount;
+                Select(events, Current);
             }
         }
 
-        /// <summary>項目を増減したり、押せるかどうかを変えたりしたあとに呼ぶ。</summary>
-        public void Rebuild()
+        private void SetWait(float seconds)
         {
-            GetComponentsInChildren(false, items);
-            items.RemoveAll(item => !item.enabled || !item.IsInteractable());
+            waitSeconds = seconds;
+            if (pointerBlocker != null)
+            {
+                pointerBlocker.blocksRaycasts = seconds <= 0f;
+            }
+        }
 
-            List<List<Selectable>> rows = SplitIntoRows();
+        private static void Select(EventSystem events, GameObject target)
+        {
+            if (events != null && events.currentSelectedGameObject != target)
+            {
+                events.SetSelectedGameObject(target);
+            }
+        }
+
+        private static bool CanSelect(Selectable item)
+        {
+            return item != null && item.isActiveAndEnabled && item.IsInteractable();
+        }
+
+        private void Rebuild()
+        {
+            int place = items.IndexOf(selectedItem);
+            if (place >= 0)
+            {
+                selectedPlace = place;
+            }
+
+            FindItems(items);
+            List<List<(Selectable item, int column)>> rows = SplitIntoRows();
             for (int i = 0; i < rows.Count; i++)
             {
-                List<Selectable> row = rows[i];
-                List<Selectable> above = rows[(i + rows.Count - 1) % rows.Count];
-                List<Selectable> below = rows[(i + 1) % rows.Count];
+                List<(Selectable item, int column)> row = rows[i];
+                List<(Selectable item, int column)> above = rows[(i + rows.Count - 1) % rows.Count];
+                List<(Selectable item, int column)> below = rows[(i + 1) % rows.Count];
                 for (int k = 0; k < row.Count; k++)
                 {
-                    // 横の並びへ上下から入るときは右端を選ぶ。右端には「とじる」のような押しても困らない項目を置く。
-                    row[k].navigation = new Navigation
+                    row[k].item.navigation = new Navigation
                     {
                         mode = Navigation.Mode.Explicit,
-                        selectOnUp = rows.Count > 1 ? above[above.Count - 1] : null,
-                        selectOnDown = rows.Count > 1 ? below[below.Count - 1] : null,
-                        selectOnLeft = row.Count > 1 ? row[(k + row.Count - 1) % row.Count] : null,
-                        selectOnRight = row.Count > 1 ? row[(k + 1) % row.Count] : null
+                        selectOnUp = rows.Count > 1 ? ItemToEnter(above, row[k].column) : null,
+                        selectOnDown = rows.Count > 1 ? ItemToEnter(below, row[k].column) : null,
+                        selectOnLeft = row.Count > 1 ? row[(k + row.Count - 1) % row.Count].item : null,
+                        selectOnRight = row.Count > 1 ? row[(k + 1) % row.Count].item : null
                     };
                 }
             }
         }
 
-        // 横に並べた項目は1段にまとめる。ほかは1つで1段。
-        private List<List<Selectable>> SplitIntoRows()
+        // 選べる項目を上から順に集める。Navigation が None の物（スクロールバーなど）は並びに入れない。
+        private void FindItems(List<Selectable> result)
         {
-            var rows = new List<List<Selectable>>();
-            Transform lastGroup = null;
+            GetComponentsInChildren(false, result);
+            result.RemoveAll(item => !CanSelect(item) || item.navigation.mode == Navigation.Mode.None);
+        }
+
+        private bool HasChanged()
+        {
+            FindItems(found);
+            bool isSame = found.Count == items.Count;
+            for (int i = 0; isSame && i < found.Count; i++)
+            {
+                isSame = ReferenceEquals(found[i], items[i]);
+            }
+
+            return !isSame;
+        }
+
+        // 同じ列か、無ければ一番近い列へ移る。1つだけの段から入るときは右端を選ぶ。
+        // 右端には「とじる」のような押しても困らない項目を置く。
+        private static Selectable ItemToEnter(List<(Selectable item, int column)> row, int column)
+        {
+            if (column < 0)
+            {
+                return row[row.Count - 1].item;
+            }
+
+            (Selectable item, int column) nearest = row[0];
+            foreach ((Selectable item, int column) candidate in row)
+            {
+                if (Mathf.Abs(candidate.column - column) < Mathf.Abs(nearest.column - column))
+                {
+                    nearest = candidate;
+                }
+            }
+
+            return nearest.item;
+        }
+
+        // 横に並べた項目は1段にまとめる。ほかは1つで1段。
+        private List<List<(Selectable item, int column)>> SplitIntoRows()
+        {
+            var rows = new List<List<(Selectable item, int column)>>();
+            (Transform group, int line) last = default;
             foreach (Selectable item in items)
             {
-                Transform parent = item.transform.parent;
-                Transform group = parent.GetComponent<HorizontalLayoutGroup>() != null ? parent : null;
-                if (group == null || group != lastGroup)
+                (Transform group, int line, int column) = PlaceInGroup(item.transform);
+                if (group == null || (group, line) != last)
                 {
-                    rows.Add(new List<Selectable>());
+                    rows.Add(new List<(Selectable item, int column)>());
                 }
 
-                rows[rows.Count - 1].Add(item);
-                lastGroup = group;
+                rows[rows.Count - 1].Add((item, column));
+                last = (group, line);
             }
 
             return rows;
         }
 
-        private GameObject FirstItem()
+        // 横の並びか格子の中なら、その親と、上から何段目の左から何列目か。どちらでもなければ列は -1。
+        private static (Transform group, int line, int column) PlaceInGroup(Transform item)
         {
-            if (first != null && items.Contains(first))
+            Transform parent = item.parent;
+            bool isRow = parent.TryGetComponent(out HorizontalLayoutGroup _);
+            bool isGrid = parent.TryGetComponent(out GridLayoutGroup grid)
+                && grid.constraint == GridLayoutGroup.Constraint.FixedColumnCount;
+            if (!isRow && !isGrid)
             {
-                return first.gameObject;
+                return (null, 0, -1);
             }
 
-            return items.Count > 0 ? items[0].gameObject : null;
+            // 押せない項目も場所は取るので、見えている物を全部数える。
+            int before = 0;
+            for (int i = 0; i < item.GetSiblingIndex(); i++)
+            {
+                before += parent.GetChild(i).gameObject.activeSelf ? 1 : 0;
+            }
+
+            return isGrid
+                ? (parent, before / grid.constraintCount, before % grid.constraintCount)
+                : (parent, 0, before);
+        }
+
+        // 選んでいた項目が無くなったら、同じ場所に来た項目を選ぶ。まだ何も選んでいなければ最初の項目。
+        private Selectable ItemInstead()
+        {
+            if (items.Count == 0)
+            {
+                return null;
+            }
+
+            if (selectedPlace >= 0)
+            {
+                return items[Mathf.Min(selectedPlace, items.Count - 1)];
+            }
+
+            return first != null && items.Contains(first) ? first : items[0];
         }
     }
 }
