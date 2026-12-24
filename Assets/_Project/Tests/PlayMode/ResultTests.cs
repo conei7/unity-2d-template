@@ -30,18 +30,31 @@ namespace Unity2DTemplate.Tests.PlayMode
             ChangeView(StatisticDisplayFormat.Integer, false);
             GameResult.Set(1200);
             yield return Open(ResultScene);
-            yield return WaitUntil(() => GameObject.Find("New Record") != null);
+            yield return WaitUntil(() => IsShown("New Record"));
             Transform mark = GameObject.Find("New Record").transform;
             yield return WaitUntil(() => mark.localScale == Vector3.one);
-            Assert.That(TextOf("Score"), Is.EqualTo(1200.ToString("N0")));
-            Assert.That(GameObject.Find("Best"), Is.Null, "新記録のときは、前の最高点を出さない");
+            Assert.That(TextOf("UI Canvas/Score"), Is.EqualTo(1200.ToString("N0")));
+            Assert.That(IsShown("Best"), Is.False, "新記録のときは、前の最高点を出さない");
 
             GameResult.Set(300);
             yield return Open(ResultScene);
-            yield return WaitUntil(() => GameObject.Find("Best") != null);
-            Assert.That(TextOf("Score"), Is.EqualTo(300.ToString("N0")));
-            Assert.That(TextOf("Best"), Does.Contain(1200.ToString("N0")));
-            Assert.That(GameObject.Find("New Record"), Is.Null);
+            yield return WaitUntil(() => IsShown("Best"));
+            Assert.That(TextOf("UI Canvas/Score"), Is.EqualTo(300.ToString("N0")));
+            Assert.That(TextOf("UI Canvas/Best"), Does.Contain(1200.ToString("N0")));
+            Assert.That(IsShown("New Record"), Is.False);
+        }
+
+        // どちらも点数があるときだけ出るので、全部の画面を撮るテストの写真には写らない。
+        // 同じ点数で2回開くと、1回目は「新記録」、2回目は「最高点」になる。
+        [UnityTest, Timeout(600000)]
+        public IEnumerator RecordMarksCanBeDrawnInThreeShapes()
+        {
+            foreach (string mark in new[] { "New Record", "Best" })
+            {
+                GameResult.Set(123456, "test_best");
+                yield return Open(ResultScene);
+                yield return TakePictures($"{ResultScene} {mark}", AssertOnScreen, 1f);
+            }
         }
 
         // 0 から数え上げるので、桁の区切りが付いた瞬間に数字が跳ねると目立つ。
@@ -59,20 +72,20 @@ namespace Unity2DTemplate.Tests.PlayMode
             ChangeView(StatisticDisplayFormat.Integer, true);
             GameResult.Set(12, "test_stage_1");
             yield return Open(ResultScene);
-            yield return WaitUntil(() => GameObject.Find("New Record") != null);
+            yield return WaitUntil(() => IsShown("New Record"));
 
             GameResult.Set(20, "test_stage_1");
             yield return Open(ResultScene);
-            yield return WaitUntil(() => GameObject.Find("Best") != null);
-            Assert.That(TextOf("Best"), Does.Contain("12"), "少ないほうが残る");
+            yield return WaitUntil(() => IsShown("Best"));
+            Assert.That(TextOf("UI Canvas/Best"), Does.Contain("12"), "少ないほうが残る");
 
             GameResult.Set(20, "test_stage_2");
             yield return Open(ResultScene);
-            yield return WaitUntil(() => GameObject.Find("New Record") != null);
+            yield return WaitUntil(() => IsShown("New Record"));
 
             GameResult.Set(30);
             yield return Open(ResultScene);
-            yield return WaitUntil(() => GameObject.Find("New Record") != null);
+            yield return WaitUntil(() => IsShown("New Record"));
             Assert.That(GameProfile.Instance.GetStatistic("test_stage_2"), Is.EqualTo(20d), "前に渡した ID には残さない");
         }
 
@@ -85,13 +98,13 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Open(ResultScene);
             for (int frame = 0; frame < 3; frame++)
             {
-                Assert.That(TextOf("Score"), Does.StartWith("0:00"));
+                Assert.That(TextOf("UI Canvas/Score"), Does.StartWith("0:00"));
                 yield return null;
             }
 
             GameResult.Set(0);
             yield return Open(ResultScene);
-            Assert.That(TextOf("Score"), Is.EqualTo("-"));
+            Assert.That(TextOf("UI Canvas/Score"), Is.EqualTo("-"));
         }
 
         [UnityTest]
@@ -164,10 +177,9 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         [TearDown]
-        public void ForgetTheResult()
+        public void StopChangingTheView()
         {
             SceneManager.sceneLoaded -= ApplyViewSettings;
-            GameResult.ResetState();
         }
 
         // Result View の欄を決めてから試す。作品に合わせて記録の残し方を変えてあっても、同じように調べられる。
@@ -198,11 +210,6 @@ namespace Unity2DTemplate.Tests.PlayMode
         private static bool HasLeft()
         {
             return SceneManager.GetActiveScene().name != ResultScene && !ScreenFader.IsLeaving;
-        }
-
-        private static string TextOf(string objectName)
-        {
-            return GameObject.Find("UI Canvas/" + objectName).GetComponent<TMP_Text>().text;
         }
     }
 }

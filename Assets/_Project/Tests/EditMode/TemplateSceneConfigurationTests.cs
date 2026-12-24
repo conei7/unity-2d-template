@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Compilation;
@@ -69,7 +70,7 @@ namespace Unity2DTemplate.Tests.EditMode
             });
         }
 
-        // 空のままだと、その場面まで遊んで初めてエラーになる。空でよい欄は Tooltip に「空」と書いておく。
+        // 空のままだと、その場面まで遊んで初めてエラーになる。空でよい欄は Tooltip に「空でもよい」と書いておく。
         [TestCaseSource(nameof(ScenePaths))]
         public void SceneFieldsAreFilled(string path)
         {
@@ -190,7 +191,7 @@ namespace Unity2DTemplate.Tests.EditMode
                 {
                     SerializedProperty property = find(field.Name);
                     string tooltip = field.GetCustomAttribute<TooltipAttribute>()?.tooltip ?? string.Empty;
-                    if (property != null && !tooltip.Contains("空"))
+                    if (property != null && !Regex.IsMatch(tooltip, "空(なら|でも?よい|にしてよい)"))
                     {
                         AssertFilled($"{place} の {field.Name}", field.FieldType, property);
                     }

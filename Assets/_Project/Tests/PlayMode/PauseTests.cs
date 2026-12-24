@@ -93,6 +93,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Press(keyboard.enterKey);
             yield return WaitUntil(() => leftover == null);
             yield return WaitForScene(GameScene);
+            yield return WaitForPlay();
             Assert.That(SettingsPanel.activeSelf, Is.False);
             Assert.That(Time.timeScale, Is.EqualTo(1f));
         }
@@ -144,16 +145,17 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator PauseCanBeRefusedForAWhile()
         {
-            GameObject guide = GameObject.Find("UI Canvas/Help Footer/Key Hint");
+            const string Guide = "UI Canvas/Help Footer/Key Hint";
+            bool hasGuide = IsShown(Guide);
             Settings.CanOpen = false;
-            Assert.That(GameObject.Find("Open Button"), Is.Null);
-            Assert.That(guide != null && guide.activeInHierarchy, Is.False, "押せないキーの案内は出さない");
+            Assert.That(IsShown("Open Button"), Is.False);
+            Assert.That(IsShown(Guide), Is.False, "押せないキーの案内は出さない");
             yield return Press(keyboard.escapeKey);
             Assert.That(SettingsPanel.activeSelf, Is.False);
 
             Settings.CanOpen = true;
-            Assert.That(GameObject.Find("Open Button"), Is.Not.Null);
-            Assert.That(guide == null || guide.activeInHierarchy, Is.True);
+            Assert.That(IsShown("Open Button"), Is.True);
+            Assert.That(IsShown(Guide), Is.EqualTo(hasGuide));
             yield return Press(keyboard.escapeKey);
             Assert.That(SettingsPanel.activeSelf, Is.True);
         }
@@ -170,7 +172,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             settings.gameObject.SetActive(true);
             yield return null;
             Assert.That(SettingsPanel.activeSelf, Is.False);
-            Assert.That(GameObject.Find("Dialog Panel"), Is.Null);
+            Assert.That(IsShown("Dialog Panel"), Is.False);
             yield return Press(keyboard.escapeKey);
             Assert.That(SettingsPanel.activeSelf, Is.True, "もう一度オンにしたあともポーズできる");
         }

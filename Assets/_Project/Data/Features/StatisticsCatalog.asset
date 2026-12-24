@@ -17,19 +17,24 @@ MonoBehaviour:
     label: "\u30D7\u30EC\u30A4\u56DE\u6570"
     format: 0
     decimalPlaces: 1
+    dashWhenZero: 0
   - id: games_cleared
     label: "\u30AF\u30EA\u30A2\u56DE\u6570"
     format: 0
     decimalPlaces: 1
+    dashWhenZero: 0
   - id: high_score
     label: "\u6700\u9AD8\u70B9"
     format: 0
     decimalPlaces: 1
+    dashWhenZero: 0
   - id: play_time_seconds
     label: "\u5408\u8A08\u30D7\u30EC\u30A4\u6642\u9593"
     format: 2
     decimalPlaces: 0
+    dashWhenZero: 0
   - id: best_clear_time_seconds
     label: "\u6700\u901F\u30AF\u30EA\u30A2"
     format: 2
     decimalPlaces: 2
+    dashWhenZero: 0

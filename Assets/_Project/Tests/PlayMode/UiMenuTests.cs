@@ -160,7 +160,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             Object.FindAnyObjectByType<UiMenu>().gameObject.SetActive(false);
             GameObject button = AddButton("HUD Button", MakeFrontCanvas());
-            JsonUtility.FromJsonOverwrite("{\"changesWhenSelected\":true}", button.AddComponent<ThemedColor>());
+            JsonUtility.FromJsonOverwrite("{\"role\":0,\"changesWhenSelected\":true}", button.AddComponent<ThemedColor>());
             button.AddComponent<UiSelectableFeel>();
             int count = 0;
             button.GetComponent<Button>().onClick.AddListener(() => count++);
@@ -236,7 +236,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             GameObject answer = Item("1");
             var image = answer.GetComponent<Image>();
             Color accent = UiThemeSettings.Current.GetColor(UiColorRole.Accent);
-            JsonUtility.FromJsonOverwrite("{\"changesWhenSelected\":true}", answer.AddComponent<ThemedColor>());
+            JsonUtility.FromJsonOverwrite("{\"role\":0,\"changesWhenSelected\":true}", answer.AddComponent<ThemedColor>());
             JsonUtility.FromJsonOverwrite("{\"hidesSelectionOnTouch\":true}", answer.AddComponent<UiSelectableFeel>());
             yield return WaitUntil(() => image.color == accent);
 

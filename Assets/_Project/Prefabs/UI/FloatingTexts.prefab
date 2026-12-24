@@ -207,3 +207,4 @@ MonoBehaviour:
   seconds: 0.7
   rise: 110
   spacing: 76
+  colorRole: 3

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using NUnit.Framework;
+using TMPro;
 using Unity2DTemplate.Features;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -98,6 +99,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             // 前のテストで使った道具や選んだ項目が残ると、流す順番で結果が変わる。
             UiInput.ResetState();
             UiMenu.ForgetLastItems();
+            ResetGame();
 
             // テストの間に Unity の窓からほかの窓へ移っても、画面の操作が止まらないようにする。
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -106,11 +108,54 @@ namespace Unity2DTemplate.Tests.PlayMode
             mouse = InputSystem.AddDevice<Mouse>();
             GameProfile.DeleteAll();
             yield return Open("Title");
+            RunStartMethods(RuntimeInitializeLoadType.AfterSceneLoad);
             AudioManager.Instance.SetBgmVolume(0.5f);
             AudioManager.Instance.SetSeVolume(0.5f);
             GameSettings.ShakeStrength = 1f;
             GameSettings.ReduceFlash = false;
             GameSettings.FullScreen = false;
+        }
+
+        // 作品で足した物も、Play を始めたときと同じ状態に戻す。前のテストで進んだ面の番号などを持ち越さない。
+        private static void ResetGame()
+        {
+            var probe = new GameObject("Probe");
+            Object.DontDestroyOnLoad(probe);
+            foreach (GameObject root in probe.scene.GetRootGameObjects())
+            {
+                if (root == probe || root.GetComponentsInChildren<MonoBehaviour>(true)
+                        .Any(item => item != null && IsFromTheGame(item.GetType())))
+                {
+                    Object.DestroyImmediate(root);
+                }
+            }
+
+            RunStartMethods(RuntimeInitializeLoadType.SubsystemRegistration);
+            RunStartMethods(RuntimeInitializeLoadType.AfterAssembliesLoaded);
+            RunStartMethods(RuntimeInitializeLoadType.BeforeSplashScreen);
+            RunStartMethods(RuntimeInitializeLoadType.BeforeSceneLoad);
+        }
+
+        // Play を始めたときに Unity が自動で呼ぶメソッドを、作品の分だけ呼び直す。
+        private static void RunStartMethods(RuntimeInitializeLoadType timing)
+        {
+            const BindingFlags Declared =
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+            foreach (MethodInfo method in typeof(GameTime).Assembly.GetTypes().Where(IsFromTheGame)
+                         .SelectMany(type => type.GetMethods(Declared)))
+            {
+                if (method.GetCustomAttribute<RuntimeInitializeOnLoadMethodAttribute>()?.loadType == timing)
+                {
+                    method.Invoke(null, null);
+                }
+            }
+        }
+
+        // ひな形のコードは、上の SetUp が1つずつ戻している。作品の値を足しやすい GameResult だけは、ここで一緒に戻す。
+        private static bool IsFromTheGame(System.Type type)
+        {
+            return type.Assembly == typeof(GameTime).Assembly && (type.Name == "GameResult"
+                || (type.Namespace != typeof(GameTime).Namespace && type.Namespace != typeof(GameProfile).Namespace));
         }
 
         // 入力の設定を変えると、Editor の窓のための入力の更新が動き出す。
@@ -141,10 +186,12 @@ namespace Unity2DTemplate.Tests.PlayMode
             RestoreCatalog();
             yield return null;
 
-            // 入力を片付けたあとの空き時間に、ゲームのスクリプトが動いてエラーを出さないようにする。
+            // ここで消し切る。次のテストの途中で消えると、元に戻した値や記録を OnDestroy がまた変える。
+            // ためた実績の通知は、出す物が消えると残るので、先に記録ごと消す。
+            GameProfile.DeleteAll();
             foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
             {
-                root.SetActive(false);
+                Object.DestroyImmediate(root);
             }
 
             // 音を聞く物が1つも無いと、次のシーンが開くまで Unity が毎フレーム知らせを出す。
@@ -164,6 +211,16 @@ namespace Unity2DTemplate.Tests.PlayMode
         protected static IEnumerator OpenGame()
         {
             yield return Open(GameScene);
+            yield return WaitForPlay();
+        }
+
+        /// <summary>
+        /// 遊びが始まって、ポーズできるようになるまで待つ。
+        /// 難しさなどを選ぶ窓が初めに出る作品では、待つ前に、窓があれば閉じる処理をここへ足す。
+        /// ほかの画面でも呼ばれる。
+        /// </summary>
+        protected static IEnumerator WaitForPlay()
+        {
             yield return WaitUntil(() => Settings.CanOpen, 10f);
         }
 
@@ -207,6 +264,23 @@ namespace Unity2DTemplate.Tests.PlayMode
             GameObject target = item != null ? item.gameObject : GameObject.Find(objectName);
             Assert.That(target, Is.Not.Null, $"{objectName} が画面にない");
             return target;
+        }
+
+        /// <summary>
+        /// その物が今の画面に出ているか。窓の中の物は "UI Canvas/Fail Panel/Retry Button" のように道すじで渡す。
+        /// GameObject.Find に3段より長い道すじを渡すと、消してある物まで返ってくる。
+        /// </summary>
+        protected static bool IsShown(string path)
+        {
+            GameObject target = GameObject.Find(path);
+            return target != null && target.activeInHierarchy;
+        }
+
+        /// <summary>今の画面に出ている文字。"UI Canvas/Score" のように道すじで渡す。ボタンなら中の文字が返る。</summary>
+        protected static string TextOf(string path)
+        {
+            Assert.That(IsShown(path), Is.True, $"{path} が画面に出ていない");
+            return GameObject.Find(path).GetComponentInChildren<TMP_Text>().text;
         }
 
         // 遊んでいる途中でつないだときと同じように、画面が開いてから足す。
@@ -322,20 +396,25 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             var rect = (RectTransform)target.transform;
             var local = new Vector2(Mathf.Lerp(rect.rect.xMin, rect.rect.xMax, horizontal), rect.rect.center.y);
-            return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(local));
+            Camera view = target.GetComponentInParent<BaseRaycaster>().eventCamera;
+            return RectTransformUtility.WorldToScreenPoint(view, rect.TransformPoint(local));
         }
 
         /// <summary>
         /// 今の画面を、形の違う3つの窓で開いたときの写真に撮り、Logs/Screens に入れる。
         /// 遊びのテストの途中で呼ぶと、その場面が残る。
+        /// 窓が開く途中や色が変わる途中が写らないように、少し待ってから撮る。動いている途中を撮るなら waitSeconds を 0 にする。
         /// check を渡すと、それぞれの形に並べたところで呼ぶ。
         /// </summary>
-        protected static IEnumerator TakePictures(string name, System.Action<string> check = null)
+        protected static IEnumerator TakePictures(
+            string name, System.Action<string> check = null, float waitSeconds = 0.5f)
         {
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
             {
                 yield break;
             }
+
+            yield return new WaitForSecondsRealtime(waitSeconds);
 
             // 窓の大きさは変えられないので、画面の部品もカメラに写して、決めた大きさの絵に描く。
             Camera camera = Camera.main;
@@ -350,18 +429,27 @@ namespace Unity2DTemplate.Tests.PlayMode
                 canvas.sortingOrder += PictureOrder;
             }
 
-            foreach (Vector2Int size in PictureSizes)
+            // 3枚とも同じ場面が写るように、写真を書き込む間はゲームの時間を進めない。
+            Time.captureDeltaTime = 1f / 60f;
+            try
             {
-                var target = new RenderTexture(size.x, size.y, 24);
-                camera.targetTexture = target;
-                yield return null;
-                yield return null;
-                camera.Render();
-                SavePicture(target, $"{PictureFolder}/{name}-{size.x}x{size.y}.png");
-                check?.Invoke($"{name}（{size.x}×{size.y}）");
-                camera.targetTexture = null;
-                target.Release();
-                Object.Destroy(target);
+                foreach (Vector2Int size in PictureSizes)
+                {
+                    var target = new RenderTexture(size.x, size.y, 24);
+                    camera.targetTexture = target;
+                    yield return null;
+                    yield return null;
+                    camera.Render();
+                    SavePicture(target, $"{PictureFolder}/{name}-{size.x}x{size.y}.png");
+                    check?.Invoke($"{name}（{size.x}×{size.y}）");
+                    camera.targetTexture = null;
+                    target.Release();
+                    Object.Destroy(target);
+                }
+            }
+            finally
+            {
+                Time.captureDeltaTime = 0f;
             }
 
             for (int i = 0; i < canvases.Length; i++)
@@ -448,10 +536,10 @@ namespace Unity2DTemplate.Tests.PlayMode
         protected static void AssertOnScreen(string place)
         {
             UiHelpFooter[] footers = Object.FindObjectsByType<UiHelpFooter>();
-            foreach (Selectable target in Object.FindObjectsByType<Selectable>())
+            foreach (Selectable target in Object.FindObjectsByType<Selectable>().Where(HasPlaceOnScreen))
             {
                 Canvas canvas = RootCanvasOf(target);
-                if (canvas.renderMode == RenderMode.WorldSpace || target.GetComponentInParent<ScrollRect>() != null)
+                if (target.GetComponentInParent<ScrollRect>() != null)
                 {
                     continue;
                 }
@@ -472,13 +560,13 @@ namespace Unity2DTemplate.Tests.PlayMode
         /// 押す所が指より大きく、重なっていないことを確かめる。
         /// 途中で開くパネルは、自分のテストで開いてから、その中の Selectable を渡して呼ぶ。
         /// </summary>
-        // 「1手戻す」や鍵の付いたステージのように、今は押せない物も調べる。押さないゲージに使った Slider は除く。
+        // 「1手戻す」や鍵の付いたステージのように、今は押せない物も調べる。
         protected static void AssertFingerSized(string place, IEnumerable<Component> targets)
         {
             var areas = new List<(string name, Rect area)>();
             // Button に On-Screen Button を付けた物は、同じ物が2回渡ってくる。
             foreach (Component target in targets
-                         .Where(target => !(target is Scrollbar) && !(target is Slider { interactable: false }))
+                         .Where(target => !(target is Scrollbar) && HasPlaceOnScreen(target))
                          .GroupBy(target => target.gameObject).Select(same => same.First()))
             {
                 Rect area = TouchArea(place, target);
@@ -506,6 +594,10 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(graphic, Is.Not.Null,
                 $"{place} の {target.name} に、指が反応する絵が付いていない。Prefabs/UI の SliderRow や ToggleRow を使う。"
                 + "見せるだけのゲージなら Interactable をオフにする");
+            Assert.That(graphic.raycastTarget, Is.True,
+                $"{place} の {target.name} は Raycast Target がオフなので、マウスでも指でも押せない");
+            Assert.That(target.GetComponentInParent<Canvas>(true).GetComponent<GraphicRaycaster>(), Is.Not.Null,
+                $"{place} の {target.name} の Canvas に Graphic Raycaster が無いので、マウスでも指でも押せない");
             return AreaOnCanvas(graphic.rectTransform, graphic.raycastPadding);
         }
 
@@ -529,6 +621,12 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         private static Canvas RootCanvasOf(Component target) => target.GetComponentInParent<Canvas>(true).rootCanvas;
+
+        // 見せるだけのゲージと、ゲームの世界に置いた Canvas の中の物は、画面での場所と大きさを調べない。
+        private static bool HasPlaceOnScreen(Component target)
+        {
+            return !(target is Slider { interactable: false }) && RootCanvasOf(target).renderMode != RenderMode.WorldSpace;
+        }
 
         // 画面の大きさによらず高さ1080の長さで返す。
         private static Rect AreaOnCanvas(RectTransform target, Vector4 padding)

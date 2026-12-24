@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.InputSystem.Utilities;
 using UnityEngine.SceneManagement;
@@ -31,7 +32,7 @@ namespace Unity2DTemplate
         private static int typingFrame;
         private static ButtonControl heldButton;
         private static Vector2Control heldPoint;
-        private static int heldFrame;
+        private static uint? heldUpdate;
 
         /// <summary>最後に使った操作の道具。</summary>
         public static UiInputDevice Device { get; private set; }
@@ -90,7 +91,7 @@ namespace Unity2DTemplate
             cancelUsedFrame = -1;
             typingFrame = -2;
             heldButton = null;
-            heldFrame = -1;
+            heldUpdate = null;
             Device = Application.isMobilePlatform ? UiInputDevice.Touch : UiInputDevice.Keyboard;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             SceneManager.sceneLoaded += HandleSceneLoaded;
@@ -116,22 +117,29 @@ namespace Unity2DTemplate
 
         /// <summary>
         /// 画面を押している所。マウスの左ボタンか、最後に触れた指の場所を返す。押していなければ false。
-        /// Update で毎フレーム呼ぶ。ボタンなどの上で押し始めたものは除く。
+        /// Update か FixedUpdate で毎回呼ぶ。ボタンなどの上で押し始めたものは除く。
         /// </summary>
         public static bool TryGetHeldPoint(out Vector2 point)
         {
-            if (heldFrame != Time.frameCount)
-            {
-                heldFrame = Time.frameCount;
-                // 押したフレームのうちに離した軽い一押しも、1フレームだけは返す。
-                if (!FindNewPress() && heldButton != null && !heldButton.isPressed)
-                {
-                    heldButton = null;
-                }
-            }
-
+            FollowHeldPoint();
             point = heldButton != null ? heldPoint.ReadValue() : default;
             return heldButton != null;
+        }
+
+        private static void FollowHeldPoint()
+        {
+            // フレームではなく、入力が届いた回数で数える。FixedUpdate は、そのフレームの入力が届くより先に動く。
+            if (heldUpdate == InputState.updateCount)
+            {
+                return;
+            }
+
+            heldUpdate = InputState.updateCount;
+            // 押したフレームのうちに離した軽い一押しも、1フレームだけは返す。押したまま抜いたマウスは忘れる。
+            if (!FindNewPress() && heldButton != null && (!heldButton.device.added || !heldButton.isPressed))
+            {
+                heldButton = null;
+            }
         }
 
         private static bool FindNewPress()
@@ -194,7 +202,7 @@ namespace Unity2DTemplate
         }
 
         /// <summary>
-        /// 最後に使った道具と、文字を入れている途中かを調べ直す。毎フレーム呼ぶ。
+        /// 最後に使った道具・押している所・文字を入れている途中かを調べ直す。毎フレーム呼ぶ。
         /// マウスが少し動いただけや、スティックのわずかな傾きでは道具を切り替えない。
         /// </summary>
         public static void Refresh()
@@ -218,6 +226,10 @@ namespace Unity2DTemplate
             {
                 Device = UiInputDevice.Gamepad;
             }
+
+            // 押した瞬間しか分からないので、ゲームが止まっている間も見ておく。
+            // 「つづける」を押してから動き出すまでに置いた指も、そのまま使える。
+            FollowHeldPoint();
         }
 
         private static bool GamepadPressed()

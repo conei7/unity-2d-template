@@ -36,13 +36,19 @@ namespace Unity2DTemplate.Tests.EditMode
                         {
                             foreach (StatisticDefinition same in listed.Where(item => item.id == shown.id))
                             {
-                                Assert.That((shown.label, shown.Format(83.456d)), Is.EqualTo((same.label, same.Format(83.456d))),
+                                Assert.That(LookOf(shown), Is.EqualTo(LookOf(same)),
                                     $"{path} の {script.name} と統計の一覧で、{shown.id} の名前か見せ方が違う");
                             }
                         }
                     }
                 });
             }
+        }
+
+        // 記録がまだ無いときの見せ方も比べる。
+        private static (string label, string value, string empty) LookOf(StatisticDefinition definition)
+        {
+            return (definition.label, definition.Format(83.456d), definition.Format(0d));
         }
 
         private static StatisticDefinition[] DefinitionsOf(MonoBehaviour script)
@@ -66,10 +72,12 @@ namespace Unity2DTemplate.Tests.EditMode
         }
 
         [Test]
-        public void TimeWithoutARecordIsNotShownAsZero()
+        public void MissingRecordIsNotShownAsZero()
         {
             var time = new StatisticDefinition { format = StatisticDisplayFormat.Duration };
-            Assert.That(time.Format(0d), Is.EqualTo("-"));
+            var fewestMoves = new StatisticDefinition { dashWhenZero = true };
+            Assert.That(new[] { time.Format(0d), fewestMoves.Format(0d) }, Is.All.EqualTo("-"));
+            Assert.That(new StatisticDefinition().Format(0d), Is.EqualTo("0"), "遊んだ回数などの 0 はそのまま出す");
         }
     }
 }

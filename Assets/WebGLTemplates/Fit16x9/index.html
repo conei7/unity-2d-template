@@ -9,6 +9,8 @@
       Unity の既定のテンプレートは大きさが固定で、それより狭い枠では画面の端が切れる。余った所は黒い帯になる。
     -->
     <style>
+      /* 書き出すときに、選んである配色の色へ替わる（Scripts/Editor/WebPageColors.cs）。 */
+      :root { --Background: #10151f; --Line: #33405a; --Accent: #ffc857; }
       html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
       #unity-canvas {
         position: absolute; inset: 0; margin: auto; display: block;
@@ -18,11 +20,11 @@
         width: min(100vw, calc(100dvh * 16 / 9));
         height: min(100dvh, calc(100vw * 9 / 16));
         touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-        background: #10151f; outline: none;
+        background: var(--Background); outline: none;
       }
-      #loading { position: fixed; left: 50%; top: 50%; width: 240px; height: 6px; margin: -3px 0 0 -120px; background: #33405a; }
-      #loading-fill { width: 0; height: 100%; background: #ffc857; }
-      /* 縦向きのスマホではボタンが小さくなるので、横向きをすすめる。 */
+      #loading { position: fixed; left: 50%; top: 50%; width: 240px; height: 6px; margin: -3px 0 0 -120px; background: var(--Line); }
+      #loading-fill { width: 0; height: 100%; background: var(--Accent); }
+      /* 縦向きのスマホではボタンが小さくなるので、横向きをすすめる。黒い帯の上に出るので、配色によらない明るい色にする。 */
       #rotate { display: none; position: fixed; left: 0; right: 0; bottom: 12%; color: #a9b5c8; font: 16px sans-serif; text-align: center; }
       @media (orientation: portrait) and (pointer: coarse) { #rotate { display: block; } }
       #banner { position: fixed; left: 0; right: 0; top: 0; color: #fff; font: 14px sans-serif; }

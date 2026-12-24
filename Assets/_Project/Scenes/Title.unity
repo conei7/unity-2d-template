@@ -613,7 +613,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bdf69d2b75f8f904bb1aa415ebc148fb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.SceneFlow
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.SceneLoader
 --- !u!4 &645737165
 Transform:
   m_ObjectHideFlags: 0

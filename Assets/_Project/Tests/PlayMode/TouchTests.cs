@@ -38,7 +38,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Tap("Retry Button");
             yield return WaitUntil(() => leftover == null);
             yield return WaitForScene(GameScene);
-            yield return WaitUntil(() => Settings.CanOpen, 10f);
+            yield return WaitForPlay();
 
             yield return Tap("Open Button");
             yield return WaitForSettingsToOpen();
@@ -50,7 +50,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator EveryScreenButTitleHasAButtonThatOpensSettings()
         {
-            Assert.That(GameObject.Find("Open Button"), Is.Null, "タイトルには「設定」が並びの中にある");
+            Assert.That(IsShown("Open Button"), Is.False, "タイトルには「設定」が並びの中にある");
 
             foreach (string scene in SceneNames.Where(name => name != "Title").ToArray())
             {
@@ -60,7 +60,7 @@ namespace Unity2DTemplate.Tests.PlayMode
                     continue;
                 }
 
-                yield return WaitUntil(() => Settings.CanOpen, 10f);
+                yield return WaitForPlay();
                 yield return WaitForInput();
                 string selected = SelectedName;
                 yield return Tap("Open Button");
@@ -132,6 +132,36 @@ namespace Unity2DTemplate.Tests.PlayMode
             input.Release(mouse.leftButton, queueEventOnly: true);
             yield return null;
             Assert.That(UiInput.TryGetHeldPoint(out _), Is.False);
+        }
+
+        // 「つづける」を押してから動き出すまでは、遊びのコードが押した所を読まない。その間に構えた指も使えるようにする。
+        [UnityTest]
+        public IEnumerator FingerPlacedJustBeforeResumingIsUsed()
+        {
+            yield return OpenGame();
+            Vector2 field = EmptyPoint();
+            yield return OpenSettings();
+            Settings.Close();
+            yield return null;
+            input.BeginTouch(1, field, queueEventOnly: true, screen: touch);
+            yield return WaitForSettingsToClose();
+            Assert.That(UiInput.TryGetHeldPoint(out Vector2 point), Is.True);
+            Assert.That(point, Is.EqualTo(field));
+        }
+
+        // FixedUpdate は、そのフレームの入力が届くより先に動く。そこで読む作品でも、触れた指を逃さない。
+        [UnityTest]
+        public IEnumerator FingerIsNotMissedWhenReadInFixedUpdate()
+        {
+            yield return OpenGame();
+            Vector2 field = EmptyPoint();
+            yield return new WaitForFixedUpdate();
+            UiInput.TryGetHeldPoint(out _);
+            input.BeginTouch(1, field, queueEventOnly: true, screen: touch);
+            yield return null;
+            yield return null;
+            Assert.That(UiInput.TryGetHeldPoint(out Vector2 point), Is.True);
+            Assert.That(point, Is.EqualTo(field));
         }
 
         [UnityTest]

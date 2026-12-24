@@ -15,24 +15,24 @@ namespace Unity2DTemplate.Tests.PlayMode
     {
         private OneTimeHint hint;
 
-        private bool IsShown => hint.GetComponentInChildren<UiPanelFade>() != null;
+        private bool HintIsShown => hint.GetComponentInChildren<UiPanelFade>() != null;
 
         [UnityTest]
         public IEnumerator HintStaysUntilTheActionIsDoneAndNeverComesBack()
         {
             yield return MakeHint("test_a");
-            Assert.That(IsShown, Is.True);
+            Assert.That(HintIsShown, Is.True);
             hint.Done();
-            yield return WaitUntil(() => !IsShown);
+            yield return WaitUntil(() => !HintIsShown);
 
             yield return MakeHint("test_a");
-            Assert.That(IsShown, Is.False);
+            Assert.That(HintIsShown, Is.False);
             hint.Show();
             yield return null;
-            Assert.That(IsShown, Is.False, "覚えた操作は、頼まれても出さない");
+            Assert.That(HintIsShown, Is.False, "覚えた操作は、頼まれても出さない");
 
             yield return MakeHint("test_b");
-            Assert.That(IsShown, Is.True, "ほかの操作のヒントは出る");
+            Assert.That(HintIsShown, Is.True, "ほかの操作のヒントは出る");
         }
 
         [UnityTest]
@@ -54,11 +54,16 @@ namespace Unity2DTemplate.Tests.PlayMode
 
         private IEnumerator MakeHint(string id)
         {
-            const string Path = "Assets/_Project/Prefabs/UI/OneTimeHint.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<OneTimeHint>("Assets/_Project/Prefabs/UI/OneTimeHint.prefab");
+            if (prefab == null)
+            {
+                Assert.Ignore("操作のヒントを使っていない");
+            }
+
             Canvas canvas = new GameObject("Test Canvas").AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.gameObject.SetActive(false);
-            hint = Object.Instantiate(AssetDatabase.LoadAssetAtPath<OneTimeHint>(Path), canvas.transform);
+            hint = Object.Instantiate(prefab, canvas.transform);
             JsonUtility.FromJsonOverwrite(
                 $"{{\"id\":\"{id}\",\"keyboardText\":\"矢印キーで動く\",\"gamepadText\":\"スティックで動く\",\"touchText\":\"\"}}",
                 hint);

@@ -119,7 +119,7 @@ namespace Unity2DTemplate.Tests.EditMode
                 Assert.That(ratio, Is.GreaterThanOrEqualTo(ReadableRatio),
                     $"{place} の {feel.name} の {label.name} は、選ぶと後ろの {back.name} の上で読めない。" + (changes
                         ? "元からある Label を複製して作る"
-                        : "ThemedColor の Changes When Selected をオフにする"));
+                        : "ThemedColor の Changes When Selected をオフにして、後ろの色の上で読める色を選ぶ"));
             }
         }
 
@@ -130,26 +130,26 @@ namespace Unity2DTemplate.Tests.EditMode
             return (UiColorRole)data.FindProperty(changes ? "selectedRole" : "role").intValue;
         }
 
-        // 文字のすぐ後ろにある絵。隣に置いた小さな絵や、文字が載っていない親は飛ばす。
+        // 文字のすぐ後ろにある絵。隣に置いた小さな絵や、文字が外にはみ出した札は飛ばす。
         private static Image ImageBehind(Transform label, Transform button)
         {
             for (Transform item = label; item != button; item = item.parent)
             {
                 Rect text = AreaInParent(item);
+                // 並べるしくみが大きさを決める物は、幅か高さが 0 で保存されていることがある。
+                Rect parent = ((RectTransform)item.parent).rect;
+                bool isInside = parent.width <= 0f || parent.height <= 0f || parent.Contains(text.center);
                 for (int i = item.GetSiblingIndex() - 1; i >= 0; i--)
                 {
                     var beside = (RectTransform)item.parent.GetChild(i);
-                    bool isFull = beside.anchorMin == Vector2.zero && beside.anchorMax == Vector2.one;
+                    bool isFull = isInside && beside.anchorMin == Vector2.zero && beside.anchorMax == Vector2.one;
                     if (IsPainted(beside, out Image image) && (isFull || Covers(AreaInParent(beside), text)))
                     {
                         return image;
                     }
                 }
 
-                // 並べるしくみが大きさを決める物は、0 で保存されていることがある。
-                Rect parent = ((RectTransform)item.parent).rect;
-                if (IsPainted(item.parent, out Image back)
-                    && (parent.size == Vector2.zero || parent.Contains(text.center)))
+                if (isInside && IsPainted(item.parent, out Image back))
                 {
                     return back;
                 }

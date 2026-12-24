@@ -78,6 +78,22 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BoardFittedDuringAShakeIsInPlaceAfterwards()
+        {
+            var rig = new GameObject("Rig").transform;
+            camera.transform.SetParent(rig);
+            var fitter = camera.gameObject.AddComponent<CameraFitter>();
+            camera.gameObject.AddComponent<ScreenShake>().Shake();
+            yield return WaitUntil(() => camera.transform.localPosition != Vector3.zero);
+            var center = new Vector3(5f, -2f);
+            fitter.FitTo(new Bounds(center, Vector3.one), new Rect(0f, 0f, 1f, 1f));
+            yield return WaitUntil(() => camera.transform.localPosition == Vector3.zero);
+            Assert.That((camera.transform.position - center).magnitude, Is.LessThan(0.001f));
+            camera.transform.SetParent(null);
+            Object.Destroy(rig.gameObject);
+        }
+
+        [UnityTest]
         public IEnumerator WideScreensShowTheSameHeight()
         {
             camera.aspect = 4f / 3f;

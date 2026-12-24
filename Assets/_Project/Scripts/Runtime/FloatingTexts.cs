@@ -21,6 +21,8 @@ namespace Unity2DTemplate
         [SerializeField, Min(0.4f), Tooltip("現れてから消えるまでの秒数")] private float seconds = 0.7f;
         [SerializeField, Tooltip("消えるまでに上へ動く長さ。Canvas の中なら 110 くらい")] private float rise = 1f;
         [SerializeField, Min(0f), Tooltip("同じ所へ続けて出したとき、前の文字が上へよける長さ")] private float spacing = 0.7f;
+        [SerializeField, Tooltip("色を渡さないときの色。選んだボタンは強調の色になるので、ボタンの上に出すなら Text にする")]
+        private UiColorRole colorRole = UiColorRole.Accent;
 
         private readonly List<Item> items = new List<Item>();
         private readonly Stack<TMP_Text> unused = new Stack<TMP_Text>();
@@ -41,10 +43,10 @@ namespace Unity2DTemplate
             Destroy(material);
         }
 
-        /// <summary>強調の色で出す。position には、出したい物の transform.position を渡す。</summary>
+        /// <summary>Inspector で決めた色で出す。position には、出したい物の transform.position を渡す。</summary>
         public void Show(string text, Vector3 position)
         {
-            Show(text, position, UiThemeSettings.Current.GetColor(UiColorRole.Accent));
+            Show(text, position, UiThemeSettings.Current.GetColor(colorRole));
         }
 
         public void Show(string text, Vector3 position, Color color)

@@ -21,8 +21,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             foreach (string scene in SceneNames.ToArray())
             {
                 yield return Open(scene);
-                yield return new WaitForSecondsRealtime(SettleSeconds);
-                yield return TakePictures(scene, AssertOnScreen);
+                yield return TakePictures(scene, AssertOnScreen, SettleSeconds);
             }
 
             yield return OpenGame();

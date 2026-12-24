@@ -22,7 +22,7 @@ namespace Unity2DTemplate
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        internal static void ResetState()
+        private static void ResetState()
         {
             Set(0d);
         }

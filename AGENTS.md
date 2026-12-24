@@ -12,7 +12,21 @@ AI は`Game`シーンに遊びを作り、ほかの画面を作品に合わせ�
 2. `ProjectSettings/ProjectVersion.txt`と同じ版の Unity か確かめる。
 3. EditMode と PlayMode のテストを1回通し、始める前の状態に問題が無いことを確かめる。
 
-ひな形を複製して新しいゲームを作るときは、先に次の5つを1回でまとめて人に聞く。
+GUIDE は次の節だけ読めば足りる。
+
+| すること | 読む節 |
+| --- | --- |
+| 遊びを作る | 「操作」「ゲームから使うしくみ」 |
+| 画面を足す、変える。絵を入れる | 「シーン構成」「画面の見た目」「設定とポーズ」 |
+| 記録やクレジットを変える | 「統計・実績の保存」「クレジット」 |
+| 使わない機能を消す | 「機能を外す」 |
+| 書き出す | 「書き出す」 |
+
+## 新しいゲームを作り始めるとき
+
+ひな形を複製したすぐあとだけ読む。作り終えたら、この節は丸ごと消す。
+
+先に次の5つを1回でまとめて人に聞く。
 返事が無いものは仮に決めて進め、仮に決めたことを最後に報告する。
 
 - 遊び。1〜3文にまとめて確かめる
@@ -26,21 +40,8 @@ AI は`Game`シーンに遊びを作り、ほかの画面を作品に合わせ�
 1. Product Name と Company Name を変える。記録の保存場所がこの2つで決まるので、遊んで試す前に変える。
 2. `README.md`を作品用に丸ごと書き直し、`docs/images/`の絵も作品のものに替える。`docs/GUIDE.md`は残す。
 3. `docs/status.md`は進み具合を書くメモ。作品用に書き直す。使わないなら消す。
-
-使用条件を書いた次の2つは消さない。
-
-- `Assets/StreamingAssets/Licenses/`
-- `THIRD-PARTY-NOTICES.md`
-
-GUIDE は次の節だけ読めば足りる。
-
-| すること | 読む節 |
-| --- | --- |
-| 遊びを作る | 「操作」「ゲームから使うしくみ」 |
-| 画面を足す、変える。絵を入れる | 「シーン構成」「画面の見た目」「設定とポーズ」 |
-| 記録やクレジットを変える | 「統計・実績の保存」「クレジット」 |
-| 使わない機能を消す | 「機能を外す」 |
-| 書き出す | 「書き出す」 |
+4. `Game`の`Placeholder`を丸ごと消す。仮の文字とボタンなので、残すと Space や A で押される。
+   見出しや点数の文字に使うなら、中の`Heading`を写しておく。`GamePlaceholderTests.cs`も消す。
 
 ## すでにあるもの
 
@@ -53,11 +54,11 @@ GUIDE は次の節だけ読めば足りる。
 | 画面を移る | `Scene Loader`の`LoadScene("Game")` |
 | 点数を結果へ渡す | `GameResult.Set(score);`のあと`LoadScene("Result")`。最高点は自動で残る |
 | 手数や時間を競う、ステージごとに記録を分ける | `Result View`の`Best`と`Lower Is Better`、`GameResult.Set(score, id)`。`StatisticsCatalog`の同じ ID も合わせる。GUIDE の「点数を結果の画面へ渡す」 |
-| 負けたときに、その場でやり直せる窓を出す | GUIDE の「負けたとき」 |
+| 負けたときに、その場でやり直せる窓を出す | `Prefabs/UI/ChoicePanel.prefab`を`Game`の`UI Canvas`に置き、付いている`UiPanelFade`の`Open()`を呼ぶ。GUIDE の「負けたとき」 |
 | 1つ前のシーンへ戻る | `Scene Loader`の`LoadPreviousScene("Game")`。結果の「もう一回」に入れてある。前のシーンが分からないときだけ`Game`を開く |
 | ステージを選ぶ画面を作る | `Extras.unity`を複製する。GUIDE の「新しいシーンを作る」 |
 | ポーズ中か調べる | `GameTime.IsPaused` |
-| 強化を選ぶ間などにゲームを止める | `GameTime.SetPaused(true)`。終わったら`false`にする。窓は GUIDE の「負けたとき」の手順1と2のとおりに作る |
+| 強化を選ぶ間などにゲームを止める | `GameTime.SetPaused(true)`。終わったら`false`にする。選ぶ窓は`ChoicePanel.prefab`で作る |
 | ヒットストップ、スロー | `GameTime.HitStop(seconds)`、`GameTime.Speed` |
 | 遊びの入力を読む | `InputSystem.actions.FindAction("Player/Move")`。`Move`にタッチは入っていないので、次の2つのどちらかで補う |
 | 押している所へ動かす | `UiInput.TryGetHeldPoint(out Vector2 point)`を毎フレーム呼ぶ。マウスと指の両方で動く。ボタンの上で押し始めたものは除いてある |
@@ -70,13 +71,13 @@ GUIDE は次の節だけ読めば足りる。
 | カメラを寄せる、引く | 初めの広さは Main Camera の`Size`で決める。途中で変えるときはコードから`CameraFitter`の`Size`を変える。`orthographicSize`は書き換えない |
 | 盤面を、点数やボタンを避けた範囲に収める | Main Camera の`CameraFitter`の`FitTo(bounds, screenArea)` |
 | 画面を光らせる | `PauseMenu`の中の`Screen Flash`の`Flash(color)` |
-| 「+100」などをその場に出す | `Game`の`Floating Texts`の`Show("+100", position)`。ボタンや文字の上に出すなら、代わりに`Prefabs/UI/FloatingTexts.prefab`を`UI Canvas`の一番下に置く |
+| 「+100」などをその場に出す | `Game`の`Floating Texts`の`Show("+100", position)`。ボタンや文字の上に出すなら、代わりに`Prefabs/UI/FloatingTexts.prefab`を`UI Canvas`に置く。並びはボタンより下、重ねて出す窓より上にする |
 | 動きに緩急を付ける | `Ease.OutCubic(t)`、`Ease.OutBack(t)`など |
 | 「おわり」の帯や、重ねて出す窓を開け閉めする | パネルに`UiPanelFade`を付けて`Open()`と`Close()`。初めはオフにして保存する |
 | 配色の色をコードで使う | `UiThemeSettings.Current.GetColor(UiColorRole.Accent)`。敵・とげ・ミスは`Danger` |
 | 残り時間などを、急ぐときだけ強調の色にする | `ThemedColor`の`Changes When Selected`をオンにして`SetSelectedAmount(1f)` |
 | 時計を画面に出す | `StatisticDefinition.FormatDuration(seconds, 2)`で「1:23.45」の形にする |
-| 体力や残り時間のゲージを出す | Unity の`Slider`を置き、`Interactable`をオフにして`Handle Slide Area`を消す。長さは`value`で変える。絵に`ThemedColor`を付け、後ろは`Line`、中は`Accent`にする。`Raycast Target`はオフにする |
+| 体力や残り時間のゲージを出す | `Prefabs/UI/Gauge.prefab`を`UI Canvas`に置く。長さはコードから`Slider`の`value`を0〜1で変える。少なくなったら中の`Fill`の`ThemedColor`に`SetSelectedAmount(1f)`を呼ぶと、危険の色になる |
 | 操作を1行で教える | `OneTimeHint.prefab`を`UI Canvas`に置く。キーボード・ゲームパッド・指の3つの文を書き、`Id`はヒントごとに変える。プレイヤーがその操作をしたら`Done()`を呼ぶ |
 | 回数・時間・クリアを数える | `Game Session Statistics`。回数と時間は自動。クリアしたら結果へ移る前に`CompleteSession()`を呼ぶ。クリアの回数と最速の時間が残る |
 | 統計を記録する | `GameProfile.Instance`の`AddStatistic(id, 1)`、`SetHighestStatistic(id, value)`、少ないほどよいなら`SetLowestPositiveStatistic(id, value)` |
@@ -89,7 +90,7 @@ GUIDE は次の節だけ読めば足りる。
 | 設定を変える、ポーズを変える | 設定は`SettingsMenu.prefab`。ポーズはそのバリアントの`PauseMenu.prefab` |
 | 結果などを見せる間、ポーズを止める | `SettingsMenuController`の`CanOpen`を`false`にする |
 | ポーズから別のシーンへ移る | `SettingsMenuController`の`LeaveTo("StageSelect")`をボタンの On Click から呼ぶ。ボタンは`PauseMenu.prefab`の`Buttons`で、「つづける」の左に足す |
-| ボタンや行を置く | `Assets/_Project/Prefabs/UI/`のプレハブ。縦に並べるボタンは`MenuButton`、横に並べるボタンやステージの札は`BoxButton`。文字を足すなら中の`Label`を複製する。新しく作ると、選んだときに読めなくなる |
+| ボタンや行を置く | `Assets/_Project/Prefabs/UI/`のプレハブ。縦に並べるボタンは`MenuButton`、横に並べるボタンやステージの札は`BoxButton`。絵や文字は中の`Visual`へ足す。文字は`Label`を複製する。新しく作ると、選んだときに読めなくなる |
 | 遊んでいる間に出すボタンを、キーとゲームパッドでも押せるようにする | ボタンに`UiShortcut`を付け、`InputSystem_Actions`に足した操作を`Player/Undo`のように書く |
 | 選んだ項目の説明を画面の下に出す | ボタンに付いた`UiSelectableFeel`の`Help Text`。中身が変わる札にはコードから`HelpText`を入れる。指では触るまで出ず、離すと決まる。選ぶのに要ることは札の中にも書く |
 | データの数だけ札や行を並べる | `RowList.Resize(rows, count, prefab, parent)` |
@@ -100,14 +101,15 @@ GUIDE は次の節だけ読めば足りる。
 - 画面に出す統計と実績の ID は、コードで使う前にデータへ足す。
 - クリアの印のように見せない記録の ID は、データへ足さない。足すと統計の画面に並ぶ。
 - クリアの無いゲームでは`CompleteSession()`を呼ばない。
-- 使わない統計と実績は、データと`Game Session Statistics`の欄の両方から ID を消す。ステージのあるゲームの「最速クリア」など。
-- 次のものは無い。要るなら作る：曲と遊びの効果音、ほかの言葉、キー割り当ての変更、ステージ選択、複数のセーブ、文字の入力欄、縦長の画面。
+- 使わない統計と実績は、データと`Game Session Statistics`の欄の両方から ID を消す。ステージのあるゲームと時間を競うゲームでは、「最速クリア」を消す。
+- 次のものは無い。要るなら作る：自機を追うカメラ、ステージ選択、曲と遊びの効果音、ほかの言葉。
+  キー割り当ての変更、複数のセーブ、文字の入力欄、縦長の画面も無い。
 
 ## 守ること
 
 - ゲームのコードは`Assets/_Project/Scripts/Runtime/<作品名>/`に置く。名前空間も作品名にする。
-- ひな形のコードやプレハブも、作品に合わせて直してよい。足りない機能は足し、使わないものは消す。
-- `Game`の`Placeholder`は仮の文字とボタン。遊びの入力を作る前に丸ごと消す。残すと Space や A で押される。
+- ひな形のコードやプレハブも、作品に合わせて直してよい。足りない機能は足す。
+- 使わないしくみは、シーンに置いた物・設定の行・操作の割り当てを消す。フォルダにあるだけのプレハブは残してよい。
 - `Light2D`や買った素材の型が見つからなければ、参照を足す。
   場所は`Unity2DTemplate.Runtime.asmdef`。相手に asmdef が無いときは GUIDE の「フォルダ構成」のとおりに作る。
 - スプライトには光が当たらない。光を使うなら GUIDE の「2Dの光」のとおりに変える。
@@ -119,6 +121,7 @@ GUIDE は次の節だけ読めば足りる。
   1色で塗るスプライトとタイルマップも、白い絵に`ThemedColor`を付ける。
 - 配色に無い色（ブロックの7色など）は、ScriptableObject か Inspector に出す。
   配色と一緒に変えたい色なら、`UiColorRole`と`UiTheme`に足す。
+- 画面の形で映る広さが変わる。16:9より横長なら左右が、縦長なら上下が広く映る。地面と背景は広めに作る。
 - 点数や残り時間は、右上のポーズのボタンを避けて置く。場所は GUIDE の「遊びの画面で空けておく所」にある。
 - 点数のような大きな文字は、`ThemedTextSize`を付けずに大きさを決めてよい。自分で色を決める文字は、`ThemedColor`を付けてからチェックを外す。
 - キーで選ぶ画面には`UiMenu`を1つだけ、全部のボタンの親に付ける。遊んでいる間に出すボタンはその外に置く。
@@ -131,13 +134,17 @@ GUIDE は次の節だけ読めば足りる。
 - `Time.timeScale`を書き換えない。代わりに`GameTime`を使う。
 - キーボード・ゲームパッド・タッチのどれでも遊べるようにする。
 - 指で押す所は縦横120以上にする（1920×1080のとき）。見た目を小さくするなら`Raycast Padding`を負の値にして広げる。
-  `MenuButton`と`BoxButton`は見た目より12ずつ広いので、間を24以上空ける。
+  `MenuButton`と`BoxButton`は見た目より上下に12ずつ広いので、縦の間を24以上空ける。
 - 自分で作るゆれには`GameSettings.ShakeStrength`を掛ける。光には`GameSettings.FlashScale`を掛ける。
 - 調整する値は ScriptableObject か Inspector に出す。速さや待ち時間のほか、止める秒数・ゆれの強さ・音量も入る。
 - `static`の値は Play し直しても残る。足したら`GameResult.cs`の`ResetState`と同じ形で初期化する。
+  同じ形にしておけば、テストでも1件ごとに元へ戻る。
 - 遊ぶ画面を足すときは`Game.unity`を複製し、写ってきた前の遊びの物を消す。ボタンを並べる画面なら`Extras.unity`を複製する。
   Build Profiles の`Scene List`にも足す。
 - 素材を足したら、作者と使用条件を`CreditsCatalog.asset`に書く。使用条件が分からない素材は入れない。
+- 買った素材を入れたリポジトリは公開しない。公開してあるなら、入れずに人へ伝える。
+- 使用条件を書いた次の2つは消さない。
+  `Assets/StreamingAssets/Licenses/`と`THIRD-PARTY-NOTICES.md`
 
 ## テスト
 
@@ -148,10 +155,11 @@ GUIDE は次の節だけ読めば足りる。
 "<Unity.exe>" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults Logs/EditMode.xml -logFile Logs/EditMode.log
 ```
 
-- `Game`の`Placeholder`を消したら、`GamePlaceholderTests.cs`も消す。
-- 自分のゲームのテストを足す。PlayMode のテストは全部`ScreenTestBase`を継ぐ。
+- 自分のゲームのテストを`Assets/_Project/Tests/`の`EditMode`と`PlayMode`に足す。PlayMode のテストは全部`ScreenTestBase`を継ぐ。
 - 遊んでいる途中で開く窓は、自分のテストで大きさを調べる。`AssertFingerSized`が使える。
+- 物が画面に出ているかは`IsShown("UI Canvas/Fail Panel")`で調べる。`GameObject.Find`は消してある物も返すことがある。
 - ほかのテストが失敗したら、テストではなくゲームのほうを直す。
+- 使わない機能のテストは自分で飛ぶ（Skipped）。失敗ではないので直さない。
 - GUIDE の「自動テスト」の表にあるものをわざと変えたときだけは、テストを合わせて直す。何を直したか人に伝える。
 - 全部の画面の写真が、PlayMode のテストのあとで`Logs/Screens/`に残る。
   自分のテストの途中でも`TakePictures("stage1", AssertOnScreen)`で撮れる。ボタンが画面に収まっているかも調べる。
@@ -168,10 +176,13 @@ GUIDE は次の節だけ読めば足りる。
 ## 作り終えたと言う前に
 
 1. コンパイルエラーと Console のエラーが無い。
-2. EditMode と PlayMode のテストが通る。通った数と失敗した数を報告する。
+2. EditMode と PlayMode のテストが通る。通った数・失敗した数・飛んだ数を報告する。
 3. `Title`から Play して結果まで進める。やり直しとタイトルへの移動もできる。
 4. ポーズを開いて閉じても、ゲームが続きから動く。
-5. `Logs/Screens/`の写真を見て、文字やボタンの重なりが無い。「ゲームの名前」「名前を書く」「キーの操作を書く」などの仮の文字も残っていない。
+5. `Logs/Screens/`の写真を見て、文字やボタンの重なりが無い。「ゲームの名前」「名前を書く」「キーの操作を書く」「見出しを書く」などの仮の文字も残っていない。
 6. 使わない設定の行が残っていない。曲が無ければ「音楽」、ゆれが無ければ「画面のゆれ」を消す。
-7. この決まりを作品に合わせて直してある。作り始めの手順と、消したしくみの行は要らない。
+7. この決まりを作品に合わせて直してある。
+   - 「新しいゲームを作り始めるとき」の節と、使わなかったしくみの行を消す。
+   - 作品で決めたことと、ひな形から変えた所を足す。GUIDE はひな形の説明のまま残る。
 8. 仮に決めたことと、まだ確かめていないことを報告する。確かめていないことを、確かめたと書かない。
+   題・作者の名前・配色・アイコン・`LICENSE`を仮に決めたなら、それも書く。

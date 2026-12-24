@@ -18,15 +18,22 @@ namespace Unity2DTemplate.Features
         public string label;
         public StatisticDisplayFormat format;
         [Range(0, 4)] public int decimalPlaces = 1;
+        [Tooltip("記録がまだ無いとき、0 の代わりに「-」を出す。手数のように、少ないほどよい記録でオンにする")]
+        public bool dashWhenZero;
 
         /// <summary>画面に出す形にした値。</summary>
         public string Format(double value)
         {
+            // 時間の 0 は、いつでも記録がまだ無いという意味。
+            if (value <= 0d && (dashWhenZero || format == StatisticDisplayFormat.Duration))
+            {
+                return "-";
+            }
+
             switch (format)
             {
                 case StatisticDisplayFormat.Duration:
-                    // 0 はまだ記録が無いという意味。
-                    return value > 0d ? FormatDuration(value, decimalPlaces) : "-";
+                    return FormatDuration(value, decimalPlaces);
 
                 case StatisticDisplayFormat.Decimal:
                     return value.ToString($"N{decimalPlaces}");

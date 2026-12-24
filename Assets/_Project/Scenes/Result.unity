@@ -1478,6 +1478,7 @@ MonoBehaviour:
     label: "\u6700\u9AD8\u70B9"
     format: 0
     decimalPlaces: 1
+    dashWhenZero: 0
   lowerIsBetter: 0
   bestText: {fileID: 693973839}
   newRecordMark: {fileID: 649176652}
@@ -1509,7 +1510,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bdf69d2b75f8f904bb1aa415ebc148fb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.SceneFlow
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.SceneLoader
 --- !u!4 &1319658826
 Transform:
   m_ObjectHideFlags: 0

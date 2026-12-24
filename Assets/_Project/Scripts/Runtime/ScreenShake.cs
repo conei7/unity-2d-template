@@ -17,7 +17,9 @@ namespace Unity2DTemplate
         [SerializeField, Min(1f), Tooltip("ゆれの細かさ")] private float frequency = 25f;
 
         private float amount;
-        private Vector3 applied;
+
+        /// <summary>今、元の位置からずらしている分。</summary>
+        internal Vector3 Offset { get; private set; }
 
         /// <summary>ゆらす。強さは 0〜1。続けて呼ぶと強いほうに合わせる。</summary>
         public void Shake(float strength = 1f)
@@ -27,7 +29,7 @@ namespace Unity2DTemplate
 
         private void LateUpdate()
         {
-            if (amount <= 0f && applied == Vector3.zero)
+            if (amount <= 0f && Offset == Vector3.zero)
             {
                 return;
             }
@@ -50,8 +52,8 @@ namespace Unity2DTemplate
         // 前にずらした分を戻してから足す。シーンで決めた元の位置へ必ず戻る。
         private void Move(Vector3 offset)
         {
-            transform.localPosition += offset - applied;
-            applied = offset;
+            transform.localPosition += offset - Offset;
+            Offset = offset;
         }
     }
 }

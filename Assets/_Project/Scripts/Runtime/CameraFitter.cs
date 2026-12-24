@@ -46,9 +46,10 @@ namespace Unity2DTemplate
                 area.size.x / screenArea.width / DesignAspect);
             Size = height * 0.5f;
 
-            // カメラは ScreenShake が動かしているので、親があれば親を動かす。
+            // カメラは ScreenShake が動かしているので、親があれば親を動かす。ゆれている途中なら、ゆれの分は除いて数える。
             Vector2 shift = (screenArea.center - new Vector2(0.5f, 0.5f)) * height;
-            Vector3 move = area.center - new Vector3(shift.x * DesignAspect, shift.y) - transform.position;
+            Vector3 center = transform.position - (TryGetComponent(out ScreenShake shake) ? shake.Offset : Vector3.zero);
+            Vector3 move = area.center - new Vector3(shift.x * DesignAspect, shift.y) - center;
             Transform rig = transform.parent != null ? transform.parent : transform;
             rig.position += new Vector3(move.x, move.y);
         }
