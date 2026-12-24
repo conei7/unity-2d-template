@@ -1,123 +1,171 @@
 # Unity 2D Template
 
 Unityで2Dゲームを作り始めるためのひな形です。
-タイトルから結果までの画面と、どのゲームでも要る機能が出来ています。
+Unityの標準の2Dテンプレートは空のシーンだけです。
+このひな形にはメニュー・ポーズ・設定・保存が最初から入っています。
 AIにゲームを作らせるときに渡す決まりも[AGENTS.md](AGENTS.md)に入れました。
 
-![タイトル、設定、統計、実績の画面](docs/images/screens.png)
+![タイトルを3種類の配色で並べたもの、設定、ポーズ、結果の画面](docs/images/screens.png)
 
-- タイトル、ゲーム、結果、記録、クレジットの画面がつながっている
-- 音量、画面のゆれ、光、全画面を設定できる。値は次に開いたときも残る
+- タイトル・ゲーム・結果・記録・クレジットの画面がつながっている
+- ポーズの画面から、やり直しとタイトルへ戻るを選べる
+- 点数が結果の画面に出て、最高点が残る。タイトルにも最高点が出る
+- 音量や画面のゆれなどを設定できる。値は次に開いたときも残る
 - 統計と実績はデータに足すだけで画面に並び、自動で保存される
 - キーボード・マウス・ゲームパッド・タッチで全画面を操作できる
 - 文言は日本語で、日本語フォントを同梱している
 - 色や文字の大きさは設定ファイル1つで変えられる。3種類の配色が付いている
-- WindowsとWebGLに書き出せる
-- 画面と操作を確かめるテストが64件ある
+- ヒットストップ・画面のゆれ・浮かぶ点数・操作のヒントをすぐ使える
+- WindowsとWebに書き出せる
+- 画面と操作を確かめるテストが139件ある
 
 遊びの中身は入っていません。`Game`シーンに自分で作ります。
-文言を切り替える仕組みも無いので、英語版を作るときは自分で足してください。
+次のものも無いので、要るときは自分で足してください。
+
+- 曲と遊びの効果音（ボタンの音だけは入っている）
+- ほかの言葉への切り替え
+- キー割り当ての変更
+- 複数のセーブとステージ選択
 
 *A Unity 6 starter project for 2D games with a Japanese UI. It includes title, pause, settings, result, statistics, achievements and credits screens, all usable with keyboard, mouse, gamepad and touch. Rules for AI coding agents are in [AGENTS.md](AGENTS.md) (Japanese). MIT licensed.*
 
 ## 動作環境
 
-- Unity `6000.6.9f1`
-- Universal Render Pipeline（2D Renderer）
-- Input System
-- TextMesh Pro
-- Git（最初に開いたとき、Unityが下のパッケージを取り寄せるのに使います）
-- [MCP for Unity](https://github.com/CoplayDev/unity-mcp) `v10.3.0`
+- Unity `6000.6.9f1`。`6.7 LTS`ではまだ確かめていません。`6.3`などの古い版には対応していません。
+- Web版を書き出すなら、Unity Hubで`Web Build Support`を足します。
+- Git。最初に開いたとき、Unityが下のMCP for Unityを取り寄せるのに使います。
 
-MCP for Unityは、AIがUnity Editorを操作するためのパッケージです。
-AIを使わないなら`Packages/manifest.json`の`com.coplaydev.unity-mcp`の行を消せます。
+使っているUnityのしくみは次のとおりです。
+
+- 描画：Universal Render Pipeline（2D Renderer）
+- 入力：Input System
+- 画面：uGUIとTextMesh Pro
+
+### MCP for Unity
+
+AIがUnity Editorを操作するためのパッケージです。`v10.3.0`を使っています。
+説明は[作者のページ](https://github.com/CoplayDev/unity-mcp)にあります。
+
+AIを使わないなら、Unityで開く前に外します。
+`Packages/manifest.json`から`com.coplaydev.unity-mcp`の行を消してください。
 その場合はGitも要りません。
+
+残すときは次のことを知っておいてください。
+
+- 初めて開くと設定の窓が出ます。閉じてもひな形は動きます。
+- すでに`unityMCP`の接続設定があると、この版に合わせて書き換えることがあります。
+- AIをつないでいる間、使った機能や時間などの情報を開発元へ送ります。
+  環境変数`DISABLE_TELEMETRY`を`true`にすると止まります。
+- Windows版を書き出すと、このパッケージのファイルもゲームに入ります。
+  外し方は[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)にあります。
 
 ## 新しいゲームを始める
 
 1. GitHubの「Use this template」で自分のリポジトリを作り、手元に複製します。
-2. Unity Hubでリポジトリ直下を開きます。
-3. [Title.unity](Assets/_Project/Scenes/Title.unity)を開き、Playして一通りの画面を確認します。
-4. Player SettingsのCompany Name、Product Name、Package Nameを変更します。
-5. [画面の見た目](#画面の見た目)を選び、色や文字の大きさを作品に合わせます。
-6. `Title`、`Game`、`Result`の仮テキストとゲーム部分を作品用に置き換えます。
-7. 不要な任意機能は、後述の「機能を外す」を参考に削除します。
+2. Unity Hubでリポジトリのフォルダを開きます。
+3. `Edit > Project Settings > Player`を開きます。
+   Product NameとCompany Nameを作品用に変えます。
+   記録の保存場所はこの2つで決まります。
+4. [テスト](#自動テスト)を通します。
+   次に[Title.unity](Assets/_Project/Scenes/Title.unity)からPlayして一通りの画面を見ます。
+5. この`README.md`と`docs/status.md`を作品用に書き直します。元の中身はひな形のものです。
+6. `LICENSE`を作品の公開のしかたに合わせて差し替えます。
+   ひな形の使用条件の文は`Assets/StreamingAssets/Licenses/`にもあります。こちらは残します。
+7. [画面の見た目](#画面の見た目)を選び、`Game`シーンに遊びを作ります。
+8. 使わない機能は[機能を外す](#機能を外す)の表のとおりに消します。
+9. 公開する前に、手順3と同じ所の`Default Icon`を作品の絵に変えます。
 
-`Library`、`Temp`、`Logs`、`UserSettings`などの生成フォルダは
-Gitで管理しません。
+- Product NameかCompany Nameを公開したあとに変えると、それまでの記録は引き継がれません。
+- フォルダごと写すときは`Library`を除きます。`origin`も自分のリポジトリに変えます。
+- あとからひな形に入った直しは、作ったゲームには届きません。
+  要るものはコミットの一覧を見て写します。
+- 買った素材を入れたら、リポジトリを公開しないでください。
+  多くの素材は、そのままの形で配ることを禁じています。
 
 ### AIに作らせるとき
 
-Claude CodeやCodexなどでこのフォルダを開くと、[AGENTS.md](AGENTS.md)の決まりを読みます。
-AIがUnity Editorを操作するには、MCP for Unityの説明に従って接続してください。
+1. Unityでこのフォルダを開きます。初めてなら設定の窓が出ます。
+   足りないと表示されたもの（PythonとUV）を入れます。
+2. `Window > MCP for Unity > Toggle MCP Window`を開きます。
+   出てきた窓の`Configure All Detected Clients`を押します。
+3. Claude CodeやCodexを起動し直して、このフォルダを開きます。
+   [AGENTS.md](AGENTS.md)の決まりは自動で読まれます。
+4. 「開いているシーンの名前を教えて」と頼みます。合っていればつながっています。
+
 最初の頼み方の例です。
 
-> AGENTS.mdを読んで、落ちてくる星を集める30秒のゲームをGameシーンに作って。点数を結果の画面に出して、最高点を統計に残して。終わったらテストを通して。
+> 落ちてくる星を集める30秒のゲームをGameシーンに作って。点数を結果の画面に出して、最高点を残して。終わったらテストを通して。
 
-### 複製時のチェックリスト
-
-- ゲームごとに別のリポジトリを作り、このテンプレートの`main`または安定版タグから開始する
-- Unityを閉じた状態で複製し、`Library`、`Temp`、`Logs`、`UserSettings`を持ち込まない
-- リポジトリのフォルダ名を作品ごとに一意にする
-- Player SettingsのCompany Name、Product Name、Package Nameを作品用に変更する
-- READMEのタイトルと概要を作品用に変更する
-- `docs/status.md`はこのひな形の作業メモなので、消すか作品用に書き直す
-- `LICENSE`を作品の公開のしかたに合わせて差し替える
-- ひな形の著作権表示は消さず、`THIRD-PARTY-NOTICES.md`などへ移す
-- 最初のゲーム実装前にTest Runnerのテストを通し、TitleシーンをPlayして確かめる
-
-複製後は元テンプレートの`origin`へ誤ってpushしないよう、
-新しいゲーム用リポジトリを`origin`に設定してから作業を始めます。
+AIが動いている間は、Unityの窓を最小化しないでください。最小化するとPlayが進みません。
 
 ## フォルダ構成
 
 ```text
 Assets/
-├─ TextMesh Pro/       # TMP Essential Resources
+├─ StreamingAssets/    # ゲームに付ける使用条件の文
+├─ TextMesh Pro/       # TextMesh Proの基本素材
+├─ WebGLTemplates/     # Web版のページ
 └─ _Project/
-   ├─ Art/             # Sprite、Animationなど
-   ├─ Audio/           # BGM、SE、AudioMixer
-   ├─ Data/            # ScriptableObjectのゲームデータ
-   ├─ Prefabs/         # 共通Prefab（ボタンや行はUI/）
-   ├─ Resources/       # Noto Sans JPなどの共有アセット
-   ├─ Scenes/          # 基本フローと任意機能のScene
+   ├─ Art/             # 絵
+   ├─ Audio/           # 音とAudioMixer
+   ├─ Data/            # 配色と、統計・実績・クレジットのデータ
+   ├─ Prefabs/         # 共通のプレハブ（ボタンや行はUI/）
+   ├─ Resources/       # 日本語フォントと、使う配色の設定
+   ├─ Scenes/
    ├─ Scripts/
-   │  ├─ Runtime/      # ゲーム実行時のコード
-   │  └─ Editor/       # Editor専用コード
-   ├─ Settings/        # URP、Input System設定
+   │  ├─ Runtime/      # ゲームで動くコード
+   │  └─ Editor/       # Unity Editorのメニュー
+   ├─ Settings/        # 描画と入力の設定
    └─ Tests/
 ```
 
-ゲーム固有のアセットも、原則として `Assets/_Project/` 以下へ追加します。
+作るゲームのコードは`Scripts/Runtime/`の下に作品名のフォルダを作って入れます。
+外に置くと、テストから呼べません。
+ひな形のコードの名前空間は`Unity2DTemplate`です。記録のしくみだけは`Unity2DTemplate.Features`にあります。
 
 ## シーン構成
 
 ```text
-Title ──> Game ──> Result ──> Title
+Title ──> Game ──> Result ──> Title（タイトルへ）か Game（もう一回）
   │
-  └──> Extras
-         ├──> Credits
-         ├──> Statistics
-         └──> Achievements
+  └──> Extras ──> Statistics、Achievements、Credits
 ```
 
-- `Title`：ゲーム開始、記録（`Extras`）、設定、終了
-- `Game`：ゲーム本編の差し替え先
-- `Result`：結果の画面。スコアの数字は仮の値なので作品に合わせて差し替える
-- `Extras`：記録の画面。統計などの任意機能へ移動する
-- `Credits`：クレジット
-- `Statistics`：統計
-- `Achievements`：実績
+- `Title`：はじめる、記録、設定、終了
+- `Game`：遊びを作る場所。初めは「クリアする」のボタンだけがある
+- `Result`：点数と最高点
+- `Extras`：記録の一覧。統計・実績・クレジットへ進む
 
-遷移先はBuild Settingsの番号ではなく、
-`SceneLoader.LoadScene(string)`へシーン名を明示して指定します。
-新しいシーンを追加した場合は、Build Settingsにも忘れず追加してください。
+### 画面を移る
+
+シーンに置いた`SceneLoader`の`LoadScene`へシーンの名前を渡します。ボタンのOn Clickからも呼べます。
+
+```csharp
+sceneLoader.LoadScene("Game");
+```
+
+`Title`に置いた`ScreenFader`は全シーンに残り、移動をフェードでつなぎます。
+途中のシーンからPlayしたときは、フェードなしで切り替わります。
+
+### 新しいシーンを作る
+
+1. `Game.unity`を複製して名前を変えます。カメラ・ポーズ・音・キーの操作がそろっています。
+2. 要らないものを消します。1回のプレイとして数えないなら`Game Session Statistics`も消します。
+3. `File > Build Profiles`の`Scene List`に足します。
+
+何も無いシーンから作るときは、`Prefabs`の次のものを置きます。
+
+- `EventSystem.prefab`：キーボードやゲームパッドで画面を操作する
+- `AudioManager.prefab`：音を鳴らす
+- `GameProfile.prefab`：統計と実績を残す
+- `SettingsMenu.prefab`：設定とポーズ
+
+`AudioManager`と`GameProfile`はシーンが替わっても残ります。2つ目は自分で消えるので、全部のシーンに置いてかまいません。
 
 ## 画面の見た目
 
 色・文字の大きさ・角の丸みは`Assets/_Project/Data/UiThemes/`の設定ファイルにまとめています。
-値を変えると、この設定につないだ画面がすべて変わります。
-タイトルから確認ダイアログまで、すべての画面がつながっています。
+値を変えると全部の画面が変わります。`Game`のカメラの背景の色もここで決まります。
 
 `Night`（夜）、`Paper`（紙）、`Pop`（ポップ）の3種類があります。標準は夜です。
 `Tools > Unity 2D Template > 画面の見た目`で切り替えます。Play中でも切り替わります。
@@ -128,7 +176,7 @@ Title ──> Game ──> Result ──> Title
 2. `Assets/_Project/Resources/UiThemeSettings.asset`の`Theme`へ設定します。
 3. EditModeのテストを実行します。文字と背景の明るさの比が4.5未満だと失敗します。
 
-ボタンの音は`UiThemeSettings.asset`に設定します。空のままなら鳴りません。
+ボタンを選んだときと決めたときの音も`UiThemeSettings.asset`に設定します。空にすると鳴りません。
 
 ### 共通プレハブ
 
@@ -144,19 +192,23 @@ Title ──> Game ──> Result ──> Title
 - `HelpFooter`：選んだ項目の説明とキーの案内を画面の下に出す1行
 - `ScreenFader`：シーンを替えるときのフェード
 
-ボタンや行を並べた親に`UiMenu`を付けると、最初の項目が選ばれます。
-上下キーで移動でき、端まで行くと反対の端へ回ります。
-`HorizontalLayoutGroup`で横に並べた項目どうしは左右キーで移ります。
-`Back`に「もどる」のボタンを入れると、ゲームパッドのBで押せます。
-項目を増減したときや押せるかどうかを変えたときは`UiMenu.Rebuild()`を呼びます。
+キーとゲームパッドで操作する画面には、`UiMenu`を1つだけ置きます。
+ボタンや行を全部入れた親に付けます。
+最初の項目が選ばれて、上下キーで移動できます。端まで行くと反対の端へ回ります。
+
+- 横に並べるときは`HorizontalLayoutGroup`を使います。左右キーで移れます。
+- 格子に並べるときは`GridLayoutGroup`の`Constraint`を`Fixed Column Count`にします。
+- `Back`に「もどる」のボタンを入れると、EscとゲームパッドのBで押せます。
+- 項目を増減したときや、押せるかどうかを変えたときは自動で並び直します。
+- `ScrollList`にボタンを並べると、選んだボタンが見える所まで自動で送ります。
+- 遊んでいる間に出すボタンは`UiMenu`の外に置きます。
+  中に置くと、ジャンプなどのキーでも押されてしまいます。
 
 新しく置いた文字や絵には、次のコンポーネントを付けて設定につなぎます。
 
 - `ThemedColor`：色と透け具合
 - `ThemedTextSize`：文字の大きさ
 - `ThemedCorner`：角の丸み
-
-文字のマテリアルには`NotoSansJP-UI`を選びます。元の書体が細いので線を太めにしてあります。
 
 ## 操作
 
@@ -165,83 +217,63 @@ Title ──> Game ──> Result ──> Title
 | 操作 | キーボード | ゲームパッド | タッチ |
 | --- | --- | --- | --- |
 | 選ぶ | 矢印キー・WASD | 十字ボタン・スティック | 項目に触る |
-| 決める | Enter | A | 項目に触る |
-| 前の画面へ戻る | 「もどる」を選ぶ | B | 「もどる」に触る |
-| ポーズ・設定 | Esc | Start | 右上のボタン |
+| 決める | Enter・Space | A | 項目に触る |
+| 前の画面へ戻る | Esc | B | 「もどる」に触る |
+| ポーズ・設定 | Esc・P | Start | 右上のボタン |
 | 値を変える | 左右キー（スイッチはEnterも可） | 左右（スイッチはAも可） | つまみを動かす・行に触る |
 | 長い一覧を送る | 上下キー | 十字ボタン・スティック | 指で送る |
 
-- タイトルと結果の画面には前の画面がないので、Bを押しても何も起きません。
-- ポーズのキーとボタンは`SettingsMenu.prefab`の`Pause Action`で変えます。ほかの操作はInput System付属の設定を使っています。
-- 画面の右下に出るキーの案内は、最後に使った道具に合わせて替わります。タッチのときは出ません。
-- ゲームパッド用の案内は`HelpFooter`の`Gamepad Hint`に書きます。ボタンの名前はXbox用です。
+- Escは「もどる」のある画面では前の画面へ戻り、ほかの画面では設定かポーズを開きます。
+- ブラウザの全画面はEscを押すと終わります。そのためポーズにPも使えます。
+  文字を打つゲームではPを外してください。入力欄に打っている間だけは開きません。
+- ポーズのキーとボタンは`SettingsMenu.prefab`の`Pause Action`で変えます。
+- ほかの操作は`Settings/InputSystem_Actions.inputactions`の`UI`で変えます。
+  遊びに使う操作は同じファイルの`Player`にあります。
+- 画面の右下にキーの案内が出ます。最後に使った道具に合わせて替わります。
+  タッチのときは出ません。
+- 案内の文字は自動では変わりません。キーを変えたら`HelpFooter`の文字も直します。
+  ボタンの名前はXbox用です。
 - 指で押す所は縦横120以上にします（1920×1080のとき）。足りないとPlayModeのテストが失敗します。
 
-## 新しいシーンを作る
+## ゲームから使うしくみ
 
-共通機能が必要なシーンには、次のPrefabを追加します。
-
-- `AudioManager.prefab`
-- `GameProfile.prefab`
-- `SettingsMenu.prefab`
-
-さらにuGUIを使うシーンには、`EventSystem`と
-`InputSystemUIInputModule`を配置します。
-`AudioManager`と`GameProfile`はシーンをまたいで残り、
-重複したインスタンスは自身を破棄します。
-
-## シーン遷移
-
-遷移ボタンのOn Clickへ、シーン内の`SceneLoader`と
-`LoadScene(string)`を登録します。引数には遷移先のシーン名を入れます。
+`Unity2DTemplate.Features`は点数の記録・統計・実績に要ります。
 
 ```csharp
-sceneLoader.LoadScene("Game");
+using Unity2DTemplate;
+using Unity2DTemplate.Features;
 ```
 
-`Title`に置いた`ScreenFader`は全シーンに残り、`SceneLoader`の移動をフェードでつなぎます。
-`Title`を通らずに途中のシーンからPlayしたときは、フェードなしで切り替わります。
-
-Titleの終了ボタンは確認後に`Application.Quit()`を呼びます。
-Unity Editorでは終了せず、ビルドしたゲームで動作します。
-
-## 設定画面と音声
-
-どのシーンでも`Esc`かゲームパッドのStartで設定画面を開閉できます。
-タイトルでは「設定」、ほかのシーンでは右上のボタンからも開けます。右上のボタンは`SettingsMenu`に入っています。
-「タイトルへ戻る」はタイトル画面では隠れます。
-設定画面を開いている間は`Time.timeScale`が0になります。
-
-`Game`では同じ画面をポーズとして使います。見出し、ボタン、キーの案内の文字だけをシーンの側で変えています。
-ゲーム用のシーンを増やすときは、`Game`の`SettingsMenu`を複製すると同じ文字になります。
-
-`AudioManager`はBGMとSEの再生、AudioMixerの音量、音量設定の保存を担当します。
+### 点数を結果の画面へ渡す
 
 ```csharp
-AudioManager.Instance.PlayBgm(bgmClip);
-AudioManager.Instance.StopBgm();
-AudioManager.Instance.PlaySe(seClip);
+GameResult.Score = score;
+sceneLoader.LoadScene("Result");
 ```
 
-音量は`MainAudioMixer`の`BGM`・`SE`グループへ反映され、
-`PlayerPrefs`へ保存されます。
+- 点数は0から数え上げます。
+- 最高点は`high_score`の統計に残り、結果の画面に「最高」か「新記録」が出ます。
+- `Title`の`Best Score`にも最高点が出ます。記録が無い間は出ません。
+  ほかの統計を出すときは`Statistic Text`の`Id`を変えます。
+- 最高点を残さないなら、`Result`の`Result View`の`Best Statistic Id`を空にします。
+  `Title`の`Best Score`と、`ResultTests`の最高点のテストも消します。
+- 結果の画面は開いてから0.5秒のあいだ何も受け付けません。
+  ゲーム中の連打で飛ばさないためです。
 
-### 設定の項目
+### 時間を止める・遅くする
 
-| 項目 | 変わるもの | Web版 |
-| --- | --- | --- |
-| 音楽・効果音 | `AudioManager`で鳴らす音 | 出る |
-| 画面のゆれ | `ScreenShake`のゆれの強さ | 出る |
-| 光を弱める | `ScreenFlash`の光の濃さ | 出る |
-| 全画面 | 画面いっぱいの表示と窓の切り替え | 出ない |
+```csharp
+if (GameTime.IsPaused) return;  // ポーズ中はゲームの操作を読まない
+GameTime.HitStop(0.08f);        // 当たった瞬間に少し止める
+GameTime.Speed = 0.5f;          // 半分の速さ。シーンが替わると1に戻る
+GameTime.SetPaused(true);       // 強化を選ぶ間などに止める。終わったら false にする
+```
 
-- 値は設定を閉じたときに`PlayerPrefs`へ保存されます。前の版で保存した音量もそのまま読みます。
-- 全画面はUnityが覚えるので、次に開いたときも同じ大きさになります。
-- Web版では全画面を出しません。開き直すと必ず元に戻るうえ、iPhoneでは使えないためです。
-- 画面のゆれと光は、値を変えるとその場で見本が出ます。
-- `SettingsMenu.prefab`の行は5つまで画面に収まります。
+- 設定・ポーズ・はいといいえの画面は、開いている間だけ自分でゲームを止めます。
+- `Time.timeScale`は`GameTime`が書き換えます。
+  ほかの所で書き換えると、ポーズと打ち消し合います。
 
-ゲームの中では次のように使います。強さの設定は自動で掛かります。
+### ゆれと光
 
 ```csharp
 [SerializeField] private ScreenShake shake;  // Main Cameraに付いたもの
@@ -251,131 +283,256 @@ shake.Shake(0.5f);                           // 強さは0〜1
 flash.Flash(new Color(1f, 1f, 1f, 0.5f));    // 透け具合が光の強さになる
 ```
 
-- `ScreenShake`は`Game`シーンのMain Cameraに付けてあります。ゲーム用のシーンを増やしたら同じように付けます。
+- 設定の「画面のゆれ」と「光を弱める」は自動で掛かります。
+- 自分で作ったゆれには`GameSettings.ShakeStrength`を掛けます。
+  光には`GameSettings.FlashScale`を掛けます。
 - `ScreenFlash`は1秒に3回までしか光りません。速い点滅で気分が悪くなるのを防ぐためです。
-- 自分で作った演出にも同じ設定を使えます。ゆれには`GameSettings.ShakeStrength`、光には`GameSettings.FlashScale`を掛けます。
+- カメラで何かを追うときは、Main Cameraではなく親の`Camera Rig`を動かします。
+  Main Cameraを動かすと、ゆれが小さくなります。
+- 寄せたり引いたりするときはMain Cameraの`Camera Fitter`の`Size`を変えます。
+  カメラの`Size`を直接変えると、元の大きさに戻されます。
 
-項目を足すときは、まず`GameSettings`に値を足します。
-次に`SettingsMenu.prefab`の`Menu`へ行を置き、`SettingsMenuController`につなぎます。
-
-## はい／いいえ確認ダイアログ
-
-`ConfirmationDialog.prefab`は、タイトル、本文、「はい」「いいえ」を持つ
-共通Prefabです。使用するシーンのCanvasへ配置して参照を渡します。
+### 浮かぶ点数と動きの緩急
 
 ```csharp
-confirmationDialog.Show(
-    "セーブデータを削除しますか？",
-    "この操作は取り消せません。",
-    DeleteSaveData);
+[SerializeField] private FloatingTexts texts;  // GameのFloating Texts
+
+texts.Show("+100", transform.position);        // ぽんと出て、上へ動いて消える
+texts.Show("ミス", transform.position, Color.red);
+
+// 0〜1の進み具合を渡すと、ゆっくり止まる動きになる
+transform.position = Vector3.Lerp(from, to, Ease.OutCubic(time / seconds));
 ```
 
-- コールバックは一度だけ実行されます。
-- 初期選択は安全側の「いいえ」です。
-- `SettingsMenu.prefab`にはあらかじめ組み込み済みです。
-- Settings Menuから表示した場合は、`Esc`かStartでもキャンセルできます。
-- ゲームパッドのBは「いいえ」と同じです。
+- 文字の大きさと縁取りは`Prefabs/FloatingText.prefab`で変えます。
+- `Ease`には`OutCubic`・`InCubic`・`InOutCubic`・`OutBack`があります。
+
+### 操作のヒント
+
+`Prefabs/UI/OneTimeHint.prefab`を`Game`の`UI Canvas`に置きます。
+文は20字までの1行で、道具ごとに変えられます。
+
+```csharp
+[SerializeField] private OneTimeHint moveHint;
+
+moveHint.Done();  // プレイヤーが動いたときに呼ぶ。次に遊ぶときも出ない
+```
+
+- ヒントごとに`Id`を変えます。
+- 2つ目からは`Show On Start`をオフにして、教えたいときに`Show()`を呼びます。
+
+### 画面を押して遊ぶ
+
+```csharp
+// Update の中で、押したフレームに調べる
+if (UiInput.IsPointerOverUi) return;         // マウスか指がボタンの上にある
+if (UiInput.IsTouchOverUi(touchId)) return;  // 指を1本ずつ調べるとき
+```
+
+押さない絵は`Image`の`Raycast Target`をオフにします。オンのままだとボタンと同じ扱いになります。
+
+### 2Dの光
+
+スプライトには光が当たりません。`Light 2D`で照らすときは次の順に変えます。
+
+1. `Settings/Renderer2D.asset`の`Default Material Type`を`Lit`にします。
+   このあと置いたスプライトから光が当たります。
+2. 前からあるスプライトの`Material`を`Sprite-Lit-Default`に変えます。
+3. `GameObject > Light > Global Light 2D`を置きます。無いと真っ黒になります。
+
+### 音
+
+```csharp
+AudioManager.Instance.PlayBgm(clip);
+AudioManager.Instance.PlayBgm(clip, volume: 0.8f, fadeSeconds: 1f);
+AudioManager.Instance.StopBgm(fadeSeconds: 1f);
+AudioManager.Instance.PlaySe(clip);
+AudioManager.Instance.PlaySe(clip, volume: 0.6f, pitch: Random.Range(0.95f, 1.05f));
+```
+
+- シーンごとの曲は`Scene Bgm`のコンポーネントに入れると流れます。
+  `Title`・`Game`・`Result`に置いてあります。
+- `Scene Bgm`の無いシーンでは前の曲が続きます。
+- ポーズしている間は曲が半分の大きさになります。
+- 同じ効果音がいちどに何度も呼ばれたら、2つまで鳴らします。音が割れるのを防ぐためです。
+- 音量の設定は`MainAudioMixer`の`BGM`と`SE`に掛かります。
+- 曲に合わせて遊ぶゲームでは、曲を自分の`AudioSource`で鳴らします。
+  `Output`を`MainAudioMixer`の`BGM`にして、`GameTime.IsPaused`の間は止めます。
+
+### はい・いいえを聞く
+
+どのシーンの`SettingsMenu`の中にも`Confirmation Dialog`があります。
+新しく置かずに、これをつないで使います。
+
+```csharp
+[SerializeField] private ConfirmationDialog dialog;
+
+dialog.Show("記録を消しますか？", "元には戻せません。", GameProfile.DeleteAll);
+```
+
+- 出している間はゲームが止まります。
+- 初めに選ばれているのは「いいえ」です。
+- Esc・Start・ゲームパッドのBは「いいえ」と同じです。
 - 本文は2行まで入ります。
+
+## 設定とポーズ
+
+| 項目 | 変わるもの | Web版 |
+| --- | --- | --- |
+| 音楽 | `PlayBgm`で流す曲の音量 | 出る |
+| 効果音 | `PlaySe`で鳴らす音の音量 | 出る |
+| 画面のゆれ | `ScreenShake`のゆれの強さ | 出る |
+| 光を弱める | `ScreenFlash`の光の濃さ | 出る |
+| 全画面 | 画面いっぱいの表示と窓の切り替え | 出ない |
+
+- 開いている間はゲームが止まります。
+- `Game`では同じ画面をポーズとして使います。見出しやボタンの文字だけをシーンの側で変えています。
+- 「やり直す」と「タイトルへ戻る」は`Game`でだけ出ます。
+- 書き出したゲームでは、`Game`からほかの窓へ移ったときもポーズします。
+  `SettingsMenu`の`Pause When Unfocused`で変えられます。
+- `Game`の中で結果やカウントダウンを見せる間は、ポーズを止められます。
+  `SettingsMenuController`の`CanOpen`を`false`にします。
+- ゆれや光の値を変えると、その場で見本が出ます。
+- Web版で全画面を出さないのは、開き直すと元に戻るためです。iPhoneでは使えません。
+
+項目を足すときは次の順に作業します。
+画面に収まる行は5つまでです。すでに5つあるので、使わない行を1つ消してから足します。
+
+1. `GameSettings`に値を足します。
+2. `SettingsMenuController`に行の欄と、値を変えるメソッドを足します。
+   開いたときの表示は`RefreshRows`で合わせます。
+3. `SettingsMenu.prefab`の`Menu`に行を置きます。
+   `On Value Changed`へ手順2のメソッドをつなぎます。
+4. `SettingsItemsTests`にある項目の並びと、消した行のテストを直します。
 
 ## 統計・実績の保存
 
-`GameProfile`が、シーンをまたぐ統計値と解除状態を管理します。
-
 ```csharp
 GameProfile.Instance.AddStatistic("enemies_defeated", 1);
-GameProfile.Instance.SetHighestStatistic("high_score", score);
+GameProfile.Instance.SetHighestStatistic("longest_combo", combo);
 GameProfile.Instance.SetLowestPositiveStatistic("best_time_seconds", clearTime);
-GameProfile.Instance.UnlockAchievement("first_clear");
+double count = GameProfile.Instance.GetStatistic("enemies_defeated");
+GameProfile.Instance.UnlockAchievement("no_damage");
 ```
 
-データは`Application.persistentDataPath`へバージョン付きJSONとして保存します。
-一時ファイルとバックアップを使用し、WebGLではPlayerPrefsバックアップを
-主な保存先として使用します。
+- IDは先に下のデータへ足します。無いIDも記録には残りますが画面には出ません。
+- 見せない記録にも使えます。例：遊び方を見たか、進んだステージの番号
+- 保存は自動です。シーンが替わるときや終了するときに書き込みます。
+- `Game`の`Game Session Statistics`は遊んだ回数と時間を自動で数えます。
+  クリアのあるゲームでは、クリアしたときに`CompleteSession()`を呼びます。
+- 試しに遊んだ記録は`Tools > Unity 2D Template > 記録と設定を消す`で消せます。
 
-### 統計を追加する
+記録は`profile.json`と`PlayerPrefs`の両方に残します。
+`profile.json`は`Application.persistentDataPath`にあります。
+片方が読めないときは、もう片方を使います。
 
-1. `Assets/_Project/Data/Features/StatisticsCatalog.asset`を開きます。
-2. 一意で変更しない文字列ID、表示名、表示形式を追加します。
-3. ゲーム中の必要なタイミングで`GameProfile`の記録APIを呼びます。
+### 統計を足す
 
-行はデータから自動で並びます。シーンを直す必要はありません。
-6行を超えた分はクレジットと同じ操作で送れます。
+`Assets/_Project/Data/Features/StatisticsCatalog.asset`を開きます。
+ID・名前・表示のしかたを足すと、行が自動で並びます。
+表示は整数・小数・時間から選べます。6行を超えた分は送って見ます。
 
-表示形式は整数、小数、時間から選択できます。
+### 実績を足す
 
-### 実績を追加する
+`Assets/_Project/Data/Features/AchievementCatalog.asset`を開きます。
+ID・名前・説明・絵を足すと、行が自動で並びます。4行を超えた分は送って見ます。
+絵が空なら「✓」になります。解除すると画面の右上に通知が出ます。
 
-1. `Assets/_Project/Data/Features/AchievementCatalog.asset`を開きます。
-2. 一意で変更しない文字列ID、タイトル、説明、アイコンを追加します。
-3. 達成条件を満たした場所で`UnlockAchievement(id)`を呼びます。
+### IDを公開したあとに変えない
 
-行は統計と同じくデータから自動で並びます。4行を超えた分は送って見ます。
+IDを変えると前の記録とつながらなくなります。名前や説明は変えてもかまいません。
 
-実績解除時は`SettingsMenu.prefab`内のトーストが表示されます。
+## クレジット
 
-## クレジットを編集する
-
-`Assets/_Project/Data/Features/CreditsCatalog.asset`で、
-セクション名と本文を編集します。画面に入りきらない分は、上下キー、ゲームパッド、マウスのホイール、指で送れます。
-フォントのライセンス表記を消す場合は、
-使用しているフォントのライセンス条件を先に確認してください。
+`Assets/_Project/Data/Features/CreditsCatalog.asset`を開きます。
+見出しと本文を書くと、画面に並びます。
+素材を足したら、作者と使用条件もここに書きます。
+同梱のフォントを使うあいだは「フォントと音」の欄を残してください。
 
 ## 機能を外す
 
-任意機能を使用しない場合は、次の順番で外します。
+表のものを消します。スクリプトは`Scripts/Runtime/Features/`にあります。
+シーンを消したら`File > Build Profiles`の`Scene List`からも外します。
 
-1. 統計を使わない場合は、`Game`シーンの`Game Session Statistics`と、
-   それを呼ぶButtonの永続On Clickリスナーをセットで削除します。
-2. `Extras`シーンから対象機能のボタンを削除します。
-3. 対象の機能シーンをBuild Settingsから外します。
-4. 対象シーンとCatalogを削除します。
-5. 他から参照されていなければ、対応するControllerスクリプトを削除します。
+| 外すもの | シーンとオブジェクト | データとスクリプト | テスト |
+| --- | --- | --- | --- |
+| 統計の画面 | `Statistics`、`Extras`の`Statistics Button`、`Title`の`Best Score` | `StatisticsCatalog.asset`、名前が`Statistic`で始まる4つの`.cs`、`ListRow.prefab` | `StatisticsTests`、`StatisticsCatalogTests` |
+| 実績 | `Achievements`、`Extras`の`Achievements Button`、`SettingsMenu.prefab`の`Achievement Toast`と、一番上に付いた`AchievementToastView` | `AchievementCatalog.asset`、名前が`Achievement`で始まる4つの`.cs`、`AchievementRow.prefab` | `AchievementsTests`、`AchievementCatalogTests` |
+| 記録の画面ぜんぶ | 上の2つと`Extras`、`Credits`、`Title`の`Records Button` | 上の2つと`CreditsCatalog.asset`、名前が`Credit`で始まる3つの`.cs`、`CreditSection.prefab` | 上の2つと`RecordScreensTests` |
+| 結果の画面 | `Result`、`Game`の`Menu` | `GameResult.cs`、`ResultView.cs` | `ResultTests`、`GamePlaceholderTests` |
 
-統計か実績のどちらかを使う場合は、
-`GameProfile`と保存関連スクリプトを残してください。
+- 実績を外したら、`Game Session Statistics`の実績のID2つも空にします。
+- クレジットの画面を外したら、フォントの使用条件をほかの場所に書きます。
+- 結果を`Game`の中に出すなら、`UiPanelFade`と`UiMenu`を付けたパネルを置きます。
 
 ## 日本語フォント
 
-`NotoSansJP-Dynamic`をTextMesh Proのデフォルトフォントに設定しています。
-Dynamic・Multi Atlas構成のため、日本語全文字のSDF Atlasを
-あらかじめ保持せず、必要な文字だけを実行時に生成します。
+`NotoSansJP-Dynamic`をTextMesh Proの標準のフォントにしています。
+画面で使った文字だけ、その場で絵を作ります。
+増えた絵は保存するときに自動で消すので、Gitの差分には出ません。
 
-EditorでPlayしたときに生成された文字Atlasは、Play終了後に自動で消去します。
-これにより、動的キャッシュによる巨大なGit差分が残るのを防ぎます。
-必要なら`Tools > Unity 2D Template > Clear Dynamic Font Data`から手動消去できます。
+## 書き出す
 
-フォントはSIL Open Font Licenseです。ライセンスは
-`Assets/_Project/Resources/Fonts/NotoSansJP/OFL.txt`を参照してください。
+1. `File > Build Profiles`で`Windows`か`Web`を選びます。
+2. `Switch Platform`を押してから`Build`を押します。
+3. 書き出し先に`Builds/`の下のフォルダを選びます。ここはGitに入りません。
 
-## ブラウザ版（WebGL）
+メニューや文字は画面の大きさに合わせて縮みます。
+画面が縦に長いと`Game`のカメラが引くので、左右は切れません。
 
-`Assets/WebGLTemplates/Fit16x9`を使って書き出します。最初から選んであります。
+### Web版
+
+`Assets/WebGLTemplates/Fit16x9`のページを使います。最初から選んであります。
 
 - 狭い枠でも16:9のまま縮むので、画面の端が切れません。
 - スマホを縦に持つとボタンが小さくなるので、横向きをすすめる1行を画面の下に出します。
-- 記録の保存場所をProduct Nameで分けます。同じサイトに置いた別のゲームの記録を消しません。
-- 公開したあとにProduct NameかURLを変えると、それまでの記録は引き継がれません。
-- タイトルの「終了」は表示しません。ゲームの側からブラウザを閉じられないためです。
+- 記録の置き場所を作品ごとに分けます。同じサイトに置いた別のゲームの記録を消しません。
+- タイトルの「終了」は出しません。ゲームの側からブラウザを閉じられないためです。
 
-ひな形のまま書き出すと、どの作品も同じ保存場所になります。複製したら先にProduct Nameを変えてください。
+出す前に知っておくことです。
+
+- 書き出したフォルダの`index.html`を直接開いても動きません。
+  手元で試すときは`Build And Run`で開きます。
+- 圧縮はGzipにしてあります。[unityroom](https://unityroom.com/)はこのまま送れます。
+- GitHub Pagesのように圧縮の設定を変えられない所もあります。
+  その場合は`Player > Publishing Settings`を開きます。
+  `Decompression Fallback`をオンにします。
+- unityroomのように`Build`の中のファイルだけを送る所もあります。
+  そこでは`Fit16x9`のページと使用条件の文が送られません。
+  クレジット画面の「フォントと音」の欄を残してください。
+- itch.ioは更新するたびにゲームのURLを替えることがあります。
+  統計と実績は残りますが、音量などの設定は元に戻ります。
 
 ## 自動テスト
 
-`Assets/_Project/Tests/`にテンプレートのスモークテストがあります。
+`Window > General > Test Runner`からEditModeとPlayModeを実行します。
+新しいゲームを始めた直後と、画面を変えたあとに実行してください。
+コマンドで動かす方法は[AGENTS.md](AGENTS.md)にあります。
 
-- EditMode：Build Settingsの基本シーンと、シーン内のMissing Scriptを確認する
-- EditMode：配色ごとに文字と背景の明るさの比を測る
-- EditMode：全シーンと共通Prefabの文字が見た目の設定につながっているかを確認する
-- EditMode：統計と実績のデータに、IDの重なりや名前の抜けが無いかを確認する
-- PlayMode：Build Settingsで有効な全シーンを実際に順番にロードする
-- PlayMode：すべての画面を仮想のキーボード、マウス、ゲームパッド、タッチで操作する
-- PlayMode：設定の項目で画面が変わることと、保存した値を読み直せることを確かめる
-- PlayMode：指で押す所の大きさと、押す所どうしが重なっていないかを確かめる
+- EditMode：つなぎ先の無くなったボタン・読みにくい配色・データの書き間違いを見つける
+- PlayMode：全部の画面を仮想のキーボード・マウス・ゲームパッド・タッチで操作する
 
-Unityの`Window > General > Test Runner`からEditMode、PlayModeを実行できます。
-テンプレートを複製した直後と、共通シーンやPrefabを変更した後に実行してください。
+テストの間の記録は別の場所に置きます。遊んだ記録は変わりません。
+
+`Game`の「クリアする」のボタンを消したら、`GamePlaceholderTests.cs`も消します。
+代わりに自分のゲームのテストを書いてください。PlayModeのテストは`ScreenTestBase`を継ぎます。
+
+作品に合わせて画面を変えると、テストも直すことがあります。直す所は次のとおりです。
+
+| 変えたもの | 直すファイル |
+| --- | --- |
+| 遊びのシーンの名前 | `ScreenTestBase`の`GameScene` |
+| 設定の項目 | `SettingsItemsTests` |
+| ポーズのキー | `PauseTests`、`TitleAndSettingsTests`、`GamepadTests` |
+| 結果の画面 | `ResultTests` |
+| 画面の下の案内 | `HelpFooterTests` |
+| `Game`の`Floating Texts` | `FloatingTextsTests` |
 
 ## 使用条件
 
-このひな形のコードと画面は[MIT License](LICENSE)です。作ったゲームは無料でも有料でも公開できます。
-同梱しているフォントとUnityの素材は条件が違います。[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)を見てください。
+このひな形のコードと画面は[MIT License](LICENSE)です。作ったゲームは公開や販売ができます。
+同梱しているフォント・音・Unityの素材は条件が違います。
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)を見てください。
+
+ひな形とフォントの使用条件の文は、書き出したゲームに自動で入ります。
+場所は`StreamingAssets/Licenses/`です。消さずに配ってください。
