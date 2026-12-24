@@ -996,6 +996,10 @@ PrefabInstance:
       propertyPath: m_text
       value: "Esc / P \u30DD\u30FC\u30BA"
       objectReference: {fileID: 0}
+    - target: {fileID: 7218079742620457153, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8238073886129797603, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_Name
       value: Help Footer

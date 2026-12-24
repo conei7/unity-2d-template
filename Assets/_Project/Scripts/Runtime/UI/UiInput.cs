@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.SceneManagement;
 
 namespace Unity2DTemplate
@@ -17,14 +18,20 @@ namespace Unity2DTemplate
     }
 
     /// <summary>
-    /// 画面の「戻る」と「ポーズ」の入力。
+    /// 画面の「戻る」と「ポーズ」の入力と、画面を押して遊ぶときの助け。
     /// ポーズのキーやボタンは、設定メニューのプレハブ（SettingsMenu）の「Pause Action」で決める。
     /// </summary>
     public static class UiInput
     {
+        // 画面に出したスティックやボタン（On-Screen Stick など）は、この印の付いた仮のゲームパッドになる。
+        private static readonly InternedString OnScreenUsage = new InternedString("OnScreen");
+
         private static InputAction pause;
         private static int cancelUsedFrame;
         private static int typingFrame;
+        private static ButtonControl heldButton;
+        private static Vector2Control heldPoint;
+        private static int heldFrame;
 
         /// <summary>最後に使った操作の道具。</summary>
         public static UiInputDevice Device { get; private set; }
@@ -82,6 +89,8 @@ namespace Unity2DTemplate
             pause = null;
             cancelUsedFrame = -1;
             typingFrame = -2;
+            heldButton = null;
+            heldFrame = -1;
             Device = Application.isMobilePlatform ? UiInputDevice.Touch : UiInputDevice.Keyboard;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             SceneManager.sceneLoaded += HandleSceneLoaded;
@@ -91,6 +100,7 @@ namespace Unity2DTemplate
         // 入れ直すと今の場所がもう一度届くので、動かさずに押しても効く。
         private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            heldButton = null;
             if (Module != null && Module.point != null)
             {
                 Module.point.action.Disable();
@@ -102,6 +112,53 @@ namespace Unity2DTemplate
         public static bool IsTouchOverUi(int touchId)
         {
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touchId);
+        }
+
+        /// <summary>
+        /// 画面を押している所。マウスの左ボタンか、最後に触れた指の場所を返す。押していなければ false。
+        /// Update で毎フレーム呼ぶ。ボタンなどの上で押し始めたものは除く。
+        /// </summary>
+        public static bool TryGetHeldPoint(out Vector2 point)
+        {
+            if (heldFrame != Time.frameCount)
+            {
+                heldFrame = Time.frameCount;
+                // 押したフレームのうちに離した軽い一押しも、1フレームだけは返す。
+                if (!FindNewPress() && heldButton != null && !heldButton.isPressed)
+                {
+                    heldButton = null;
+                }
+            }
+
+            point = heldButton != null ? heldPoint.ReadValue() : default;
+            return heldButton != null;
+        }
+
+        private static bool FindNewPress()
+        {
+            bool found = false;
+            if (Touchscreen.current != null)
+            {
+                foreach (TouchControl touch in Touchscreen.current.touches)
+                {
+                    if (touch.press.wasPressedThisFrame && !IsTouchOverUi(touch.touchId.ReadValue()))
+                    {
+                        heldButton = touch.press;
+                        heldPoint = touch.position;
+                        found = true;
+                    }
+                }
+            }
+
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame
+                && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
+            {
+                heldButton = Mouse.current.leftButton;
+                heldPoint = Mouse.current.position;
+                found = true;
+            }
+
+            return found;
         }
 
         /// <summary>ポーズの入力を受け付け始める。終わるときに <see cref="StopPause"/> を呼ぶ。</summary>
@@ -167,6 +224,11 @@ namespace Unity2DTemplate
         {
             foreach (Gamepad pad in Gamepad.all)
             {
+                if (pad.usages.Contains(OnScreenUsage))
+                {
+                    continue;
+                }
+
                 if (pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame
                     || pad.buttonWest.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame
                     || pad.startButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame

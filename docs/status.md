@@ -11,7 +11,7 @@ updated: 2026-12-24
 - Unity の2Dゲームを始めるためのひな形
 - Unity 6000.6.9f1 と MCP for Unity v10.3.0 で動く
 - 使用条件は MIT。同梱しているフォントなどの条件は THIRD-PARTY-NOTICES.md にある
-- テストは 2026-12-24 に EditMode 62件・PlayMode 88件が通った
+- テストは 2026-12-24 に EditMode 63件・PlayMode 90件が通った
 - GitHub に置いてあるものは古い。手元の直しはまだ送っていない
 
 ## 確かめていないこと

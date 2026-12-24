@@ -89,7 +89,6 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator OnlyBetterRecordsAreKept()
         {
-            GameProfile.DeleteAll();
             GameProfile profile = GameProfile.Instance;
             Assert.That(profile.SetHighestStatistic("test_high", 10d), Is.True);
             Assert.That(profile.SetHighestStatistic("test_high", 9d), Is.False);

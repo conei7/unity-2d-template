@@ -54,6 +54,16 @@ namespace Unity2DTemplate.Tests.EditMode
         }
 
         [Test]
+        public void SpritesCanFollowTheThemeToo()
+        {
+            var target = new GameObject("Sprite", typeof(SpriteRenderer));
+            target.AddComponent<ThemedColor>();
+            Color painted = target.GetComponent<SpriteRenderer>().color;
+            Object.DestroyImmediate(target);
+            Assert.That(painted, Is.EqualTo(UiThemeSettings.Current.GetColor(UiColorRole.Text)));
+        }
+
+        [Test]
         public void SceneTextsFollowTheTheme()
         {
             foreach (EditorBuildSettingsScene entry in EditorBuildSettings.scenes.Where(entry => entry.enabled))

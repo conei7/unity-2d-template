@@ -4,11 +4,10 @@ using UnityEngine.UI;
 namespace Unity2DTemplate
 {
     /// <summary>
-    /// 絵や文字の色を見た目の設定から塗る。
+    /// 画面の絵と文字、ゲームの中のスプライトの色を、見た目の設定から塗る。
     /// ボタンと行の中では、選んだときの色へも変わる。
     /// </summary>
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(Graphic))]
     public sealed class ThemedColor : ThemedElement
     {
         [SerializeField, Tooltip("ふだんの色")] private UiColorRole role = UiColorRole.Text;
@@ -17,6 +16,7 @@ namespace Unity2DTemplate
         [SerializeField, Range(0f, 1f), Tooltip("濃さ。1 で透けない")] private float opacity = 1f;
 
         private Graphic graphic;
+        private SpriteRenderer sprite;
         private float selectedAmount;
 
         /// <summary>0 でふだんの色、1 で選んだときの色。</summary>
@@ -33,15 +33,10 @@ namespace Unity2DTemplate
 
         protected override void Apply(UiTheme theme)
         {
-            if (graphic == null)
-            {
-                graphic = GetComponent<Graphic>();
-            }
-
             Color normal = theme.GetColor(role);
             if (!changesWhenSelected)
             {
-                graphic.color = Fade(normal);
+                Paint(normal);
                 return;
             }
 
@@ -56,13 +51,20 @@ namespace Unity2DTemplate
                 selected = new Color(normal.r, normal.g, normal.b, 0f);
             }
 
-            graphic.color = Fade(Color.Lerp(normal, selected, selectedAmount));
+            Paint(Color.Lerp(normal, selected, selectedAmount));
         }
 
-        private Color Fade(Color color)
+        private void Paint(Color color)
         {
             color.a *= opacity;
-            return color;
+            if (graphic != null || TryGetComponent(out graphic))
+            {
+                graphic.color = color;
+            }
+            else if (sprite != null || TryGetComponent(out sprite))
+            {
+                sprite.color = color;
+            }
         }
     }
 }

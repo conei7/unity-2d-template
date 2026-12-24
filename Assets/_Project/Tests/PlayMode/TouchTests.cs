@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -99,6 +101,64 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(UiInput.IsPointerOverUi, Is.False, "今触れた指で決まる");
             Assert.That(UiInput.IsTouchOverUi(1), Is.True);
             Assert.That(UiInput.IsTouchOverUi(2), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator HeldPointFollowsTheLatestPressOutsideButtons()
+        {
+            yield return OpenGame();
+            Vector2 button = ScreenPoint(GameObject.Find("Open Button"), 0.5f);
+            Vector2 field = EmptyPoint();
+            input.BeginTouch(1, button, queueEventOnly: true, screen: touch);
+            yield return null;
+            Assert.That(UiInput.TryGetHeldPoint(out _), Is.False);
+            input.MoveTouch(1, field, field - button, queueEventOnly: true, screen: touch);
+            yield return null;
+            Assert.That(UiInput.TryGetHeldPoint(out _), Is.False, "ボタンから押し始めた指は、外へ動いても遊びに使わない");
+
+            input.BeginTouch(2, field, queueEventOnly: true, screen: touch);
+            yield return null;
+            Assert.That(UiInput.TryGetHeldPoint(out Vector2 point), Is.True);
+            Assert.That(point, Is.EqualTo(field));
+            input.MoveTouch(2, field + Vector2.one, Vector2.one, queueEventOnly: true, screen: touch);
+            yield return null;
+            Assert.That(UiInput.TryGetHeldPoint(out point), Is.True);
+            Assert.That(point, Is.EqualTo(field + Vector2.one));
+            input.EndTouch(2, field, queueEventOnly: true, screen: touch);
+            yield return null;
+            Assert.That(UiInput.TryGetHeldPoint(out _), Is.False);
+
+            yield return MoveMouse(field);
+            input.Press(mouse.leftButton, queueEventOnly: true);
+            yield return null;
+            Assert.That(UiInput.TryGetHeldPoint(out point), Is.True, "マウスでも同じように使える");
+            Assert.That(point, Is.EqualTo(field));
+            input.Release(mouse.leftButton, queueEventOnly: true);
+            yield return null;
+            Assert.That(UiInput.TryGetHeldPoint(out _), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator OnScreenStickMovesThePlayerWithoutChangingTheDevice()
+        {
+            yield return OpenGame();
+            var target = new GameObject("Stick", typeof(RectTransform), typeof(Image));
+            target.transform.SetParent(GameObject.Find("UI Canvas").transform, false);
+            var stick = target.AddComponent<OnScreenStick>();
+            stick.controlPath = "<Gamepad>/leftStick";
+            yield return null;
+
+            Vector2 center = ScreenPoint(target, 0.5f);
+            Vector2 pushed = center + new Vector2(Screen.width, 0f);
+            InputAction move = InputSystem.actions.FindAction("Player/Move");
+            input.BeginTouch(1, center, queueEventOnly: true, screen: touch);
+            yield return null;
+            input.MoveTouch(1, pushed, pushed - center, queueEventOnly: true, screen: touch);
+            yield return WaitUntil(() => move.ReadValue<Vector2>().x > 0.9f);
+            yield return null;
+            Assert.That(UiInput.Device, Is.EqualTo(UiInputDevice.Touch), "ゲームパッドの案内に替わってしまう");
+            input.EndTouch(1, pushed, queueEventOnly: true, screen: touch);
+            yield return WaitUntil(() => move.ReadValue<Vector2>() == Vector2.zero);
         }
 
         [UnityTest]

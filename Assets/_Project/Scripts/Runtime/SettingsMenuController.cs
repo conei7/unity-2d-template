@@ -11,13 +11,13 @@ namespace Unity2DTemplate
         private const float SampleSoundInterval = 0.1f;
 
         [SerializeField] private UiPanelFade settingsPanel;
-        [SerializeField] private UiSliderRow bgmRow;
-        [SerializeField] private UiSliderRow seRow;
-        [SerializeField] private UiSliderRow shakeRow;
-        [SerializeField] private UiToggleRow reduceFlashRow;
-        [SerializeField, Tooltip("全画面を切り替えられない所では隠す")] private UiToggleRow fullScreenRow;
-        [SerializeField, Tooltip("ゆれの強さを変えたとき、見本としてゆらす物")] private ScreenShake shakeSample;
-        [SerializeField, Tooltip("光の強さを変えたとき、見本として光らせる物")] private ScreenFlash flash;
+        [SerializeField, Tooltip("使わない行は消して、空にしてよい")] private UiSliderRow bgmRow;
+        [SerializeField, Tooltip("使わない行は消して、空にしてよい")] private UiSliderRow seRow;
+        [SerializeField, Tooltip("使わない行は消して、空にしてよい")] private UiSliderRow shakeRow;
+        [SerializeField, Tooltip("使わない行は消して、空にしてよい")] private UiToggleRow reduceFlashRow;
+        [SerializeField, Tooltip("全画面を切り替えられない所では隠す。使わなければ空にしてよい")] private UiToggleRow fullScreenRow;
+        [SerializeField, Tooltip("ゆれの強さを変えたとき、見本としてゆらす物。空でもよい")] private ScreenShake shakeSample;
+        [SerializeField, Tooltip("光の強さを変えたとき、見本として光らせる物。空でもよい")] private ScreenFlash flash;
         [SerializeField, Tooltip("画面の右上に置く、設定を開くボタン。タイトル画面では隠す")] private GameObject openButton;
         [SerializeField, Tooltip("「Esc / P ポーズ」のような案内。開けない間は隠す。空でもよい")] private GameObject openGuide;
         [SerializeField] private ConfirmationDialog confirmationDialog;

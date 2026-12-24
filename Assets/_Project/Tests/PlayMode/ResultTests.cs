@@ -25,7 +25,6 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator ScoreAndBestScoreAreShown()
         {
-            GameProfile.DeleteAll();
             GameResult.Score = 1200;
             yield return Open(ResultScene);
             yield return WaitUntil(() => GameObject.Find("New Record") != null);
@@ -43,7 +42,6 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator StagesKeepTheirOwnRecordAndFewerCanBeBetter()
         {
-            GameProfile.DeleteAll();
             SceneManager.sceneLoaded += PreferFewer;
             GameResult.BestStatisticId = "test_stage_1";
             GameResult.Score = 12;

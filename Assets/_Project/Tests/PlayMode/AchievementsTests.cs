@@ -20,20 +20,6 @@ namespace Unity2DTemplate.Tests.PlayMode
 
         private static string ToastTitle => Toast.transform.Find("Title").GetComponent<TMP_Text>().text;
 
-        [UnitySetUp]
-        public IEnumerator StartWithoutRecords()
-        {
-            GameProfile.DeleteAll();
-            yield return Open("Title");
-        }
-
-        // 見せ終わっていない通知は次のシーンへ持ち越される。仮の実績を、次のテストまで残さない。
-        [TearDown]
-        public void ForgetToasts()
-        {
-            AchievementToastView.ClearWaiting();
-        }
-
         [UnityTest]
         public IEnumerator RowsFollowTheData()
         {
@@ -97,7 +83,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator ToastFitsInEveryScene()
         {
-            FillCatalog(Catalog, "title", 1);
+            string id = Catalog.Definitions[0].id;
             foreach (string scene in SceneNames.ToArray())
             {
                 yield return Open(scene);
@@ -108,7 +94,7 @@ namespace Unity2DTemplate.Tests.PlayMode
                 }
 
                 AchievementToastView.ClearWaiting();
-                view.Show("test_1");
+                view.Show(id);
                 yield return WaitUntil(() => Toast.activeSelf);
                 yield return null;
                 var corners = new Vector3[4];

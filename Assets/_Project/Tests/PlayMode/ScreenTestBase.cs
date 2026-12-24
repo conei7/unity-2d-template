@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using Unity2DTemplate.Features;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -15,7 +16,8 @@ using UnityEngine.UI;
 namespace Unity2DTemplate.Tests.PlayMode
 {
     /// <summary>
-    /// 仮想のキーボード・マウス・ゲームパッド・指で画面を操作するテストの土台。毎回タイトルから始める。
+    /// 仮想のキーボード・マウス・ゲームパッド・指で画面を操作するテストの土台。
+    /// 毎回、記録も設定も初めの状態にして、タイトルから始める。
     /// 画面の文字は作品ごとに変わるので、項目はシーンでの名前で見分ける。
     /// PlayMode のテストは、画面を使わないものも含めて全部これを継ぐ。継がないと InputSystem.actions が空になり、
     /// ゲームのスクリプトがエラーを出す。
@@ -91,6 +93,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             keyboard = InputSystem.AddDevice<Keyboard>();
             mouse = InputSystem.AddDevice<Mouse>();
+            GameProfile.DeleteAll();
             yield return Open("Title");
             AudioManager.Instance.SetBgmVolume(0.5f);
             AudioManager.Instance.SetSeVolume(0.5f);

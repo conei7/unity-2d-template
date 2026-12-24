@@ -9,7 +9,7 @@ namespace Unity2DTemplate.Tests.PlayMode
 {
     /// <summary>
     /// 設定の項目が効くこと、残ること、前の版の記録を読めることを確かめる。
-    /// 項目を足したり外したりしたら、このファイルだけ直す。
+    /// 項目を足したり外したりしたら、このファイルを直す。「音楽」を外したら SoundTests も直す。
     /// </summary>
     public sealed class SettingsItemsTests : ScreenTestBase
     {

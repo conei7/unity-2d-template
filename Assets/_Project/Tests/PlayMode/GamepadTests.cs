@@ -20,8 +20,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Select("Settings Button");
             yield return Press(pad.buttonSouth);
             yield return null;
-            yield return PushStick(Vector2.right);
-            Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
+            Assert.That(SettingsPanel.activeSelf, Is.True);
             yield return Press(pad.buttonEast);
             yield return WaitForSettingsToClose();
             Assert.That(SelectedName, Is.EqualTo("Settings Button"));
