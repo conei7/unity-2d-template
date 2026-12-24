@@ -31,17 +31,10 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             yield return Tap("Records Button");
             yield return WaitForScene("Extras");
-            foreach (string screen in new[] { "Statistics", "Achievements", "Gallery", "Credits" })
+            foreach (string screen in new[] { "Statistics", "Achievements", "Credits" })
             {
                 yield return Tap(screen + " Button");
                 yield return WaitForScene(screen);
-                if (screen == "Gallery")
-                {
-                    yield return Tap("Slot 1");
-                    yield return Tap("Detail/Info/Menu/Close Button");
-                    Assert.That(GameObject.Find("Detail"), Is.Null);
-                }
-
                 yield return Tap("Back Button");
                 yield return WaitForScene("Extras");
             }
@@ -100,7 +93,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             Assert.That(GameObject.Find("Open Button"), Is.Null, "タイトルには「設定」が並びの中にある");
 
-            foreach (string scene in new[] { "Game", "Result", "Extras", "Statistics", "Achievements", "Gallery", "Credits" })
+            foreach (string scene in new[] { "Game", "Result", "Extras", "Statistics", "Achievements", "Credits" })
             {
                 yield return SceneManager.LoadSceneAsync(scene);
                 yield return null;
@@ -173,7 +166,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             string[] scenes =
             {
-                "Title", "Game", "Result", "Extras", "Statistics", "Achievements", "Gallery", "Credits"
+                "Title", "Game", "Result", "Extras", "Statistics", "Achievements", "Credits"
             };
             foreach (string scene in scenes)
             {
@@ -193,12 +186,6 @@ namespace Unity2DTemplate.Tests.PlayMode
                 settings.Close();
                 yield return WaitUntil(() => GameObject.Find("Settings Panel") == null);
             }
-
-            yield return SceneManager.LoadSceneAsync("Gallery");
-            yield return null;
-            yield return null;
-            yield return Tap("Slot 1");
-            AssertFingerSized("ギャラリーの中身", "Detail");
         }
 
         private static void AssertFingerSized(string place, string rootName = null)

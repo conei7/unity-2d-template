@@ -13,7 +13,7 @@ AIにゲームを作らせるときに渡す決まりも[AGENTS.md](AGENTS.md)�
 - 文言は日本語で、日本語フォントを同梱している
 - 色や文字の大きさは設定ファイル1つで変えられる。3種類の配色が付いている
 - WindowsとWebGLに書き出せる
-- 画面と操作を確かめるテストが66件ある
+- 画面と操作を確かめるテストが64件ある
 
 遊びの中身は入っていません。`Game`シーンに自分で作ります。
 文言を切り替える仕組みも無いので、英語版を作るときは自分で足してください。
@@ -98,8 +98,7 @@ Title ──> Game ──> Result ──> Title
   └──> Extras
          ├──> Credits
          ├──> Statistics
-         ├──> Achievements
-         └──> Gallery
+         └──> Achievements
 ```
 
 - `Title`：ゲーム開始、記録（`Extras`）、設定、終了
@@ -109,7 +108,6 @@ Title ──> Game ──> Result ──> Title
 - `Credits`：クレジット
 - `Statistics`：統計
 - `Achievements`：実績
-- `Gallery`：画像・音声ギャラリー
 
 遷移先はBuild Settingsの番号ではなく、
 `SceneLoader.LoadScene(string)`へシーン名を明示して指定します。
@@ -142,7 +140,6 @@ Title ──> Game ──> Result ──> Title
 - `ListRow`：名前と値だけの行（統計で使う）
 - `AchievementRow`：実績の行
 - `CreditSection`：クレジットの1区切り
-- `GalleryRow`：ギャラリーの行
 - `ScrollList`：行を並べて、入りきらない分を送れる枠（統計と実績で使う）
 - `HelpFooter`：選んだ項目の説明とキーの案内を画面の下に出す1行
 - `ScreenFader`：シーンを替えるときのフェード
@@ -280,7 +277,7 @@ confirmationDialog.Show(
 - ゲームパッドのBは「いいえ」と同じです。
 - 本文は2行まで入ります。
 
-## 統計・実績・ギャラリーの保存
+## 統計・実績の保存
 
 `GameProfile`が、シーンをまたぐ統計値と解除状態を管理します。
 
@@ -289,7 +286,6 @@ GameProfile.Instance.AddStatistic("enemies_defeated", 1);
 GameProfile.Instance.SetHighestStatistic("high_score", score);
 GameProfile.Instance.SetLowestPositiveStatistic("best_time_seconds", clearTime);
 GameProfile.Instance.UnlockAchievement("first_clear");
-GameProfile.Instance.UnlockGalleryEntry("ending_art");
 ```
 
 データは`Application.persistentDataPath`へバージョン付きJSONとして保存します。
@@ -317,30 +313,12 @@ GameProfile.Instance.UnlockGalleryEntry("ending_art");
 
 実績解除時は`SettingsMenu.prefab`内のトーストが表示されます。
 
-### ギャラリーを追加する
-
-1. `Assets/_Project/Data/Features/GalleryCatalog.asset`を開きます。
-2. ID、タイトル、制作者、説明、画像、音声を設定します。
-3. 最初から表示する項目は`Unlocked By Default`を有効にします。
-4. 条件付き項目は`UnlockGalleryEntry(id)`で解除します。
-5. 項目数が増えた場合は、`Gallery`シーンの`Menu`でSlotを複製して配列へ登録します。
-   4件まで画面に収まります。
-
-画像表示と音声再生は同じ項目に設定できます。ギャラリー音声はSEの
-AudioMixerグループへ出力されます。
-
 ## クレジットを編集する
 
 `Assets/_Project/Data/Features/CreditsCatalog.asset`で、
 セクション名と本文を編集します。画面に入りきらない分は、上下キー、ゲームパッド、マウスのホイール、指で送れます。
 フォントのライセンス表記を消す場合は、
 使用しているフォントのライセンス条件を先に確認してください。
-
-## UIを増やすとき
-
-統計・実績・クレジットの行はデータから自動で作られます。
-ギャラリーだけは、Unity Editor上で既存のSlotを複製し、
-Controllerのシリアライズ配列へ追加してください。
 
 ## 機能を外す
 
@@ -353,7 +331,7 @@ Controllerのシリアライズ配列へ追加してください。
 4. 対象シーンとCatalogを削除します。
 5. 他から参照されていなければ、対応するControllerスクリプトを削除します。
 
-統計・実績・ギャラリーのいずれかを使用する場合は、
+統計か実績のどちらかを使う場合は、
 `GameProfile`と保存関連スクリプトを残してください。
 
 ## 日本語フォント

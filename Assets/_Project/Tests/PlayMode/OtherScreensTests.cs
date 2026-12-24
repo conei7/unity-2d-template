@@ -22,7 +22,7 @@ namespace Unity2DTemplate.Tests.PlayMode
 
             (string label, string scene)[] screens =
             {
-                ("統計", "Statistics"), ("実績", "Achievements"), ("ギャラリー", "Gallery"), ("クレジット", "Credits")
+                ("統計", "Statistics"), ("実績", "Achievements"), ("クレジット", "Credits")
             };
             for (int i = 0; i < screens.Length; i++)
             {
@@ -111,22 +111,6 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator GalleryDetailOpensAndReturnsToTheSameItem()
-        {
-            yield return SceneManager.LoadSceneAsync("Gallery");
-            yield return null;
-            yield return null;
-            yield return Press(keyboard.downArrowKey);
-            string item = SelectedLabel;
-            yield return Press(keyboard.enterKey);
-            yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo("とじる"));
-            yield return Press(keyboard.enterKey);
-            yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo(item));
-        }
-
-        [UnityTest]
         public IEnumerator PauseContinuesAndGameGoesToResultAndRetries()
         {
             yield return Press(keyboard.enterKey);
@@ -156,7 +140,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             string[] scenes =
             {
-                "Title", "Game", "Result", "Extras", "Statistics", "Achievements", "Gallery", "Credits"
+                "Title", "Game", "Result", "Extras", "Statistics", "Achievements", "Credits"
             };
             foreach (string scene in scenes)
             {

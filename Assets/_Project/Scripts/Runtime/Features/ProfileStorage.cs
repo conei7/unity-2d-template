@@ -92,7 +92,6 @@ namespace Unity2DTemplate.Features
 
                 data.statistics ??= new System.Collections.Generic.List<StatisticRecord>();
                 data.achievements ??= new System.Collections.Generic.List<UnlockRecord>();
-                data.galleryEntries ??= new System.Collections.Generic.List<UnlockRecord>();
                 return data;
             }
             catch (Exception)

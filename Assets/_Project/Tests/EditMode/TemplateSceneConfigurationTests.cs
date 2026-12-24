@@ -17,8 +17,7 @@ namespace Unity2DTemplate.Tests.EditMode
             "Assets/_Project/Scenes/Extras.unity",
             "Assets/_Project/Scenes/Credits.unity",
             "Assets/_Project/Scenes/Statistics.unity",
-            "Assets/_Project/Scenes/Achievements.unity",
-            "Assets/_Project/Scenes/Gallery.unity"
+            "Assets/_Project/Scenes/Achievements.unity"
         };
 
         [Test]

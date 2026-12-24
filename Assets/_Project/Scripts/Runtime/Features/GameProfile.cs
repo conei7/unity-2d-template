@@ -16,8 +16,6 @@ namespace Unity2DTemplate.Features
             new Dictionary<string, StatisticRecord>(StringComparer.Ordinal);
         private readonly Dictionary<string, UnlockRecord> achievementIndex =
             new Dictionary<string, UnlockRecord>(StringComparer.Ordinal);
-        private readonly Dictionary<string, UnlockRecord> galleryIndex =
-            new Dictionary<string, UnlockRecord>(StringComparer.Ordinal);
 
         private ProfileData data;
         private bool isDirty;
@@ -27,7 +25,6 @@ namespace Unity2DTemplate.Features
 
         public event Action<string> StatisticChanged;
         public event Action<string> AchievementUnlocked;
-        public event Action<string> GalleryEntryUnlocked;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -129,7 +126,23 @@ namespace Unity2DTemplate.Features
 
         public bool UnlockAchievement(string id)
         {
-            return Unlock(id, achievementIndex, data.achievements, AchievementUnlocked);
+            string normalizedId = NormalizeId(id);
+            if (normalizedId == null || achievementIndex.ContainsKey(normalizedId))
+            {
+                return false;
+            }
+
+            var record = new UnlockRecord
+            {
+                id = normalizedId,
+                unlockedUtcTicks = DateTime.UtcNow.Ticks
+            };
+
+            data.achievements.Add(record);
+            achievementIndex.Add(normalizedId, record);
+            MarkDirty();
+            AchievementUnlocked?.Invoke(normalizedId);
+            return true;
         }
 
         public bool IsAchievementUnlocked(string id)
@@ -149,17 +162,6 @@ namespace Unity2DTemplate.Features
             }
 
             return new DateTime(record.unlockedUtcTicks, DateTimeKind.Utc);
-        }
-
-        public bool UnlockGalleryEntry(string id)
-        {
-            return Unlock(id, galleryIndex, data.galleryEntries, GalleryEntryUnlocked);
-        }
-
-        public bool IsGalleryEntryUnlocked(string id)
-        {
-            string normalizedId = NormalizeId(id);
-            return normalizedId != null && galleryIndex.ContainsKey(normalizedId);
         }
 
         public void SaveNow()
@@ -195,31 +197,6 @@ namespace Unity2DTemplate.Features
             return created;
         }
 
-        private bool Unlock(
-            string id,
-            Dictionary<string, UnlockRecord> index,
-            List<UnlockRecord> records,
-            Action<string> unlockedEvent)
-        {
-            string normalizedId = NormalizeId(id);
-            if (normalizedId == null || index.ContainsKey(normalizedId))
-            {
-                return false;
-            }
-
-            var record = new UnlockRecord
-            {
-                id = normalizedId,
-                unlockedUtcTicks = DateTime.UtcNow.Ticks
-            };
-
-            records.Add(record);
-            index.Add(normalizedId, record);
-            MarkDirty();
-            unlockedEvent?.Invoke(normalizedId);
-            return true;
-        }
-
         private void NotifyStatisticChanged(string id)
         {
             MarkDirty();
@@ -235,11 +212,9 @@ namespace Unity2DTemplate.Features
         {
             statisticIndex.Clear();
             achievementIndex.Clear();
-            galleryIndex.Clear();
 
             IndexStatistics(data.statistics);
-            IndexUnlocks(data.achievements, achievementIndex);
-            IndexUnlocks(data.galleryEntries, galleryIndex);
+            IndexAchievements(data.achievements);
         }
 
         private void IndexStatistics(List<StatisticRecord> records)
@@ -259,22 +234,20 @@ namespace Unity2DTemplate.Features
             }
         }
 
-        private static void IndexUnlocks(
-            List<UnlockRecord> records,
-            Dictionary<string, UnlockRecord> index)
+        private void IndexAchievements(List<UnlockRecord> records)
         {
-            for (int recordIndex = records.Count - 1; recordIndex >= 0; recordIndex--)
+            for (int index = records.Count - 1; index >= 0; index--)
             {
-                UnlockRecord record = records[recordIndex];
+                UnlockRecord record = records[index];
                 string id = record == null ? null : NormalizeId(record.id);
-                if (id == null || index.ContainsKey(id))
+                if (id == null || achievementIndex.ContainsKey(id))
                 {
-                    records.RemoveAt(recordIndex);
+                    records.RemoveAt(index);
                     continue;
                 }
 
                 record.id = id;
-                index.Add(id, record);
+                achievementIndex.Add(id, record);
             }
         }
 

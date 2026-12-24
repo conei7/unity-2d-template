@@ -26,8 +26,5 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Achievements.unity
     guid: 59a96a2440e23c745a3621db14ad11d0
-  - enabled: 1
-    path: Assets/_Project/Scenes/Gallery.unity
-    guid: 7f51db6fdabf59344848ed66b29e4710
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

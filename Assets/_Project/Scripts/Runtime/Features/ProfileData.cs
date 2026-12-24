@@ -25,6 +25,5 @@ namespace Unity2DTemplate.Features
         public string integrityMarker;
         public List<StatisticRecord> statistics = new List<StatisticRecord>();
         public List<UnlockRecord> achievements = new List<UnlockRecord>();
-        public List<UnlockRecord> galleryEntries = new List<UnlockRecord>();
     }
 }

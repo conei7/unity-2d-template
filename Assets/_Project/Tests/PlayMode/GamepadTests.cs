@@ -25,12 +25,12 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator GamepadGoesAroundEveryScreen()
         {
-            // 記録の4画面。どれも B で前の画面へ戻る。
+            // 記録の3画面。どれも B で前の画面へ戻る。
             yield return Press(pad.dpad.down);
             Assert.That(SelectedLabel, Is.EqualTo("記録"));
             yield return Press(pad.buttonSouth);
             yield return WaitForScene("Extras");
-            string[] screens = { "Statistics", "Achievements", "Gallery", "Credits" };
+            string[] screens = { "Statistics", "Achievements", "Credits" };
             for (int i = 0; i < screens.Length; i++)
             {
                 for (int step = 0; step < i; step++)
@@ -114,24 +114,6 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return WaitUntil(() => GameObject.Find("Settings Panel") == null);
             Assert.That(Time.timeScale, Is.EqualTo(1f));
             Assert.That(SelectedLabel, Is.EqualTo("クリアする"));
-        }
-
-        [UnityTest]
-        public IEnumerator BackClosesTheGalleryDetailBeforeLeaving()
-        {
-            yield return SceneManager.LoadSceneAsync("Gallery");
-            yield return null;
-            yield return null;
-            string item = SelectedLabel;
-            yield return Press(pad.buttonSouth);
-            yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo("とじる"));
-            yield return Press(pad.buttonEast);
-            yield return null;
-            Assert.That(SelectedLabel, Is.EqualTo(item));
-            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Gallery"));
-            yield return Press(pad.buttonEast);
-            yield return WaitForScene("Extras");
         }
 
         [UnityTest]
