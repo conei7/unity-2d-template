@@ -1,40 +1,31 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Unity2DTemplate.Tests.PlayMode
 {
+    /// <summary>Build Settings に入れたシーンが全部開けることを確かめる。</summary>
     public sealed class TemplateSceneLoadingTests
     {
         [UnityTest]
         public IEnumerator EveryEnabledBuildSceneCanBeLoaded()
         {
-            var buildSceneCount = SceneManager.sceneCountInBuildSettings;
-            Assert.That(buildSceneCount, Is.GreaterThan(0), "Build Settings contains no enabled scenes.");
+            string[] all = Enumerable.Range(0, SceneManager.sceneCountInBuildSettings)
+                .Select(SceneUtility.GetScenePathByBuildIndex)
+                .ToArray();
 
-            for (var buildIndex = 0; buildIndex < buildSceneCount; buildIndex++)
+            // テストを動かす仮のシーンも一覧に混ざることがある。開くと、全部のテストが最初から重なって走る。
+            string[] paths = all.Where(path => !path.Contains("InitTestScene")).ToArray();
+            Assert.That(paths, Is.Not.Empty, "Build Settings にシーンが無い");
+
+            foreach (string path in paths)
             {
-                var expectedPath = NormalizePath(SceneUtility.GetScenePathByBuildIndex(buildIndex));
-                var loadOperation = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
-
-                Assert.That(loadOperation, Is.Not.Null, $"Failed to start loading scene: {expectedPath}");
-
-                while (!loadOperation.isDone)
-                {
-                    yield return null;
-                }
-
+                yield return SceneManager.LoadSceneAsync(path);
                 yield return null;
-
-                var activeScenePath = NormalizePath(SceneManager.GetActiveScene().path);
-                Assert.That(activeScenePath, Is.EqualTo(expectedPath));
+                Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(path));
             }
-        }
-
-        private static string NormalizePath(string path)
-        {
-            return path.Replace('\\', '/');
         }
     }
 }

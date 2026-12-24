@@ -46,6 +46,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            DisconnectRealDevices();
             input.Setup();
             keyboard = InputSystem.AddDevice<Keyboard>();
             mouse = InputSystem.AddDevice<Mouse>();
@@ -56,6 +57,19 @@ namespace Unity2DTemplate.Tests.PlayMode
             seVolume = AudioManager.Instance.SeVolume;
             shakeStrength = GameSettings.ShakeStrength;
             reduceFlash = GameSettings.ReduceFlash;
+        }
+
+        // この土台を使わないテストが先にシーンを開くと、画面の操作が本物のキーボードやマウスにつながったまま残る。
+        // つなぎを切らずに仮想の物へ替えると、関係の無いテストまで失敗する。
+        private static void DisconnectRealDevices()
+        {
+            foreach (InputActionAsset asset in Resources.FindObjectsOfTypeAll<InputActionAsset>())
+            {
+                foreach (InputActionMap map in asset.actionMaps)
+                {
+                    map.Dispose();
+                }
+            }
         }
 
         [UnityTearDown]
