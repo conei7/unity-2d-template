@@ -1,8 +1,24 @@
 # Unity 2D Template
 
-Unity 2Dゲームをすばやく作り始めるための個人用テンプレートです。
-基本的なシーン遷移、音量設定、日本語フォント、確認ダイアログ、
-クレジット、統計、実績、ギャラリーをあらかじめ用意しています。
+Unityで2Dゲームを作り始めるためのひな形です。
+タイトルから結果までの画面と、どのゲームでも要る機能が出来ています。
+AIにゲームを作らせるときに渡す決まりも[AGENTS.md](AGENTS.md)に入れました。
+
+![タイトル、設定、統計、実績の画面](docs/images/screens.png)
+
+- タイトル、ゲーム、結果、記録、クレジットの画面がつながっている
+- 音量、画面のゆれ、光、全画面を設定できる。値は次に開いたときも残る
+- 統計と実績はデータに足すだけで画面に並び、自動で保存される
+- キーボード・マウス・ゲームパッド・タッチで全画面を操作できる
+- 文言は日本語で、日本語フォントを同梱している
+- 色や文字の大きさは設定ファイル1つで変えられる。3種類の配色が付いている
+- WindowsとWebGLに書き出せる
+- 画面と操作を確かめるテストが66件ある
+
+遊びの中身は入っていません。`Game`シーンに自分で作ります。
+文言を切り替える仕組みも無いので、英語版を作るときは自分で足してください。
+
+*A Unity 6 starter project for 2D games with a Japanese UI. It includes title, pause, settings, result, statistics, achievements and credits screens, all usable with keyboard, mouse, gamepad and touch. Rules for AI coding agents are in [AGENTS.md](AGENTS.md) (Japanese). MIT licensed.*
 
 ## 動作環境
 
@@ -10,11 +26,16 @@ Unity 2Dゲームをすばやく作り始めるための個人用テンプレー
 - Universal Render Pipeline（2D Renderer）
 - Input System
 - TextMesh Pro
+- Git（最初に開いたとき、Unityが下のパッケージを取り寄せるのに使います）
 - [MCP for Unity](https://github.com/CoplayDev/unity-mcp) `v10.3.0`
+
+MCP for Unityは、AIがUnity Editorを操作するためのパッケージです。
+AIを使わないなら`Packages/manifest.json`の`com.coplaydev.unity-mcp`の行を消せます。
+その場合はGitも要りません。
 
 ## 新しいゲームを始める
 
-1. このリポジトリを複製またはTemplate Repositoryから作成します。
+1. GitHubの「Use this template」で自分のリポジトリを作り、手元に複製します。
 2. Unity Hubでリポジトリ直下を開きます。
 3. [Title.unity](Assets/_Project/Scenes/Title.unity)を開き、Playして一通りの画面を確認します。
 4. Player SettingsのCompany Name、Product Name、Package Nameを変更します。
@@ -25,6 +46,14 @@ Unity 2Dゲームをすばやく作り始めるための個人用テンプレー
 `Library`、`Temp`、`Logs`、`UserSettings`などの生成フォルダは
 Gitで管理しません。
 
+### AIに作らせるとき
+
+Claude CodeやCodexなどでこのフォルダを開くと、[AGENTS.md](AGENTS.md)の決まりを読みます。
+AIがUnity Editorを操作するには、MCP for Unityの説明に従って接続してください。
+最初の頼み方の例です。
+
+> AGENTS.mdを読んで、落ちてくる星を集める30秒のゲームをGameシーンに作って。点数を結果の画面に出して、最高点を統計に残して。終わったらテストを通して。
+
 ### 複製時のチェックリスト
 
 - ゲームごとに別のリポジトリを作り、このテンプレートの`main`または安定版タグから開始する
@@ -32,7 +61,10 @@ Gitで管理しません。
 - リポジトリのフォルダ名を作品ごとに一意にする
 - Player SettingsのCompany Name、Product Name、Package Nameを作品用に変更する
 - READMEのタイトルと概要を作品用に変更する
-- 最初のゲーム実装前にTest RunnerとTitleシーンのPlay確認を行う
+- `docs/status.md`はこのひな形の作業メモなので、消すか作品用に書き直す
+- `LICENSE`を作品の公開のしかたに合わせて差し替える
+- ひな形の著作権表示は消さず、`THIRD-PARTY-NOTICES.md`などへ移す
+- 最初のゲーム実装前にTest Runnerのテストを通し、TitleシーンをPlayして確かめる
 
 複製後は元テンプレートの`origin`へ誤ってpushしないよう、
 新しいゲーム用リポジトリを`origin`に設定してから作業を始めます。
@@ -164,7 +196,7 @@ Title ──> Game ──> Result ──> Title
 ## シーン遷移
 
 遷移ボタンのOn Clickへ、シーン内の`SceneLoader`と
-`LoadScene(string)`を登録し、引数に遷移先のシーン名を入力します。
+`LoadScene(string)`を登録します。引数には遷移先のシーン名を入れます。
 
 ```csharp
 sceneLoader.LoadScene("Game");
@@ -364,3 +396,8 @@ EditorでPlayしたときに生成された文字Atlasは、Play終了後に自�
 
 Unityの`Window > General > Test Runner`からEditMode、PlayModeを実行できます。
 テンプレートを複製した直後と、共通シーンやPrefabを変更した後に実行してください。
+
+## 使用条件
+
+このひな形のコードと画面は[MIT License](LICENSE)です。作ったゲームは無料でも有料でも公開できます。
+同梱しているフォントとUnityの素材は条件が違います。[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)を見てください。
