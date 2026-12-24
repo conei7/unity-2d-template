@@ -81,11 +81,33 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator ToastWaitsForTheNextSceneWhereItIsTurnedOff()
+        {
+            FillCatalog(Catalog, "title", 1);
+            Object.FindAnyObjectByType<AchievementToastView>().ShowsHere = false;
+            GameProfile.Instance.UnlockAchievement("test_1");
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.That(Toast.activeSelf, Is.False);
+
+            yield return Open("Title");
+            yield return WaitUntil(() => Toast.activeSelf);
+            Assert.That(ToastTitle, Is.EqualTo("項目1"));
+        }
+
+        [UnityTest]
         public IEnumerator ToastFitsInEveryScene()
         {
+            // シーンを開いた途端に解除される実績の通知と重ならないように、先に全部解除しておく。
+            foreach (AchievementDefinition definition in Catalog.Definitions)
+            {
+                GameProfile.Instance.UnlockAchievement(definition.id);
+            }
+
             string id = Catalog.Definitions[0].id;
             foreach (string scene in SceneNames.ToArray())
             {
+                // 前のシーンで見せ終わっていない分が、開いた途端に出てこないようにする。
+                AchievementToastView.ClearWaiting();
                 yield return Open(scene);
                 var view = Object.FindAnyObjectByType<AchievementToastView>();
                 if (view == null)
@@ -93,15 +115,20 @@ namespace Unity2DTemplate.Tests.PlayMode
                     continue;
                 }
 
-                AchievementToastView.ClearWaiting();
+                Assert.That(ToastArea().yMin, Is.GreaterThanOrEqualTo(Screen.height - 1f), $"{scene} の通知は、出る前は画面の外にある");
+                view.ShowsHere = true;
                 view.Show(id);
-                yield return WaitUntil(() => Toast.activeSelf);
-                yield return null;
-                var corners = new Vector3[4];
-                ((RectTransform)Toast.transform).GetWorldCorners(corners);
-                Assert.That(corners[2].x - corners[0].x, Is.GreaterThan(Screen.width * 0.2f), $"{scene} の通知が小さすぎて見えない");
-                Assert.That(corners[2].x, Is.LessThanOrEqualTo(Screen.width), $"{scene} の通知が画面からはみ出している");
+                yield return WaitUntil(() => Toast.activeSelf && ToastArea().yMax <= Screen.height);
+                Assert.That(ToastArea().width, Is.GreaterThan(Screen.width * 0.2f), $"{scene} の通知が小さすぎて見えない");
+                Assert.That(ToastArea().xMax, Is.LessThanOrEqualTo(Screen.width), $"{scene} の通知が画面からはみ出している");
             }
+        }
+
+        private static Rect ToastArea()
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)Toast.transform).GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
 
         private static int CountUnlockedRows()

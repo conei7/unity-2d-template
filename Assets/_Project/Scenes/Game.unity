@@ -427,6 +427,7 @@ MonoBehaviour:
   back: {fileID: 0}
   acceptAfterSeconds: 0
   pointerBlocker: {fileID: 0}
+  returnsToLastItem: 0
 --- !u!114 &641486984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -617,7 +618,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4294637042
   m_fontColor: {r: 0.9490196, g: 0.9607843, b: 0.98039216, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -630,7 +631,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -643,7 +644,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 1
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -744,9 +745,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1265163621268140250, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+    - target: {fileID: 851318567526342446, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
       propertyPath: m_text
       value: "\u3064\u3065\u3051\u308B"
+      objectReference: {fileID: 0}
+    - target: {fileID: 979659374787130460, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1176071805842749948, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1267946168511098899, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: showsHere
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2057215767991984610, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
       propertyPath: first
@@ -760,31 +773,35 @@ PrefabInstance:
       propertyPath: gamepadHint
       value: "\u2190 \u2192 \u5909\u3048\u308B\u3000A \u6C7A\u5B9A\u3000B \u3064\u3065\u3051\u308B"
       objectReference: {fileID: 0}
-    - target: {fileID: 2528318219407548430, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
-      propertyPath: m_text
-      value: "\u30DD\u30FC\u30BA"
-      objectReference: {fileID: 0}
     - target: {fileID: 3049349990766674422, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
       propertyPath: openGuide
       value: 
       objectReference: {fileID: 1769379027}
+    - target: {fileID: 3049349990766674422, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: resumeDelay
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 3049349990766674422, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
       propertyPath: pauseWhenUnfocused
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3257294204713951997, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
       propertyPath: m_text
-      value: "\u2190 \u2192 \u5909\u3048\u308B\u3000Esc \u3064\u3065\u3051\u308B"
+      value: "\u2190 \u2192 \u5909\u3048\u308B\u3000Enter \u6C7A\u5B9A\u3000Esc \u3064\u3065\u3051\u308B"
       objectReference: {fileID: 0}
-    - target: {fileID: 4642149418885158466, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
-      propertyPath: m_IsActive
-      value: 1
+    - target: {fileID: 4617445258130586219, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: m_text
+      value: "\u30DD\u30FC\u30BA"
       objectReference: {fileID: 0}
-    - target: {fileID: 6613373353442896492, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
-      propertyPath: m_IsActive
-      value: 1
+    - target: {fileID: 4617445258130586219, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294637042
       objectReference: {fileID: 0}
-    - target: {fileID: 7147657770910872213, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+    - target: {fileID: 4617445258130586219, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8750259850598341985, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
       propertyPath: helpText
       value: "\u30B2\u30FC\u30E0\u3078\u623B\u308B"
       objectReference: {fileID: 0}
@@ -891,7 +908,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
 --- !u!114 &1190546338 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1433178515396631114, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+  m_CorrespondingSourceObject: {fileID: 701737331094533566, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
   m_PrefabInstance: {fileID: 1190546337}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -984,6 +1001,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1991413264}
     m_Modifications:
+    - target: {fileID: 2789856504326526082, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 5904092062876256396, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: menu
       value: 
@@ -995,6 +1016,14 @@ PrefabInstance:
     - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_text
       value: "Esc / P \u30DD\u30FC\u30BA"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291343785
+      objectReference: {fileID: 0}
+    - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 7218079742620457153, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_IsActive
@@ -1198,6 +1227,14 @@ PrefabInstance:
     - target: {fileID: 7243911292976291347, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_text
       value: "\u30AF\u30EA\u30A2\u3059\u308B"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7243911292976291347, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294637042
+      objectReference: {fileID: 0}
+    - target: {fileID: 7243911292976291347, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 7415991698994885763, guid: b827e9104b7a6e545a3253d50cceef49, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -1511,7 +1548,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291343785
   m_fontColor: {r: 0.6627451, g: 0.70980394, b: 0.78431374, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1524,7 +1561,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1537,7 +1574,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1

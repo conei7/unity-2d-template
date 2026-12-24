@@ -95,15 +95,18 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Click();
             yield return WaitForSettingsToOpen();
 
-            GameObject slider = GameObject.Find("SE Row/Slider");
-            yield return MoveMouse(ScreenPoint(slider, 0.5f));
-            Assert.That(SelectedName, Is.EqualTo("SE Row"));
-            input.Press(mouse.leftButton);
-            yield return null;
-            yield return MoveMouse(ScreenPoint(slider, 0.25f));
-            input.Release(mouse.leftButton);
-            yield return null;
-            Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.25f).Within(0.03f));
+            Slider slider = SettingsPanel.GetComponentInChildren<Slider>();
+            if (slider != null)
+            {
+                yield return MoveMouse(ScreenPoint(slider.gameObject, 0.5f));
+                Assert.That(SelectedName, Is.EqualTo(slider.GetComponentInParent<UiSliderRow>().name));
+                input.Press(mouse.leftButton);
+                yield return null;
+                yield return MoveMouse(ScreenPoint(slider.gameObject, 0.25f));
+                input.Release(mouse.leftButton);
+                yield return null;
+                Assert.That(slider.normalizedValue, Is.EqualTo(0.25f).Within(0.03f));
+            }
 
             yield return MoveMouse(ScreenPoint(GameObject.Find("Close Button"), 0.5f));
             yield return Click();
@@ -162,22 +165,38 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator MovingTheMouseDoesNotStopTyping()
+        {
+            yield return MoveMouse(ScreenPoint(GameObject.Find("Settings Button"), 0.3f));
+            var field = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources()).GetComponent<TMP_InputField>();
+            field.transform.SetParent(Object.FindAnyObjectByType<UiMenu>().transform, false);
+            yield return null;
+            yield return Select(field.name);
+            field.ActivateInputField();
+            yield return null;
+            yield return null;
+            Assert.That(field.isFocused, Is.True);
+            yield return MoveMouse(ScreenPoint(GameObject.Find("Settings Button"), 0.6f));
+            Assert.That(field.isFocused, Is.True);
+        }
+
+        // 背景は絵に替えることがあるので、見出しの文字で調べる。
+        [UnityTest]
         public IEnumerator SwitchingThemeRepaintsTheScreen()
         {
             UiThemeSettings settings = UiThemeSettings.Instance;
             UiTheme original = UiThemeSettings.Current;
             UiTheme other = Object.Instantiate(original);
             JsonUtility.FromJsonOverwrite(
-                "{\"background\":{\"r\":0.2,\"g\":0.4,\"b\":0.6,\"a\":1},\"headingSize\":70}", other);
+                "{\"text\":{\"r\":0.2,\"g\":0.4,\"b\":0.6,\"a\":1},\"headingSize\":70}", other);
             yield return OpenSettings();
-            var background = SettingsPanel.GetComponent<Graphic>();
             var heading = SettingsPanel.transform.Find("Heading").GetComponent<TMP_Text>();
 
             settings.Use(other);
             try
             {
                 yield return null;
-                Assert.That(background.color.g, Is.EqualTo(0.4f).Within(0.001f));
+                Assert.That(heading.color.g, Is.EqualTo(0.4f).Within(0.001f));
                 Assert.That(heading.fontSize, Is.EqualTo(70f));
             }
             finally

@@ -2,12 +2,15 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using Unity2DTemplate.Features;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -32,6 +35,9 @@ namespace Unity2DTemplate.Tests.PlayMode
         private const int EnoughFrames = 60;
 
         private const string PictureFolder = "Logs/Screens";
+
+        // 高さ1080の画面での長さ。横向きのスマホ（高さ360）では40になる。
+        private const float FingerSize = 120f;
 
         // 写真を撮る間だけ、画面の部品をゲームの絵より手前に描く。
         private const int PictureOrder = 1000;
@@ -89,8 +95,13 @@ namespace Unity2DTemplate.Tests.PlayMode
             DisconnectRealDevices();
             input.Setup();
 
+            // 前のテストで使った道具や選んだ項目が残ると、流す順番で結果が変わる。
+            UiInput.ResetState();
+            UiMenu.ForgetLastItems();
+
             // テストの間に Unity の窓からほかの窓へ移っても、画面の操作が止まらないようにする。
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            StopEditorInput();
             keyboard = InputSystem.AddDevice<Keyboard>();
             mouse = InputSystem.AddDevice<Mouse>();
             GameProfile.DeleteAll();
@@ -100,6 +111,15 @@ namespace Unity2DTemplate.Tests.PlayMode
             GameSettings.ShakeStrength = 1f;
             GameSettings.ReduceFlash = false;
             GameSettings.FullScreen = false;
+        }
+
+        // 入力の設定を変えると、Editor の窓のための入力の更新が動き出す。
+        // そのままだと、シーンが替わる間だけ本物の入力を見に行き、画面に出したスティックとボタンがエラーを出す。
+        private static void StopEditorInput()
+        {
+            const BindingFlags Hidden = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic;
+            object manager = typeof(InputSystem).GetProperty("manager", Hidden)?.GetValue(null);
+            manager?.GetType().GetField("m_UpdateMask", Hidden)?.SetValue(manager, InputUpdateType.Dynamic);
         }
 
         // この土台を使わないテストが先にシーンを開くと、画面の操作が本物のキーボードやマウスにつながったまま残る。
@@ -127,6 +147,8 @@ namespace Unity2DTemplate.Tests.PlayMode
                 root.SetActive(false);
             }
 
+            // 音を聞く物が1つも無いと、次のシーンが開くまで Unity が毎フレーム知らせを出す。
+            new GameObject("Audio Listener", typeof(AudioListener));
             input.TearDown();
         }
 
@@ -371,14 +393,17 @@ namespace Unity2DTemplate.Tests.PlayMode
             }
         }
 
-        protected static IEnumerator WaitUntil(System.Func<bool> condition, float seconds = EnoughSeconds)
+        /// <summary>条件が成り立つまで待つ。待ちきれなければ、どの行で待っていたかを出して失敗にする。</summary>
+        protected static IEnumerator WaitUntil(
+            System.Func<bool> condition, float seconds = EnoughSeconds,
+            [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
         {
             float limit = Time.realtimeSinceStartup + seconds;
             int lastFrame = Time.frameCount + EnoughFrames;
             while (!condition())
             {
                 bool hasTime = Time.realtimeSinceStartup < limit || Time.frameCount < lastFrame;
-                Assert.That(hasTime, Is.True, "時間内に終わらなかった");
+                Assert.That(hasTime, Is.True, $"時間内に終わらなかった（{Path.GetFileName(file)} の {line} 行目）");
                 yield return null;
             }
         }
@@ -395,9 +420,75 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return WaitUntil(() => SettingsPanel.activeSelf && SettingsPanel.GetComponent<CanvasGroup>().alpha >= 1f);
         }
 
+        /// <summary>設定かポーズが閉じて、止めたゲームが動き出すまで待つ。</summary>
         protected static IEnumerator WaitForSettingsToClose()
         {
-            yield return WaitUntil(() => !SettingsPanel.activeSelf);
+            yield return WaitUntil(() => !SettingsPanel.activeSelf && !GameTime.IsPaused);
+        }
+
+        /// <summary>
+        /// 押す所が指より大きく、重なっていないことを確かめる。
+        /// 途中で開くパネルは、自分のテストで開いてから、その中の Selectable を渡して呼ぶ。
+        /// </summary>
+        // 「1手戻す」や鍵の付いたステージのように、今は押せない物も調べる。
+        protected static void AssertFingerSized(string place, IEnumerable<Component> targets)
+        {
+            var areas = new List<(string name, Rect area)>();
+            // Button に On-Screen Button を付けた物は、同じ物が2回渡ってくる。
+            foreach (Component target in targets.Where(target => !(target is Scrollbar))
+                         .GroupBy(target => target.gameObject).Select(same => same.First()))
+            {
+                Rect area = TouchArea(place, target);
+                Assert.That(area.width, Is.GreaterThanOrEqualTo(FingerSize), $"{place} の {target.name} の幅");
+                Assert.That(area.height, Is.GreaterThanOrEqualTo(FingerSize), $"{place} の {target.name} の高さ");
+                area = VisiblePart(target, area);
+                foreach ((string name, Rect other) in areas)
+                {
+                    Assert.That(area.Overlaps(other), Is.False, $"{place} の {target.name} と {name} の押す所が重なっている");
+                }
+
+                areas.Add((target.name, area));
+            }
+        }
+
+        // 見た目より広げた分も含めた、指が反応する範囲。
+        private static Rect TouchArea(string place, Component target)
+        {
+            var graphic = target.GetComponent<Graphic>();
+            Assert.That(graphic, Is.Not.Null,
+                $"{place} の {target.name} に、指が反応する絵が付いていない。Prefabs/UI の SliderRow や ToggleRow を使う");
+            return AreaOnCanvas(graphic.rectTransform, graphic.raycastPadding);
+        }
+
+        // 長い一覧の中のボタンは、枠の外へはみ出した分が隠れていて押せない。全部隠れていれば大きさ0を返す。
+        private static Rect VisiblePart(Component target, Rect area)
+        {
+            var list = target.GetComponentInParent<ScrollRect>(true);
+            if (list == null || list.viewport == null)
+            {
+                return area;
+            }
+
+            Vector4 padding = list.viewport.TryGetComponent(out RectMask2D mask) ? mask.padding : Vector4.zero;
+            Rect view = AreaOnCanvas(list.viewport, padding);
+            Vector2 min = Vector2.Max(area.min, view.min);
+            Vector2 max = Vector2.Max(Vector2.Min(area.max, view.max), min);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        // 画面の大きさによらず高さ1080の長さで返す。
+        private static Rect AreaOnCanvas(RectTransform target, Vector4 padding)
+        {
+            Canvas canvas = target.GetComponentInParent<Canvas>(true).rootCanvas;
+            Rect rect = target.rect;
+            Matrix4x4 toCanvas = canvas.transform.worldToLocalMatrix * target.localToWorldMatrix;
+            Vector2 a = toCanvas.MultiplyPoint3x4(new Vector3(rect.xMin + padding.x, rect.yMin + padding.y));
+            Vector2 b = toCanvas.MultiplyPoint3x4(new Vector3(rect.xMax - padding.z, rect.yMax - padding.w));
+            // 回したり裏返したりしたボタンでは、2つの角の順が入れ替わる。
+            Vector2 min = Vector2.Min(a, b);
+            Vector2 max = Vector2.Max(a, b);
+            // 計算の端数で「重なっている」「足りない」とならないように丸める。
+            return Rect.MinMaxRect(Mathf.Round(min.x), Mathf.Round(min.y), Mathf.Round(max.x), Mathf.Round(max.y));
         }
     }
 }

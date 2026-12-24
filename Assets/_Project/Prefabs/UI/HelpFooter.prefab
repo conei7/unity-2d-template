@@ -67,7 +67,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Enter \u6C7A\u5B9A"
+  m_text: "Enter \u6C7A\u5B9A\u3000P \u8A2D\u5B9A\u3000Esc \u3082\u3069\u308B"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b109e8597ee5b19408e439e557efa2de, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 59b14f86eb50da3489c9f11807d1cf9f, type: 2}
@@ -102,7 +102,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 4
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -270,7 +270,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -482,4 +482,4 @@ MonoBehaviour:
   menu: {fileID: 0}
   helpLabel: {fileID: 2789856504326526082}
   keyHintLabel: {fileID: 6769841776428879003}
-  gamepadHint: "A \u6C7A\u5B9A\u3000B \u3082\u3069\u308B"
+  gamepadHint: "A \u6C7A\u5B9A\u3000Start \u8A2D\u5B9A\u3000B \u3082\u3069\u308B"

@@ -141,6 +141,7 @@ namespace Unity2DTemplate.Features
 
             data.statistics ??= new List<StatisticRecord>();
             data.achievements ??= new List<UnlockRecord>();
+            data.texts ??= new List<TextRecord>();
             return data;
         }
 

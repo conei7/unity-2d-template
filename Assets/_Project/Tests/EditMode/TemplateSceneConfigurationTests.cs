@@ -5,18 +5,16 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEditor.SceneManagement;
+using UnityEditor.Compilation;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Unity2DTemplate.Tests.EditMode
 {
-    /// <summary>Build Settings に入れたシーンと、プレハブのつなぎ忘れを見つける。</summary>
+    /// <summary>Build Settings に入れたシーンと、プレハブとデータのつなぎ忘れを見つける。</summary>
     public sealed class TemplateSceneConfigurationTests
     {
-        private static string[] ScenePaths =>
-            EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
+        private static string[] ScenePaths => BuildScenes.Paths;
 
         [Test]
         public void TitleIsTheFirstScene()
@@ -28,17 +26,32 @@ namespace Unity2DTemplate.Tests.EditMode
         [TestCaseSource(nameof(ScenePaths))]
         public void SceneHasNoMissingScripts(string path)
         {
-            InScene(path, roots => AssertNoMissingScripts(path, roots));
+            BuildScenes.Open(path, roots => AssertNoMissingScripts(path, roots));
         }
 
         [Test]
         public void PrefabsHaveNoMissingScripts()
         {
-            string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project" });
-            Assert.That(guids, Is.Not.Empty);
-            foreach (string path in guids.Select(AssetDatabase.GUIDToAssetPath))
+            string[] paths = PathsOf("t:Prefab");
+            Assert.That(paths, Is.Not.Empty);
+            foreach (string path in paths)
             {
                 AssertNoMissingScripts(path, new[] { AssetDatabase.LoadAssetAtPath<GameObject>(path) });
+            }
+        }
+
+        // Extras のように中身の高さに合わせて並べる画面では、Layout Element の高さが使われる。
+        [Test]
+        public void ButtonsAndRowsHaveOneHeight()
+        {
+            foreach (string path in PathsOf("t:Prefab").Where(path => path.StartsWith("Assets/_Project/Prefabs/UI/")))
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab.TryGetComponent(out LayoutElement layout) && layout.preferredHeight >= 0f)
+                {
+                    Assert.That(((RectTransform)prefab.transform).sizeDelta.y, Is.EqualTo(layout.preferredHeight),
+                        $"{path} の高さと、Layout Element の Preferred Height を同じ値にする");
+                }
             }
         }
 
@@ -46,7 +59,7 @@ namespace Unity2DTemplate.Tests.EditMode
         public void SceneButtonsAreConnected(string path)
         {
             string[] sceneNames = ScenePaths.Select(Path.GetFileNameWithoutExtension).ToArray();
-            InScene(path, roots =>
+            BuildScenes.Open(path, roots =>
             {
                 foreach (Button button in roots.SelectMany(root => root.GetComponentsInChildren<Button>(true)))
                 {
@@ -59,49 +72,150 @@ namespace Unity2DTemplate.Tests.EditMode
         [TestCaseSource(nameof(ScenePaths))]
         public void SceneFieldsAreFilled(string path)
         {
-            InScene(path, roots =>
+            BuildScenes.Open(path, roots =>
             {
                 foreach (MonoBehaviour script in roots.SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true)))
                 {
-                    if (script != null && IsOurs(script))
-                    {
-                        AssertFilled($"{path} の {PathOf(script.transform)} の {script.GetType().Name}", script);
-                    }
+                    AssertFilled($"{path} の {PathOf(script.transform)}", script);
                 }
             });
         }
 
-        private static bool IsOurs(MonoBehaviour script)
+        // シーンやほかのプレハブの中に置くものと、バリアントの元にするものは、使う側で埋める欄がある。
+        // それは使う側を調べるときに一緒に見る。使う側だけで埋めた欄は、元が空でも見つからない。
+        [Test]
+        public void SpawnedPrefabFieldsAreFilled()
         {
-            return AssetDatabase.GetAssetPath(MonoScript.FromMonoBehaviour(script)).StartsWith("Assets/_Project/");
-        }
-
-        private static void AssertFilled(string place, MonoBehaviour script)
-        {
-            const BindingFlags Declared =
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-            var data = new SerializedObject(script);
-            for (Type type = script.GetType(); type != typeof(MonoBehaviour); type = type.BaseType)
+            string[] paths = PathsOf("t:Prefab");
+            var used = new HashSet<string>();
+            foreach (string path in paths)
             {
-                foreach (FieldInfo field in type.GetFields(Declared))
+                used.UnionWith(PrefabsUsedIn(new[] { AssetDatabase.LoadAssetAtPath<GameObject>(path) }));
+            }
+
+            foreach (string path in ScenePaths)
+            {
+                BuildScenes.Open(path, roots => used.UnionWith(PrefabsUsedIn(roots)));
+            }
+
+            foreach (string path in paths.Where(path => !used.Contains(path)))
+            {
+                foreach (MonoBehaviour script in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<MonoBehaviour>(true))
                 {
-                    SerializedProperty property = data.FindProperty(field.Name);
-                    string tooltip = field.GetCustomAttribute<TooltipAttribute>()?.tooltip ?? string.Empty;
-                    Assert.That(property == null || tooltip.Contains("空") || !IsEmpty(property), Is.True,
-                        $"{place} の {field.Name} が空。空でよいなら、コードの Tooltip に「空でもよい」と書く");
+                    AssertFilled($"{path} の {PathOf(script.transform)}", script);
                 }
             }
         }
 
-        private static bool IsEmpty(SerializedProperty property)
+        [Test]
+        public void DataFieldsAreFilled()
+        {
+            foreach (string path in PathsOf("t:ScriptableObject"))
+            {
+                AssertFilled(path, AssetDatabase.LoadAssetAtPath<ScriptableObject>(path));
+            }
+        }
+
+        // つないでいない音は、設定の音量を 0 にしても鳴る。
+        [Test]
+        public void EverySoundFollowsTheVolumeSetting()
+        {
+            var places = new List<(string path, AudioSource source)>();
+            foreach (string path in PathsOf("t:Prefab"))
+            {
+                places.AddRange(AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<AudioSource>(true)
+                    .Select(source => (path, source)));
+            }
+
+            AssertSoundsAreConnected(places);
+            foreach (string path in ScenePaths)
+            {
+                BuildScenes.Open(path, roots => AssertSoundsAreConnected(roots
+                    .SelectMany(root => root.GetComponentsInChildren<AudioSource>(true)).Select(source => (path, source))));
+            }
+        }
+
+        private static void AssertSoundsAreConnected(IEnumerable<(string path, AudioSource source)> places)
+        {
+            foreach ((string path, AudioSource source) in places)
+            {
+                Assert.That(source.outputAudioMixerGroup, Is.Not.Null,
+                    $"{path} の {PathOf(source.transform)} の Output が空。曲は BGM、効果音は SE を入れる");
+            }
+        }
+
+        private static IEnumerable<string> PrefabsUsedIn(IEnumerable<GameObject> roots)
+        {
+            return roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                .Select(item => PrefabUtility.GetCorrespondingObjectFromSource(item.gameObject))
+                .Where(source => source != null).Select(AssetDatabase.GetAssetPath);
+        }
+
+        private static string[] PathsOf(string filter)
+        {
+            return AssetDatabase.FindAssets(filter, new[] { "Assets/_Project" })
+                .Select(AssetDatabase.GUIDToAssetPath).Distinct().ToArray();
+        }
+
+        private static void AssertFilled(string place, UnityEngine.Object target)
+        {
+            // 買った素材や Unity のスクリプトは調べない。
+            MonoScript script = target is MonoBehaviour behaviour ? MonoScript.FromMonoBehaviour(behaviour)
+                : target is ScriptableObject asset ? MonoScript.FromScriptableObject(asset)
+                : null;
+            if (AssetDatabase.GetAssetPath(script).StartsWith("Assets/_Project/"))
+            {
+                var data = new SerializedObject(target);
+                AssertFilled($"{place} の {target.GetType().Name}", target.GetType(), data.FindProperty);
+            }
+        }
+
+        // Unity の部品を継いだスクリプトでは、Unity が決めた欄の空は直しようがない。自分で書いた欄だけを調べる。
+        // Scripts/Runtime の外に置いたスクリプトは Assembly-CSharp に入り、asmdef が無い。
+        private static bool IsOurs(Type type)
+        {
+            string assembly = type.Assembly.GetName().Name;
+            string path = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName(assembly);
+            return path != null ? path.StartsWith("Assets/_Project/") : assembly == "Assembly-CSharp";
+        }
+
+        private static void AssertFilled(string place, Type type, Func<string, SerializedProperty> find)
+        {
+            const BindingFlags Declared =
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+            for (; type != null && IsOurs(type); type = type.BaseType)
+            {
+                foreach (FieldInfo field in type.GetFields(Declared))
+                {
+                    SerializedProperty property = find(field.Name);
+                    string tooltip = field.GetCustomAttribute<TooltipAttribute>()?.tooltip ?? string.Empty;
+                    if (property != null && !tooltip.Contains("空"))
+                    {
+                        AssertFilled($"{place} の {field.Name}", field.FieldType, property);
+                    }
+                }
+            }
+        }
+
+        private static void AssertFilled(string place, Type type, SerializedProperty property)
         {
             if (property.propertyType == SerializedPropertyType.ObjectReference)
             {
-                return property.objectReferenceValue == null;
+                Assert.That(property.objectReferenceValue, Is.Not.Null,
+                    $"{place} が空。空でよいなら、コードの Tooltip に「空でもよい」と書く");
             }
-
-            return property.isArray && property.propertyType != SerializedPropertyType.String
-                && Enumerable.Range(0, property.arraySize).Any(i => IsEmpty(property.GetArrayElementAtIndex(i)));
+            else if (property.isArray && property.propertyType != SerializedPropertyType.String)
+            {
+                Type itemType = type.IsArray ? type.GetElementType() : type.GetGenericArguments()[0];
+                for (int i = 0; i < property.arraySize; i++)
+                {
+                    AssertFilled($"{place} の {i} 番目", itemType, property.GetArrayElementAtIndex(i));
+                }
+            }
+            else if (property.propertyType == SerializedPropertyType.Generic)
+            {
+                AssertFilled(place, type, property.FindPropertyRelative);
+            }
         }
 
         // コードでつなぐボタンもあるので、何もつないでいないだけなら通す。
@@ -116,7 +230,8 @@ namespace Unity2DTemplate.Tests.EditMode
                 Assert.That(target, Is.Not.Null, $"{place} の押したときの相手が無い");
                 Assert.That(target.GetType().GetMethods().Select(item => item.Name), Does.Contain(method),
                     $"{place} が呼ぶ {method} が {target.GetType().Name} に無い");
-                if (target is SceneLoader)
+                if (method == nameof(SceneLoader.LoadScene) || method == nameof(SceneLoader.LoadPreviousScene)
+                    || method == nameof(SettingsMenuController.LeaveTo))
                 {
                     string destination = call.FindPropertyRelative("m_Arguments.m_StringArgument").stringValue;
                     Assert.That(sceneNames, Does.Contain(destination), $"{place} の行き先が Build Settings に無い");
@@ -132,19 +247,6 @@ namespace Unity2DTemplate.Tests.EditMode
                     GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(item.gameObject),
                     Is.Zero,
                     $"{place} の {PathOf(item)} に、中身の無いスクリプトが付いている");
-            }
-        }
-
-        private static void InScene(string path, Action<GameObject[]> check)
-        {
-            Scene scene = EditorSceneManager.OpenPreviewScene(path);
-            try
-            {
-                check(scene.GetRootGameObjects());
-            }
-            finally
-            {
-                EditorSceneManager.ClosePreviewScene(scene);
             }
         }
 

@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 namespace Unity2DTemplate.Features
 {
     /// <summary>
-    /// 統計と実績の記録。シーンが替わっても1つだけ残る。
+    /// 統計・実績と、途中の状態などの文字の記録。シーンが替わっても1つだけ残る。
     /// 変えた記録は、シーンが替わるとき・実績を解除したとき・ほかの窓へ移ったとき・終了するときに保存する。
     /// </summary>
     // ほかのスクリプトが Awake や OnEnable で使えるように、先に作る。
@@ -31,6 +31,8 @@ namespace Unity2DTemplate.Features
             new Dictionary<string, StatisticRecord>(StringComparer.Ordinal);
         private readonly Dictionary<string, UnlockRecord> achievementIndex =
             new Dictionary<string, UnlockRecord>(StringComparer.Ordinal);
+        private readonly Dictionary<string, TextRecord> textIndex =
+            new Dictionary<string, TextRecord>(StringComparer.Ordinal);
 
         private ProfileData data;
         private bool isDirty;
@@ -193,6 +195,45 @@ namespace Unity2DTemplate.Features
             return new DateTime(record.unlockedUtcTicks, DateTimeKind.Utc);
         }
 
+        /// <summary>残した文字。まだ無ければ空の文字。</summary>
+        public string GetText(string id)
+        {
+            string normalizedId = NormalizeId(id);
+            return normalizedId != null && textIndex.TryGetValue(normalizedId, out TextRecord record)
+                ? record.value
+                : string.Empty;
+        }
+
+        /// <summary>
+        /// プレイヤーの名前や、途中のゲームの状態を文字で残す。空の文字を渡すと消える。画面には出ない。
+        /// 状態は JsonUtility.ToJson で文字にしてから渡す。
+        /// </summary>
+        public void SetText(string id, string text)
+        {
+            string normalizedId = NormalizeId(id);
+            text ??= string.Empty;
+            if (normalizedId == null || GetText(normalizedId) == text)
+            {
+                return;
+            }
+
+            if (!textIndex.TryGetValue(normalizedId, out TextRecord record))
+            {
+                record = new TextRecord { id = normalizedId };
+                data.texts.Add(record);
+                textIndex.Add(normalizedId, record);
+            }
+
+            record.value = text;
+            if (text.Length == 0)
+            {
+                data.texts.Remove(record);
+                textIndex.Remove(normalizedId);
+            }
+
+            MarkDirty();
+        }
+
         /// <summary>変えた記録をすぐ保存する。ふだんは自動で保存されるので呼ばなくてよい。</summary>
         public void SaveNow()
         {
@@ -206,7 +247,7 @@ namespace Unity2DTemplate.Features
             isDirty = !ProfileStorage.Save(data);
         }
 
-        /// <summary>統計と実績を全部消す。元には戻せない。</summary>
+        /// <summary>統計・実績・文字を全部消す。元には戻せない。</summary>
         public static void DeleteAll()
         {
             ProfileStorage.Delete();
@@ -251,44 +292,29 @@ namespace Unity2DTemplate.Features
 
         private void RebuildIndexes()
         {
-            statisticIndex.Clear();
-            achievementIndex.Clear();
-
-            IndexStatistics(data.statistics);
-            IndexAchievements(data.achievements);
+            Index(data.statistics, statisticIndex, record => IsFinite(record.value));
+            Index(data.achievements, achievementIndex, record => true);
+            Index(data.texts, textIndex, record => !string.IsNullOrEmpty(record.value));
         }
 
-        private void IndexStatistics(List<StatisticRecord> records)
+        // ID から引けるようにする。使えない記録と、同じ ID の古いほうは捨てる。
+        private static void Index<TRecord>(
+            List<TRecord> records, Dictionary<string, TRecord> index, Predicate<TRecord> isUsable)
+            where TRecord : ProfileRecord
         {
-            for (int index = records.Count - 1; index >= 0; index--)
+            index.Clear();
+            for (int i = records.Count - 1; i >= 0; i--)
             {
-                StatisticRecord record = records[index];
+                TRecord record = records[i];
                 string id = record == null ? null : NormalizeId(record.id);
-                if (id == null || !IsFinite(record.value) || statisticIndex.ContainsKey(id))
+                if (id == null || !isUsable(record) || index.ContainsKey(id))
                 {
-                    records.RemoveAt(index);
+                    records.RemoveAt(i);
                     continue;
                 }
 
                 record.id = id;
-                statisticIndex.Add(id, record);
-            }
-        }
-
-        private void IndexAchievements(List<UnlockRecord> records)
-        {
-            for (int index = records.Count - 1; index >= 0; index--)
-            {
-                UnlockRecord record = records[index];
-                string id = record == null ? null : NormalizeId(record.id);
-                if (id == null || achievementIndex.ContainsKey(id))
-                {
-                    records.RemoveAt(index);
-                    continue;
-                }
-
-                record.id = id;
-                achievementIndex.Add(id, record);
+                index.Add(id, record);
             }
         }
 

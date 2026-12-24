@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -33,10 +35,12 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Press(keyboard.rightArrowKey);
             Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
             Assert.That(ValueOf("BGM Row"), Is.EqualTo("60"));
+            Assert.That(MixerVolume("BGMVolume"), Is.EqualTo(0.6f).Within(0.01f), "鳴る音の大きさも変わる");
 
             yield return Select("SE Row");
             yield return Press(keyboard.leftArrowKey);
             Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.4f).Within(0.001f));
+            Assert.That(MixerVolume("SEVolume"), Is.EqualTo(0.4f).Within(0.01f), "鳴る音の大きさも変わる");
 
             yield return Select("Shake Row");
             yield return Press(keyboard.leftArrowKey);
@@ -208,6 +212,14 @@ namespace Unity2DTemplate.Tests.PlayMode
             Settings.Close();
             yield return WaitForSettingsToClose();
             Assert.That(Vector3.Distance(menu.localPosition, home), Is.LessThan(0.01f));
+        }
+
+        // Audio Mixer に届いた大きさ。デシベルを 0〜1 に直す。
+        private static float MixerVolume(string parameter)
+        {
+            AudioMixer mixer = Resources.FindObjectsOfTypeAll<AudioMixer>().First();
+            Assert.That(mixer.GetFloat(parameter, out float decibels), Is.True, parameter);
+            return Mathf.Pow(10f, decibels / 20f);
         }
 
         private static string ValueOf(string row)

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.TestTools;
 
 namespace Unity2DTemplate.Tests.PlayMode
@@ -83,16 +84,40 @@ namespace Unity2DTemplate.Tests.PlayMode
                 Assert.Ignore("ボタンの音を決めていない");
             }
 
-            foreach (AudioSource source in Sources)
-            {
-                source.clip = null;
-            }
-
             yield return MoveMouse(ScreenPoint(GameObject.Find("Settings Button"), 0.5f));
+            ForgetSounds();
             yield return Press(mouse.rightButton);
             Assert.That(Sources.Any(source => source.clip == submit), Is.False);
             yield return Click();
             Assert.That(Sources.Any(source => source.clip == submit), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator PausingByKeySoundsLikeAButton()
+        {
+            AudioClip submit = UiThemeSettings.Instance.SubmitSound;
+            if (submit == null)
+            {
+                Assert.Ignore("ボタンの音を決めていない");
+            }
+
+            foreach (KeyControl key in Settings.PauseAction.controls.OfType<KeyControl>().ToArray())
+            {
+                foreach (string action in new[] { "開く", "閉じる" })
+                {
+                    ForgetSounds();
+                    yield return Press(key);
+                    Assert.That(Sources.Count(source => source.clip == submit), Is.EqualTo(1), $"{key.name} で{action}とき");
+                }
+            }
+        }
+
+        private static void ForgetSounds()
+        {
+            foreach (AudioSource source in Sources)
+            {
+                source.clip = null;
+            }
         }
 
         private static AudioSource[] Playing(AudioClip clip)

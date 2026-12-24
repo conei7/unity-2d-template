@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -13,9 +12,6 @@ namespace Unity2DTemplate.Tests.PlayMode
     /// <summary>仮想のタッチ画面だけでポーズを操作できることと、押す所の大きさを確かめる。</summary>
     public sealed class TouchTests : ScreenTestBase
     {
-        // 高さ1080の画面での長さ。横向きのスマホ（高さ360）では40になる。
-        private const float FingerSize = 120f;
-
         [UnitySetUp]
         public IEnumerator Connect()
         {
@@ -150,7 +146,9 @@ namespace Unity2DTemplate.Tests.PlayMode
 
             Vector2 center = ScreenPoint(target, 0.5f);
             Vector2 pushed = center + new Vector2(Screen.width, 0f);
-            InputAction move = InputSystem.actions.FindAction("Player/Move");
+            // 遊びの操作は作品ごとに消したり変えたりするので、スティックを直接読む。
+            using var move = new InputAction(binding: "<Gamepad>/leftStick");
+            move.Enable();
             input.BeginTouch(1, center, queueEventOnly: true, screen: touch);
             yield return null;
             input.MoveTouch(1, pushed, pushed - center, queueEventOnly: true, screen: touch);
@@ -161,13 +159,88 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return WaitUntil(() => move.ReadValue<Vector2>() == Vector2.zero);
         }
 
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator TouchPadAppearsForFingersAndHidesBehindMenus()
+        {
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<TouchPad>("Assets/_Project/Prefabs/UI/TouchPad.prefab");
+            if (prefab == null)
+            {
+                Assert.Ignore("画面のスティックとボタンを使っていない");
+            }
+
+            TouchPad pad = Object.Instantiate(prefab, GameObject.Find("UI Canvas").transform);
+            GameObject controls = pad.transform.Find("Controls").gameObject;
+            yield return Tap(EmptyPoint());
+            Assert.That(controls.activeSelf, Is.False, "ボタンの並びが開いている間は隠れている");
+            GameObject.Find("UI Canvas/Menu").SetActive(false);
+            yield return WaitUntil(() => controls.activeSelf);
+            AssertFingerSized("TouchPad", controls.GetComponentsInChildren<OnScreenControl>());
+
+            // 作品に合わせて、片方を消したりほかのボタンに変えたりしても通るようにする。
+            var button = controls.GetComponentInChildren<OnScreenButton>();
+            if (button != null)
+            {
+                yield return PressAndRelease(button);
+            }
+
+            var stick = controls.GetComponentInChildren<OnScreenStick>();
+            if (stick != null)
+            {
+                yield return PauseWhileTilted(stick, controls);
+            }
+
+            yield return Press(keyboard.spaceKey);
+            yield return null;
+            Assert.That(controls.activeSelf, Is.False, "キーボードで遊び始めたら消える");
+
+            // 出したままシーンが替わっても、エラーを出さない。
+            yield return Tap(EmptyPoint());
+            yield return WaitUntil(() => controls.activeSelf);
+            yield return Open("Title");
+        }
+
+        private IEnumerator PressAndRelease(OnScreenButton button)
+        {
+            using var action = new InputAction(binding: button.controlPath);
+            action.Enable();
+            Vector2 point = ScreenPoint(button.gameObject, 0.5f);
+            input.BeginTouch(1, point, queueEventOnly: true, screen: touch);
+            yield return WaitUntil(() => action.IsPressed());
+            input.EndTouch(1, point, queueEventOnly: true, screen: touch);
+            yield return WaitUntil(() => !action.IsPressed());
+        }
+
+        // スティックを倒したままポーズしても、戻ったときは真ん中にある。
+        private IEnumerator PauseWhileTilted(OnScreenStick stick, GameObject controls)
+        {
+            var knob = (RectTransform)stick.transform;
+            Vector2 home = knob.anchoredPosition;
+            Vector2 point = ScreenPoint(knob.gameObject, 0.5f);
+            var aside = new Vector2(Screen.width * 0.05f, 0f);
+            input.BeginTouch(1, point, queueEventOnly: true, screen: touch);
+            yield return null;
+            input.MoveTouch(1, point + aside, aside, queueEventOnly: true, screen: touch);
+            yield return WaitUntil(() => knob.anchoredPosition != home);
+            yield return OpenSettings();
+            Assert.That(controls.activeSelf, Is.False);
+            input.EndTouch(1, point + aside, queueEventOnly: true, screen: touch);
+            yield return WaitForSettingsToOpen();
+            yield return Tap("Close Button");
+            yield return WaitUntil(() => controls.activeSelf);
+            Assert.That(knob.anchoredPosition, Is.EqualTo(home));
+        }
+#endif
+
         [UnityTest]
         public IEnumerator EveryButtonIsLargeEnoughForAFinger()
         {
             foreach (string scene in SceneNames.ToArray())
             {
                 yield return Open(scene);
-                AssertFingerSized(scene, Object.FindObjectsByType<Selectable>());
+                // 画面に出すスティックとボタンは、指で遊ぶときだけ現れるので、隠れている物も調べる。
+                AssertFingerSized(scene, Object.FindObjectsByType<Selectable>()
+                    .Concat<Component>(Object.FindObjectsByType<OnScreenControl>(FindObjectsInactive.Include)));
                 if (Settings == null)
                 {
                     continue;
@@ -179,42 +252,6 @@ namespace Unity2DTemplate.Tests.PlayMode
                 yield return null;
                 AssertFingerSized(scene + " の確認", GameObject.Find("Dialog Panel").GetComponentsInChildren<Selectable>());
             }
-        }
-
-        private static void AssertFingerSized(string place, Selectable[] targets)
-        {
-            var areas = new List<(string name, Rect area)>();
-            foreach (Selectable target in targets.Where(target => target.IsInteractable() && !(target is Scrollbar)))
-            {
-                Rect area = TouchArea(place, target);
-                Assert.That(area.width, Is.GreaterThanOrEqualTo(FingerSize), $"{place} の {target.name} の幅");
-                Assert.That(area.height, Is.GreaterThanOrEqualTo(FingerSize), $"{place} の {target.name} の高さ");
-                foreach ((string name, Rect other) in areas)
-                {
-                    Assert.That(area.Overlaps(other), Is.False, $"{place} の {target.name} と {name} の押す所が重なっている");
-                }
-
-                areas.Add((target.name, area));
-            }
-        }
-
-        // 見た目より広げた分も含めた、指が反応する範囲。画面の大きさによらず高さ1080の長さで返す。
-        private static Rect TouchArea(string place, Selectable target)
-        {
-            var graphic = target.GetComponent<Graphic>();
-            Assert.That(graphic, Is.Not.Null,
-                $"{place} の {target.name} に、指が反応する絵が付いていない。Prefabs/UI の SliderRow や ToggleRow を使う");
-            Canvas canvas = graphic.canvas.rootCanvas;
-            Rect rect = graphic.rectTransform.rect;
-            Vector4 padding = graphic.raycastPadding;
-            Matrix4x4 toCanvas = canvas.transform.worldToLocalMatrix * graphic.rectTransform.localToWorldMatrix;
-            Vector2 a = toCanvas.MultiplyPoint3x4(new Vector3(rect.xMin + padding.x, rect.yMin + padding.y));
-            Vector2 b = toCanvas.MultiplyPoint3x4(new Vector3(rect.xMax - padding.z, rect.yMax - padding.w));
-            // 回したり裏返したりしたボタンでは、2つの角の順が入れ替わる。
-            Vector2 min = Vector2.Min(a, b);
-            Vector2 max = Vector2.Max(a, b);
-            // 計算の端数で「重なっている」「足りない」とならないように丸める。
-            return Rect.MinMaxRect(Mathf.Round(min.x), Mathf.Round(min.y), Mathf.Round(max.x), Mathf.Round(max.y));
         }
     }
 }

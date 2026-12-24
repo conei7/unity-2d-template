@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 
 namespace Unity2DTemplate
 {
     /// <summary>
-    /// 画面の絵と文字、ゲームの中のスプライトの色を、見た目の設定から塗る。
+    /// 画面の絵と文字、ゲームの中のスプライトとタイルマップの色を、見た目の設定から塗る。
     /// ボタンと行の中では、選んだときの色へも変わる。
     /// </summary>
     [DisallowMultipleComponent]
@@ -17,12 +18,13 @@ namespace Unity2DTemplate
 
         private Graphic graphic;
         private SpriteRenderer sprite;
+        private Tilemap tilemap;
         private float selectedAmount;
 
-        /// <summary>0 でふだんの色、1 で選んだときの色。</summary>
+        /// <summary>0 でふだんの色、1 で選んだときの色。チェックを外してあれば、自分で決めた色のままにする。</summary>
         public void SetSelectedAmount(float amount)
         {
-            if (!changesWhenSelected || Mathf.Approximately(selectedAmount, amount))
+            if (!enabled || !changesWhenSelected || Mathf.Approximately(selectedAmount, amount))
             {
                 return;
             }
@@ -64,6 +66,10 @@ namespace Unity2DTemplate
             else if (sprite != null || TryGetComponent(out sprite))
             {
                 sprite.color = color;
+            }
+            else if (tilemap != null || TryGetComponent(out tilemap))
+            {
+                tilemap.color = color;
             }
         }
     }

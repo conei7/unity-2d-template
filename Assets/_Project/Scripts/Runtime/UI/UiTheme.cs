@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace Unity2DTemplate
 {
-    /// <summary>画面の部品が使う色の役割。色そのものは <see cref="UiTheme"/> が持つ。</summary>
+    /// <summary>
+    /// 画面の部品と、ゲームの中の1色の絵が使う色の役割。色そのものは <see cref="UiTheme"/> が持つ。
+    /// 足りなければここへ足し、UiTheme にも色の欄を足す。
+    /// </summary>
     public enum UiColorRole
     {
         [InspectorName("なし（透明）")] None = 0,
@@ -12,7 +15,8 @@ namespace Unity2DTemplate
         [InspectorName("補足の文字")] SubText = 4,
         [InspectorName("強調")] Accent = 5,
         [InspectorName("強調の上の文字")] OnAccent = 6,
-        [InspectorName("線")] Line = 7
+        [InspectorName("線")] Line = 7,
+        [InspectorName("危険（敵・とげ・ミス）")] Danger = 8
     }
 
     /// <summary>文字の大きさの役割。</summary>
@@ -39,6 +43,7 @@ namespace Unity2DTemplate
         [SerializeField, Tooltip("選んでいるボタンとスライダー")] private Color accent = Color.yellow;
         [SerializeField, Tooltip("強調の色に重ねる文字")] private Color onAccent = Color.black;
         [SerializeField, Tooltip("区切り線とスライダーの溝")] private Color line = Color.gray;
+        [SerializeField, Tooltip("敵・とげ・ミスの知らせ。強調の色と見分けが付く色にする")] private Color danger = Color.red;
 
         [Header("文字の大きさ（1920×1080 のとき）")]
         [SerializeField, Min(8f)] private float titleSize = 96f;
@@ -62,6 +67,7 @@ namespace Unity2DTemplate
                 case UiColorRole.Accent: return accent;
                 case UiColorRole.OnAccent: return onAccent;
                 case UiColorRole.Line: return line;
+                case UiColorRole.Danger: return danger;
                 default: return Color.clear;
             }
         }

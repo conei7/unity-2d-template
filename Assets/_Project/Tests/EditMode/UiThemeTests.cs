@@ -3,8 +3,8 @@ using System.Linq;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Unity2DTemplate.Tests.EditMode
 {
@@ -23,6 +23,7 @@ namespace Unity2DTemplate.Tests.EditMode
                 (UiColorRole.SubText, UiColorRole.Panel),
                 (UiColorRole.OnAccent, UiColorRole.Accent),
                 (UiColorRole.Accent, UiColorRole.Background),
+                (UiColorRole.Danger, UiColorRole.Background),
                 (UiColorRole.Text, UiColorRole.Line)
             };
 
@@ -54,31 +55,23 @@ namespace Unity2DTemplate.Tests.EditMode
         }
 
         [Test]
-        public void SpritesCanFollowTheThemeToo()
+        public void SpritesAndTilemapsCanFollowTheThemeToo()
         {
-            var target = new GameObject("Sprite", typeof(SpriteRenderer));
-            target.AddComponent<ThemedColor>();
-            Color painted = target.GetComponent<SpriteRenderer>().color;
-            Object.DestroyImmediate(target);
-            Assert.That(painted, Is.EqualTo(UiThemeSettings.Current.GetColor(UiColorRole.Text)));
+            var sprite = new GameObject("Sprite", typeof(SpriteRenderer), typeof(ThemedColor));
+            var tilemap = new GameObject("Tilemap", typeof(Tilemap), typeof(ThemedColor));
+            Color[] painted = { sprite.GetComponent<SpriteRenderer>().color, tilemap.GetComponent<Tilemap>().color };
+            Object.DestroyImmediate(sprite);
+            Object.DestroyImmediate(tilemap);
+            Assert.That(painted, Is.All.EqualTo(UiThemeSettings.Current.GetColor(UiColorRole.Text)));
         }
 
         [Test]
         public void SceneTextsFollowTheTheme()
         {
-            foreach (EditorBuildSettingsScene entry in EditorBuildSettings.scenes.Where(entry => entry.enabled))
+            foreach (string path in BuildScenes.Paths)
             {
-                var scene = EditorSceneManager.OpenPreviewScene(entry.path);
-                try
-                {
-                    AssertTextsFollowTheTheme(
-                        entry.path,
-                        scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<TextMeshProUGUI>(true)));
-                }
-                finally
-                {
-                    EditorSceneManager.ClosePreviewScene(scene);
-                }
+                BuildScenes.Open(path, roots => AssertTextsFollowTheTheme(
+                    path, roots.SelectMany(root => root.GetComponentsInChildren<TextMeshProUGUI>(true))));
             }
         }
 

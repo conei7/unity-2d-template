@@ -23,12 +23,18 @@ namespace Unity2DTemplate
         [SerializeField, Min(0f), Tooltip("開いてからこの秒数は何も受け付けない。結果の画面を連打で飛ばさないために使う")]
         private float acceptAfterSeconds;
         [SerializeField, Tooltip("受け付けない間、マウスと指も止める。上の秒数が 0 なら空でよい")] private CanvasGroup pointerBlocker;
+        [SerializeField, Tooltip("この画面から別の画面へ移って戻ってきたとき、前の項目から始める。「戻る」で出たあとは最初の項目から始まる")]
+        private bool returnsToLastItem;
 
         private static readonly List<UiMenu> OpenMenus = new List<UiMenu>();
+
+        // 別の画面へ移ったときに選んでいた項目の名前。シーンの名前で引く。
+        private static readonly Dictionary<string, string> LastItems = new Dictionary<string, string>();
 
         private readonly List<Selectable> items = new List<Selectable>();
         private readonly List<Selectable> found = new List<Selectable>();
         private Selectable selectedItem;
+        private string lastItem;
         private int selectedPlace;
         private Vector2? firstPointerPosition;
         private float waitSeconds;
@@ -42,16 +48,23 @@ namespace Unity2DTemplate
 
         /// <summary>
         /// 開いたとき最初に選ぶ項目。空なら先頭。
-        /// ステージ選択で、次に遊ぶステージを選んでおくときなどに Start で入れる。
+        /// ステージ選択で、次に遊ぶステージを選んでおくときなどに Start で入れる。前に選んでいた項目よりこちらを使う。
         /// </summary>
         public Selectable First
         {
             get => first;
-            set => first = value;
+            set
+            {
+                first = value;
+                lastItem = null;
+            }
         }
 
         /// <summary>この並びで今選んでいる項目。まだ無ければ null。</summary>
         public GameObject Current => selectedItem != null ? selectedItem.gameObject : null;
+
+        /// <summary>ポーズやステージ選択のような並びが、どれか1つでも開いているか。</summary>
+        public static bool IsAnyOpen => OpenMenus.Count > 0;
 
         /// <summary>重ねて開いた中で一番手前か。操作を受けるのは手前の並びだけ。</summary>
         public bool IsFront => OpenMenus.Count > 0 && OpenMenus[OpenMenus.Count - 1] == this;
@@ -61,12 +74,19 @@ namespace Unity2DTemplate
         {
             OpenMenus.Clear();
             AutoSelectedFrame = -1;
+            ForgetLastItems();
+        }
+
+        internal static void ForgetLastItems()
+        {
+            LastItems.Clear();
         }
 
         private void OnEnable()
         {
             OpenMenus.Add(this);
             selectedItem = null;
+            lastItem = returnsToLastItem && LastItems.TryGetValue(gameObject.scene.name, out string item) ? item : null;
             selectedPlace = -1;
             firstPointerPosition = null;
             ignoresHeldMove = true;
@@ -95,6 +115,10 @@ namespace Unity2DTemplate
         private void OnDisable()
         {
             OpenMenus.Remove(this);
+            if (returnsToLastItem)
+            {
+                LastItems[gameObject.scene.name] = selectedItem != null && selectedItem != back ? selectedItem.name : null;
+            }
 
             // 閉じた並びの項目を選んだままにすると、次に開いたとき最初の項目から始まらない。
             EventSystem events = EventSystem.current;
@@ -133,7 +157,11 @@ namespace Unity2DTemplate
             if (back != null && back.isActiveAndEnabled && back.IsInteractable()
                 && !ScreenFader.IsLeaving && UiInput.TakeCancel())
             {
-                ExecuteEvents.Execute(back.gameObject, new BaseEventData(events), ExecuteEvents.submitHandler);
+                // 「もどる」を選んで押したのと同じに見せる。
+                selectedItem = back;
+                AutoSelectedFrame = Time.frameCount;
+                Select(events, Current);
+                ExecuteEvents.Execute(Current, new BaseEventData(events), ExecuteEvents.submitHandler);
                 return;
             }
 
@@ -242,13 +270,14 @@ namespace Unity2DTemplate
             return !isSame;
         }
 
-        // 同じ列か、無ければ一番近い列へ移る。1つだけの段から入るときは右端を選ぶ。
-        // 右端には「とじる」のような押しても困らない項目を置く。
+        // 同じ列か、無ければ一番近い列へ移る。1つだけの段から入るときは、格子なら左端、横の並びなら右端を選ぶ。
+        // 横の並びの右端には「とじる」のような押しても困らない項目を置く。
         private static Selectable ItemToEnter(List<(Selectable item, int column)> row, int column)
         {
             if (column < 0)
             {
-                return row[row.Count - 1].item;
+                bool isGrid = row[0].item.transform.parent.TryGetComponent(out GridLayoutGroup _);
+                return row[isGrid ? 0 : row.Count - 1].item;
             }
 
             (Selectable item, int column) nearest = row[0];
@@ -320,7 +349,10 @@ namespace Unity2DTemplate
                 return items[Mathf.Min(selectedPlace, items.Count - 1)];
             }
 
-            return first != null && items.Contains(first) ? first : items[0];
+            Selectable last = items.Find(item => item.name == lastItem);
+            return last != null ? last
+                : first != null && items.Contains(first) ? first
+                : items[0];
         }
     }
 }

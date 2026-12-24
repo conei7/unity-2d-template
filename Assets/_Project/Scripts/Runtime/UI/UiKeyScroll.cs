@@ -14,7 +14,7 @@ namespace Unity2DTemplate
     [RequireComponent(typeof(ScrollRect))]
     public sealed class UiKeyScroll : MonoBehaviour
     {
-        [SerializeField, Tooltip("この並びを操作している間だけ送る。空ならいつでも送る")] private UiMenu menu;
+        [SerializeField, Tooltip("この並びを操作している間だけ送る。空なら、親に付いた並びを使う。それも無ければいつでも送る")] private UiMenu menu;
         [SerializeField, Min(0f), Tooltip("1秒に送る長さ（1920×1080 のとき）")] private float speed = 900f;
 
         private ScrollRect scroll;
@@ -23,6 +23,10 @@ namespace Unity2DTemplate
         private void Awake()
         {
             scroll = GetComponent<ScrollRect>();
+            if (menu == null)
+            {
+                menu = GetComponentInParent<UiMenu>();
+            }
         }
 
         private void Update()

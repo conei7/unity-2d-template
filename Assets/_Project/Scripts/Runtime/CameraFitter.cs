@@ -35,6 +35,24 @@ namespace Unity2DTemplate
             Size = target.orthographicSize;
         }
 
+        /// <summary>
+        /// 盤面などの全体が、画面の決めた範囲に収まるように、大きさと場所を合わせる。
+        /// 範囲は 16:9 の画面の左下を 0、右上を 1 として、点数やボタンを避けて決める。
+        /// </summary>
+        public void FitTo(Bounds area, Rect screenArea)
+        {
+            float height = Mathf.Max(
+                area.size.y / screenArea.height,
+                area.size.x / screenArea.width / DesignAspect);
+            Size = height * 0.5f;
+
+            // カメラだけを動かすと、ゆれが終わったときに元の場所へ戻る。親があれば親を動かす。
+            Vector2 shift = (screenArea.center - new Vector2(0.5f, 0.5f)) * height;
+            Vector3 move = area.center - new Vector3(shift.x * DesignAspect, shift.y) - transform.position;
+            Transform rig = transform.parent != null ? transform.parent : transform;
+            rig.position += new Vector3(move.x, move.y);
+        }
+
         // 遊んでいる間に窓の大きさが変わることもあるので、毎回確かめる。
         private void LateUpdate()
         {

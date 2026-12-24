@@ -25,7 +25,8 @@ namespace Unity2DTemplate.Features
             switch (format)
             {
                 case StatisticDisplayFormat.Duration:
-                    return FormatDuration(value, decimalPlaces);
+                    // 0 はまだ記録が無いという意味。
+                    return value > 0d ? FormatDuration(value, decimalPlaces) : "-";
 
                 case StatisticDisplayFormat.Decimal:
                     return value.ToString($"N{decimalPlaces}");
@@ -35,15 +36,12 @@ namespace Unity2DTemplate.Features
             }
         }
 
-        // 0 はまだ記録が無いという意味なので「-」にする。1時間を超えたら小数を出さない。
-        internal static string FormatDuration(double seconds, int decimalPlaces)
+        /// <summary>
+        /// 秒数を「1:23.4」の形にする。遊んでいる間の時計にも使える。1時間を超えたら小数を出さない。
+        /// </summary>
+        public static string FormatDuration(double seconds, int decimalPlaces)
         {
-            if (seconds <= 0d)
-            {
-                return "-";
-            }
-
-            TimeSpan time = TimeSpan.FromSeconds(seconds);
+            TimeSpan time = TimeSpan.FromSeconds(Math.Max(seconds, 0d));
             if (time.TotalHours >= 1d)
             {
                 return $"{(long)time.TotalHours}:{time:mm\\:ss}";

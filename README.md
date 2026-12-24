@@ -16,8 +16,9 @@ AIにゲームを作らせるときに渡す決まりも[AGENTS.md](AGENTS.md)�
 - 文言は日本語で、日本語フォントを同梱している
 - 色や文字の大きさは設定ファイル1つで変えられる。3種類の配色が付いている
 - ヒットストップ・画面のゆれ・浮かぶ点数・操作のヒントをすぐ使える
+- スマホの画面にスティックとボタンを出せる
 - WindowsとWebに書き出せる
-- 画面と操作を確かめるテストが約150件ある
+- 画面と操作を確かめるテストが170件以上ある
 
 遊びの中身は入っていません。`Game`シーンに自分で作ります。
 次のものも無いので、要るときは自分で足してください。
@@ -26,12 +27,14 @@ AIにゲームを作らせるときに渡す決まりも[AGENTS.md](AGENTS.md)�
 - ほかの言葉への切り替え
 - キー割り当ての変更
 - 複数のセーブとステージ選択
+- 名前などの文字を打つ画面
 
 *A Unity 6 starter project for 2D games with a Japanese UI. It includes title, pause, settings, result, statistics, achievements and credits screens, all usable with keyboard, mouse, gamepad and touch. Rules for AI coding agents are in [AGENTS.md](AGENTS.md) (Japanese). MIT licensed.*
 
 ## 動作環境
 
 - Unity `6000.6.9f1`。`6.7 LTS`ではまだ確かめていません。`6.3`などの古い版には対応していません。
+- Windowsで確かめています。Macではまだ確かめていません。
 - Web版を書き出すなら、Unity Hubで`Web Build Support`を足します。
 - Git。最初に開いたとき、Unityが下のMCP for Unityを取り寄せるのに使います。
 
@@ -71,7 +74,9 @@ AIを使わないなら、Unityで開く前に外します。
    使い方の説明は[docs/GUIDE.md](docs/GUIDE.md)に残ります。
    `docs/status.md`は作業の進み具合を書くメモです。使わないなら消します。
 6. `LICENSE`を作品の公開のしかたに合わせて差し替えます。
-   ひな形の使用条件の文は`Assets/StreamingAssets/Licenses/`にもあります。こちらは残します。
+   ひな形と素材の使用条件を書いた次の2つは残します。
+   - `Assets/StreamingAssets/Licenses/`
+   - `THIRD-PARTY-NOTICES.md`
 7. [画面の見た目](docs/GUIDE.md#画面の見た目)を選び、`Game`シーンに遊びを作ります。
 8. 使わない機能は[機能を外す](docs/GUIDE.md#機能を外す)の表のとおりに消します。
 9. 公開する前に、手順3と同じ所の`Default Icon`を作品の絵に変えます。
@@ -111,3 +116,4 @@ AIは[AGENTS.md](AGENTS.md)の決まりに従って、出来ている画面と�
 
 ひな形とフォントの使用条件の文は、書き出したゲームに自動で入ります。
 場所は`StreamingAssets/Licenses/`です。消さずに配ってください。
+この文を一緒に送れない投稿サイトもあります。クレジットの画面にある、ひな形とフォントの行も残してください。

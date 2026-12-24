@@ -15,9 +15,15 @@
    足りないと表示されたもの（PythonとUV）を入れます。
 2. `Window > MCP for Unity > Toggle MCP Window`を開きます。
    出てきた窓の`Configure All Detected Clients`を押します。
-3. Claude CodeやCodexを起動し直して、このフォルダを開きます。
+3. 同じ窓の`Start Server`を押します。初めてなら確認の窓で`Start`を押します。
+   `Session Active`と出れば、Unityの側の用意は終わりです。
+4. Claude CodeやCodexを起動し直して、このフォルダを開きます。
    [AGENTS.md](../AGENTS.md)の決まりは自動で読まれます。
-4. 「開いているシーンの名前を教えて」と頼みます。合っていればつながっています。
+5. 「開いているシーンの名前を教えて」と頼みます。合っていればつながっています。
+
+`Start Server`はUnityを開くたびに押します。
+自動で始めるには、同じ窓の`Advanced`を開きます。
+`Auto-Start Server on Editor Load`をオンにします。
 
 AIが動いている間は、Unityの窓を最小化しないでください。最小化するとPlayが進みません。
 
@@ -50,7 +56,7 @@ Assets/
 ## シーン構成
 
 ```text
-Title ──> Game ──> Result ──> Title（タイトルへ）か Game（もう一回）
+Title ──> Game ──> Result ──> Title（タイトルへ）か、遊んでいたシーン（もう一回）
   │
   └──> Extras ──> Statistics、Achievements、Credits
 ```
@@ -74,19 +80,28 @@ sceneLoader.LoadScene("Game");
 ### 新しいシーンを作る
 
 1. 近いシーンを複製して名前を変えます。
-   - 遊ぶ画面：`Game.unity`。カメラ・ポーズ・遊んだ回数の記録がそろっている
-   - ボタンを並べる画面：`Extras.unity`。ステージ選択などに使う
+   - 遊ぶ画面：`Game.unity`。カメラ・ポーズ・遊んだ回数の記録がそろっている。
+     遊びを作ったあとなら、写ってきた前の遊びの物を消す
+   - ボタンを並べる画面：`Extras.unity`。ステージ選択などに使う。
+     曲が前の画面のまま続くので、ゲームから戻る画面なら`Scene Bgm`を置いて曲を入れる
 2. `File > Build Profiles`の`Scene List`に足します。
 3. 移る側のボタンの`On Click`に、新しいシーンの名前を入れます。
 
+ステージごとにシーンを分けるなら、複製する前に点数の表示や負けたときの窓をプレハブにします。
+あとで直す所が1つで済みます。
+
 ステージを選ぶ画面では次のものを使います。
 
+- ステージの札：`BoxButton`
 - 並べ方：`GridLayoutGroup`。[共通プレハブ](#共通プレハブ)に設定のしかたがある
 - クリアの印：`stage_1_cleared`のようなIDの[統計](#統計実績の保存)に1を入れて残す
-- 最初に選んでおくステージ：`UiMenu`の`First`を`Start`で入れる
+- 初めに選んでおくステージ：次のどちらか
+  - 前に遊んだステージ：`UiMenu`の`Returns To Last Item`をオンにする。`Extras.unity`では初めからオン。
+    札をコードから並べるなら、1枚ずつ違う名前を付ける。`RowList.Resize`で並べると自動で付く
+  - 次に遊ぶステージ：`UiMenu`の`First`を`Start`で入れる。前に遊んだステージよりこちらが選ばれる
 - ステージごとの記録：[点数を結果の画面へ渡す](#点数を結果の画面へ渡す)
 
-何も無いシーンから作るときは、`Prefabs`の次のものを置きます。
+メニューの画面を何も無いシーンから作るときは、`Prefabs`の次のものを置きます。
 
 - `EventSystem.prefab`：キーボードやゲームパッドで画面を操作する
 - `AudioManager.prefab`：音を鳴らす
@@ -97,28 +112,38 @@ sceneLoader.LoadScene("Game");
 
 ### 遊びの画面で空けておく所
 
-次の所にはボタンや通知が出ます。点数や残り時間はここを避けて置きます。
+次の所にはボタンや案内が出ます。点数や残り時間はここを避けて置きます。
 数字は画面が1920×1080のときの長さです。
 
 | 出るもの | 場所 |
 | --- | --- |
-| 「ポーズ」のボタン | 右から40〜240、上から40〜116 |
-| 実績の通知。解除してから3秒ほど | 右から264〜864、上から40〜172 |
+| 「ポーズ」のボタン | 右から40〜240、上から40〜116。まわりも24まで押せる |
 | 操作のヒントとキーの案内 | 画面の下の帯。下から40〜128 |
+
+`Game`では実績の通知を出しません。遊んでいる所を隠さないためです。
+解除した分はためておき、次の画面の右上に3秒ずつ出します。
+
+- 通知の場所：右から264〜864、上から40〜172
+- `Game`の中で結果を見せる間だけ出す：`AchievementToastView`の`ShowsHere`を`true`にする
+- 遊んでいる間もすぐ出す：`Game`に置いた`SettingsMenu`の`Shows Here`をオンにする
 
 ## 画面の見た目
 
 色・文字の大きさ・角の丸みは`Assets/_Project/Data/UiThemes/`の設定ファイルにまとめています。
 値を変えると全部の画面が変わります。`Game`のカメラの背景の色もここで決まります。
+Web版の読み込み中の色だけは変わりません。
+変えるときは`Assets/WebGLTemplates/Fit16x9/index.html`を直します。
 
 `Night`（夜）、`Paper`（紙）、`Pop`（ポップ）の3種類があります。標準は夜です。
 `Tools > Unity 2D Template > 画面の見た目`で切り替えます。Play中でも切り替わります。
+
+敵やとげには`Danger`（危険）の色を使います。強調の色と見分けが付くように、配色ごとに選んであります。
 
 自分の配色を足すときは次の順に作業します。
 
 1. 3種類のどれかを複製して値を変えます。
 2. `Assets/_Project/Resources/UiThemeSettings.asset`の`Theme`へ設定します。
-3. EditModeのテストを実行します。文字と背景の明るさの比が4.5未満だと失敗します。
+3. EditModeのテストを実行します。背景との明るさの比が4.5未満の文字の色があると失敗します。
 
 ボタンを選んだときと決めたときの音も`UiThemeSettings.asset`に設定します。空にすると鳴りません。
 
@@ -126,7 +151,8 @@ sceneLoader.LoadScene("Game");
 
 `Assets/_Project/Prefabs/UI/`にあります。
 
-- `MenuButton`：ボタン
+- `MenuButton`：並べて使うボタン。選ぶと色が付く
+- `BoxButton`：いつも四角が見えるボタン。横に並べるボタンやステージの札に使う
 - `SliderRow`：名前・スライダー・数字の行
 - `ToggleRow`：名前・スイッチ・オンかオフの文字の行
 - `ListRow`：名前と値だけの行（統計で使う）
@@ -135,7 +161,9 @@ sceneLoader.LoadScene("Game");
 - `ScrollList`：行を並べて、入りきらない分を送れる枠（統計と実績で使う）
 - `HelpFooter`：選んだ項目の説明とキーの案内を画面の下に出す1行
 - `OneTimeHint`：操作を1行で教えるヒント
+- `TouchPad`：スマホの画面に出すスティックとボタン
 - `ScreenFader`：シーンを替えるときのフェード
+- `Background`：`Game`以外の全部の画面に敷いた背景
 
 キーとゲームパッドで操作する画面には、`UiMenu`を1つだけ置きます。
 ボタンや行を全部入れた親に付けます。
@@ -143,9 +171,15 @@ sceneLoader.LoadScene("Game");
 
 - 横に並べるときは`HorizontalLayoutGroup`を使います。左右キーで移れます。
 - 格子に並べるときは`GridLayoutGroup`の`Constraint`を`Fixed Column Count`にします。
+  `Extras.unity`を複製した画面では、並べた分だけ下の「もどる」が下がります。
+  幅200・高さ120の札なら7列4段まで入ります。
+- ボタンどうしの間は24以上空けます。見た目より12ずつ広く押せるためです。
 - `Back`に「もどる」のボタンを入れると、EscとゲームパッドのBで押せます。
 - 項目を増減したときや、押せるかどうかを変えたときは自動で並び直します。
-- `ScrollList`にボタンを並べると、選んだボタンが見える所まで自動で送ります。
+- 入りきらないときは`Menu`に`ScrollList`を置き、その`Content`に並べます。
+  縦に並べるなら`Content`の`Spacing`を24にします。
+  格子にするなら`Vertical Layout Group`を消して`Grid Layout Group`を付けます。
+  選んだボタンが見える所まで自動で送ります。
 - 遊んでいる間に出すボタンは`UiMenu`の外に置きます。
   中に置くと、ジャンプなどのキーでも押されてしまいます。
 
@@ -155,8 +189,25 @@ sceneLoader.LoadScene("Game");
 - `ThemedTextSize`：文字の大きさ
 - `ThemedCorner`：角の丸み
 
-`ThemedColor`は`Sprite Renderer`にも付けられます。
+`ThemedColor`は`Sprite Renderer`と`Tilemap`にも付けられます。
 遊びの絵を白で作って付けると、配色を替えたときに色も一緒に変わります。
+配色の色はコードからも読めます。
+例：`UiThemeSettings.Current.GetColor(UiColorRole.Accent)`
+
+### 絵を入れる
+
+`Assets/_Project/Art/`に入れます。入れた絵は1枚が1つのスプライトになります。
+`Settings/SpriteImport.preset`を変えると、次から入れる絵の設定が変わります。
+`Filter Mode`・`Compression`・`Pixels Per Unit`をここで決めておけます。
+
+- 何枚かを1枚に並べた絵：`Sprite Mode`を`Multiple`にして、`Sprite Editor`で分けます。
+- ドット絵：`Filter Mode`を`Point (no filter)`に、`Compression`を`None`にします。
+- 画面の背景：`Background.prefab`の`Image`に絵を入れて、色を白にします。`Themed Color`のチェックは外します。
+  16:9の絵なら、どの形の画面でも端まで埋まります。
+  文字が読めるように配色も合わせます。暗い絵には夜かポップ、明るい絵には紙が合います。
+- アイコン：`Edit > Project Settings > Player`の`Default Icon`に入れます。
+
+絵の作者と使用条件は[クレジット](#クレジット)に書きます。
 
 ## 操作
 
@@ -179,8 +230,11 @@ sceneLoader.LoadScene("Game");
 - 画面の右下にキーの案内が出ます。使っている道具に合わせて替わります。
   タッチのときは出ません。
 - 案内の文字は自動では変わりません。キーを変えたら`HelpFooter`の文字も直します。
+  `HelpFooter.prefab`のほかに、`Title`・`Game`・`Result`と`SettingsMenu.prefab`にも別の文字が入っています。
+  `Game`には遊びの画面とポーズの2か所があります。
   ボタンの名前はXbox用です。
 - 指で押す所は縦横120以上にします（1920×1080のとき）。足りないとPlayModeのテストが失敗します。
+  遊んでいる途中で開く窓は、自分のテストから`AssertFingerSized`を呼んで調べます。
 
 遊びの操作は同じファイルの`Player`にあります。
 `InputSystem.actions.FindAction("Player/Move")`のように読みます。
@@ -196,7 +250,17 @@ sceneLoader.LoadScene("Game");
 ファイルをダブルクリックすると開く画面で操作を足せます。`Actions`の「＋」を押します。
 使わないものは消してかまいません。
 
+名前などを打つ画面を作るときは、次のことに気を付けます。
+
+- ゲームパッドでは文字を打てません。初めから名前を入れておき、「おまかせ」のボタンも置きます。
+- PCのブラウザでは、入力欄に日本語を打てません。英数字の名前でも遊べるようにします。
+- 入力欄の`Should Activate On Select`をオフにします。
+  オンのままだと、上下キーで通っただけで打ち始めます。
+
 ## ゲームから使うしくみ
+
+遊びを作る前に、`Game`の`Placeholder`と`GamePlaceholderTests.cs`を消します。
+残すとSpaceやゲームパッドのAで、仮のボタンの「クリアする」が押されます。
 
 `Unity2DTemplate.Features`は点数の記録・統計・実績に要ります。
 
@@ -205,10 +269,13 @@ using Unity2DTemplate;
 using Unity2DTemplate.Features;
 ```
 
+例の`hitStopSeconds`などは自分のコードに足す`[SerializeField]`の欄です。
+数字を直接書かず欄へ出しておくと、遊びながらInspectorで直せます。
+
 ### 点数を結果の画面へ渡す
 
 ```csharp
-GameResult.Score = score;
+GameResult.Set(score);
 sceneLoader.LoadScene("Result");
 ```
 
@@ -219,15 +286,15 @@ private IEnumerator Finish()
 {
     isFinished = true;         // 遊びの操作を読むのをやめる
     settings.CanOpen = false;  // 移るまでポーズも止める
-    finishPanel.Open();        // 「おわり」と書いたパネル。UiPanelFadeを付けておく
-    yield return new WaitForSeconds(1.2f);
-    GameResult.Score = score;
+    finishPanel.Open();        // 「おわり」と書いたパネル。UiPanelFadeを付け、オフにして隠しておく
+    yield return new WaitForSeconds(finishSeconds);  // 1.2秒くらい
+    GameResult.Set(score);
     sceneLoader.LoadScene("Result");
 }
 ```
 
 - 点数は0から数え上げます。
-- 最高点は`high_score`の統計に残り、結果の画面に「最高」か「新記録」が出ます。
+- 最高点は`high_score`の統計に残り、結果の画面に「最高点」か「新記録」が出ます。
 - `Title`の`Best Score`にも最高点が出ます。記録が無い間は出ません。
   ほかの統計を出すときは`Statistic Text`の`Id`を変えます。
 - 結果の画面は開いてから0.5秒のあいだ何も受け付けません。
@@ -235,18 +302,50 @@ private IEnumerator Finish()
 
 記録の残し方は`Result`の`UI Canvas`に付いた`Result View`で変えます。
 
-- 時間を競う：`Score`に秒数を入れ、`Best`の`Format`を`Duration`にする
+- 時間を競う：点数の代わりに秒数を渡し、`Best`の`Format`を`Duration`にする
 - 手数や時間が少ないほどよい：`Lower Is Better`をオンにする
-- ステージ別に残す：`GameResult.BestStatisticId`も決める。例：`stage_1_best`
-- 残さない：`Best`の`Id`を空にする。`Title`の`Best Score`と、`ResultTests`の記録のテストも消す
+- ステージ別に残す：統計の ID も渡す。例：`GameResult.Set(score, "stage_1_best")`
+- 残さない：`Best`の`Id`を空にする。`ResultTests`の記録のテストも消す
+
+同じ記録は統計の画面とタイトルにも出ます。変えたらそちらも合わせます。
+
+- 名前か`Format`を変えた：`StatisticsCatalog.asset`の`high_score`も同じに直す。
+  違うとEditModeのテストが失敗する
+- ステージ別に残すか、何も残さない：`Title`の`Best Score`を消す。
+  `StatisticsCatalog.asset`の`high_score`も消す
+
+結果の画面からやり直すと、1つ前のシーンへ戻ります。ステージごとにシーンを分けてもそのまま使えます。
+遊びと結果の間に別のシーンを挟むなら、ボタンの`On Click`を`LoadScene`に替えて行き先を書きます。
+
+### 負けたとき
+
+点数を競うゲームでは、負けたときも同じように結果の画面へ進めます。
+
+手数や時間を競うゲームで結果へ進めるなら、`GameResult.Set(0)`を呼びます。
+0は記録に残らず、時間の表示は「-」になります。
+
+ステージのあるゲームでは、`Game`の中に窓を出してその場でやり直せるようにします。
+窓は次のように作ります。
+
+1. `UI Canvas`にパネルを置いて`UiPanelFade`を付けます。
+2. パネルの中に`Result`の`Menu`を写します。`UiMenu`の`Accept After Seconds`は0.5のままにします。
+   遊んでいたときの連打で、ボタンが押されるのを防ぎます。
+3. ボタンの`On Click`から`SettingsMenuController`の`Retry`か`LeaveTo`を呼びます。
+4. パネルのチェックを外して隠しておきます。`Open()`を呼ぶと出ます。
+
+```csharp
+settings.CanOpen = false;   // 窓を出している間はポーズを開かない
+GameTime.SetPaused(true);   // 後ろの敵なども止める。シーンが替わると動き出す
+failPanel.Open();
+```
 
 ### 時間を止める・遅くする
 
 ```csharp
-if (GameTime.IsPaused) return;  // ポーズ中はゲームの操作を読まない
-GameTime.HitStop(0.08f);        // 当たった瞬間に少し止める
-GameTime.Speed = 0.5f;          // 半分の速さ。シーンが替わると1に戻る
-GameTime.SetPaused(true);       // 強化を選ぶ間などに止める。終わったら false にする
+if (GameTime.IsPaused) return;     // ポーズ中はゲームの操作を読まない
+GameTime.HitStop(hitStopSeconds);  // 当たった瞬間に少し止める。0.05〜0.15秒くらい
+GameTime.Speed = slowSpeed;        // 0.5で半分の速さ。シーンが替わると1に戻る
+GameTime.SetPaused(true);          // 強化を選ぶ間などに止める。終わったら false にする
 ```
 
 - 設定・ポーズ・はいといいえの画面は、開いている間だけ自分でゲームを止めます。
@@ -259,8 +358,8 @@ GameTime.SetPaused(true);       // 強化を選ぶ間などに止める。終わ
 [SerializeField] private ScreenShake shake;  // Main Cameraに付いたもの
 [SerializeField] private ScreenFlash flash;  // SettingsMenuのScreen Flash
 
-shake.Shake(0.5f);                           // 強さは0〜1
-flash.Flash(new Color(1f, 1f, 1f, 0.5f));    // 透け具合が光の強さになる
+shake.Shake(shakeStrength);                  // 強さは0〜1
+flash.Flash(flashColor);                     // 色の透け具合が光の強さになる
 ```
 
 - 設定の「画面のゆれ」と「光を弱める」は自動で掛かります。
@@ -269,8 +368,19 @@ flash.Flash(new Color(1f, 1f, 1f, 0.5f));    // 透け具合が光の強さに�
 - `ScreenFlash`は1秒に3回までしか光りません。速い点滅で気分が悪くなるのを防ぐためです。
 - カメラで何かを追うときは、Main Cameraではなく親の`Camera Rig`を動かします。
   Main Cameraを動かすと、ゆれが小さくなります。
-- 寄せたり引いたりするときはMain Cameraの`Camera Fitter`の`Size`を変えます。
-  カメラの`Size`を直接変えると、元の大きさに戻されます。
+- 初めに映る広さは、Main Cameraの`Size`で決めます。
+- 遊んでいる途中で寄せたり引いたりするときは、コードから`CameraFitter`の`Size`を変えます。
+  カメラの`orthographicSize`を変えても、元の大きさに戻されます。
+
+パズルの盤面などを画面の一部に収めるときは、`Camera Fitter`の`FitTo`を呼びます。
+範囲は16:9の画面の左下を0、右上を1として決めます。
+
+```csharp
+[SerializeField] private CameraFitter fitter;  // Main Cameraに付いたもの
+[SerializeField] private Rect boardArea = new Rect(0.05f, 0.15f, 0.65f, 0.8f);  // 右側を点数に空ける
+
+fitter.FitTo(new Bounds(boardCenter, boardSize), boardArea);
+```
 
 ### 浮かぶ点数と動きの緩急
 
@@ -278,20 +388,21 @@ flash.Flash(new Color(1f, 1f, 1f, 0.5f));    // 透け具合が光の強さに�
 [SerializeField] private FloatingTexts texts;  // GameのFloating Texts
 
 texts.Show("+100", transform.position);        // ぽんと出て、上へ動いて消える
-texts.Show("ミス", transform.position, Color.red);
+texts.Show("ミス", transform.position, UiThemeSettings.Current.GetColor(UiColorRole.Danger));
 
 // 0〜1の進み具合を渡すと、ゆっくり止まる動きになる
 transform.position = Vector3.Lerp(from, to, Ease.OutCubic(time / seconds));
 ```
 
 - 同じ所へ続けて出すと、前の文字が上へよけます。
-- 文字の大きさと縁取りは`Prefabs/FloatingText.prefab`で変えます。
+- 文字の大きさと縁の太さは`Prefabs/FloatingText.prefab`で変えます。縁の色は配色の背景の色になります。
 - `Ease`には`OutCubic`・`InCubic`・`InOutCubic`・`OutBack`があります。
 
 ### 操作のヒント
 
 `Prefabs/UI/OneTimeHint.prefab`を`Game`の`UI Canvas`に置きます。
-文は20字までの1行で、道具ごとに変えられます。
+文は20字までの1行です。キーボード・ゲームパッド・指の3つを全部書きます。
+書かないと「キーの操作を書く」のような仮の文が出ます。
 
 ```csharp
 [SerializeField] private OneTimeHint moveHint;
@@ -313,7 +424,7 @@ moveHint.Done();  // プレイヤーが動いたときに呼ぶ。次に遊ぶ�
 // Updateの中で毎フレーム呼ぶ。指が何本もあれば、最後に触れた指になる
 if (UiInput.TryGetHeldPoint(out Vector2 point))
 {
-    Vector3 goal = view.ScreenToWorldPoint(point);
+    Vector2 goal = view.ScreenToWorldPoint(point);  // Vector2で受けて、奥行きは使わない
 }
 ```
 
@@ -327,13 +438,18 @@ if (UiInput.IsPointerOverUi) return;         // マウスか、今触れた指
 if (UiInput.IsTouchOverUi(touchId)) return;  // 指を1本ずつ調べるとき
 ```
 
-スマホの画面にスティックやボタンを出すこともできます。
-Unityの`On-Screen Stick`と`On-Screen Button`を使います。
+#### 画面にスティックとボタンを出す
 
-1. `UI Canvas`に絵を置いて付けます。
-2. `Control Path`でゲームパッドの左スティックなどを選びます。
-   `Player`の`Move`などにそのまま届きます。
-3. 指で遊ぶときだけ出すなら、`UiInput.Device`が`Touch`かどうかを見ます。
+スマホで動かすゲームでは、`Prefabs/UI/TouchPad.prefab`を`Game`の`UI Canvas`に置きます。
+左下にスティック、右下にボタンが出ます。
+
+- 押すとゲームパッドの左スティックとAになります。遊びのコードは`Player`の`Move`や`Jump`を読むだけです。
+- 指で遊んでいる間だけ出ます。ポーズなど、`UiMenu`のある画面を開いている間は隠れます。
+- ボタンの文字は「ジャンプ」のように、することに変えます。
+- 増やすときは`Button`を複製して、`Control Path`でほかのボタンを選びます。使わないほうは消します。
+- 点数などは右上か左上に置きます。下の左右は指で隠れます。
+- `Attack`は画面のどこを軽く押しても出ます。
+  困るなら、`InputSystem_Actions.inputactions`の`Attack`から`Tap`を消します。
 
 押さない絵は`Image`の`Raycast Target`をオフにします。オンのままだとボタンと同じ扱いになります。
 
@@ -353,7 +469,7 @@ AudioManager.Instance.PlayBgm(clip);
 AudioManager.Instance.PlayBgm(clip, volume: 0.8f, fadeSeconds: 1f);
 AudioManager.Instance.StopBgm(fadeSeconds: 1f);
 AudioManager.Instance.PlaySe(clip);
-AudioManager.Instance.PlaySe(clip, volume: 0.6f, pitch: Random.Range(0.95f, 1.05f));
+AudioManager.Instance.PlaySe(clip, volume: hitVolume, pitch: Random.Range(0.95f, 1.05f));
 ```
 
 - シーンごとの曲は`Scene Bgm`のコンポーネントに入れると流れます。
@@ -392,17 +508,26 @@ dialog.Show("記録を消しますか？", "元には戻せません。", GamePr
 | 全画面 | 画面いっぱいの表示と窓の切り替え | 出ない |
 
 - 開いている間はゲームが止まります。
-- `Game`では同じ画面をポーズとして使います。見出しやボタンの文字だけをシーンの側で変えています。
-- 「やり直す」と「タイトルへ戻る」は`Game`でだけ出ます。
+- `Game`では同じ画面をポーズとして使います。シーンの側で次の所だけを変えています。
+  - 見出し・右上のボタン・「つづける」と、画面の下の案内の文字
+  - 「やり直す」と「タイトルへ戻る」を出すこと、最初に選ぶ項目
+  - `Pause When Unfocused`、`Resume Delay`、`Open Guide`、`Shows Here`
+- 「つづける」を押すと、画面が見えてから0.3秒おいて動き出します。
+  `SettingsMenu`の`Resume Delay`で変えられます。急がないゲームなら0にします。
 - 書き出したゲームでは、`Game`からほかの窓へ移ったときもポーズします。
   `SettingsMenu`の`Pause When Unfocused`で変えられます。
 - `Game`の中で結果やカウントダウンを見せる間は、ポーズを止められます。
   `SettingsMenuController`の`CanOpen`を`false`にします。ボタンとキーの案内も隠れます。
-- ポーズに行き先を足すときは`SettingsMenu`の`Buttons`へ`MenuButton`を置きます。
+- ポーズに行き先を足すときは、`Game`に置いた`SettingsMenu`の`Buttons`へ`BoxButton`を置きます。
+  場所は「つづける」の左です。プレハブのほうへ置くと、タイトルの設定にも出ます。
   `On Click`から`SettingsMenuController`の`LeaveTo`を呼び、シーンの名前を渡します。
   4つ並べるならボタンの文字を短くします。
 - ゆれや光の値を変えると、その場で見本が出ます。
 - Web版で全画面を出さないのは、開き直すと元に戻るためです。iPhoneでは使えません。
+
+使わない項目は`SettingsMenu.prefab`の`Menu`から行を消します。
+曲の無いゲームなら「音楽」、ゆれの無いゲームなら「画面のゆれ」です。
+コードは直さなくてかまいません。直すテストは下の手順4と同じです。
 
 項目を足すときは次の順に作業します。
 画面に収まる行は5つまでです。すでに5つあるので、使わない行を1つ消してから足します。
@@ -430,6 +555,9 @@ GameProfile.Instance.UnlockAchievement("no_damage");
 - 保存は自動です。シーンが替わるときや終了するときに書き込みます。
 - `Game`の`Game Session Statistics`は遊んだ回数と時間を自動で数えます。
   クリアのあるゲームでは、クリアしたときに`CompleteSession()`を呼びます。
+  クリアの回数と最速の時間が残ります。
+- ステージのあるゲームでは、最速の時間がどのステージのものか分かりません。
+  `Best Clear Time Statistic Id`を空にして、データの「最速クリア」も消します。
 - 試しに遊んだ記録は`Tools > Unity 2D Template > 記録と設定を消す`で消せます。
 
 記録は`profile.json`と`PlayerPrefs`の両方に残します。
@@ -447,6 +575,48 @@ ID・名前・表示のしかたを足すと、行が自動で並びます。
 `Assets/_Project/Data/Features/AchievementCatalog.asset`を開きます。
 ID・名前・説明・絵を足すと、行が自動で並びます。4行を超えた分は送って見ます。
 絵が空なら「✓」になります。解除すると画面の右上に通知が出ます。
+`Game`で解除した分は次の画面で出ます。変え方は[遊びの画面で空けておく所](#遊びの画面で空けておく所)にあります。
+
+### 途中から再開できるようにする
+
+遊んでいる途中の状態は、1つの文字にして残します。画面には出ません。
+
+```csharp
+[System.Serializable]
+public sealed class RunState
+{
+    public int stage = 1;
+    public int[] cells;
+}
+
+// 進むたびに残す
+GameProfile.Instance.SetText("run", JsonUtility.ToJson(run));
+
+// 始めるときに読む。まだ無ければ空の文字が返る
+string saved = GameProfile.Instance.GetText("run");
+RunState run = saved.Length > 0 ? JsonUtility.FromJson<RunState>(saved) : new RunState();
+
+// 終わったら消す
+GameProfile.Instance.SetText("run", "");
+```
+
+- `JsonUtility`は`Dictionary`と2次元の配列を残せません。`List`か1列の配列にします。
+- プレイヤーの名前なども同じ`SetText`で残せます。
+
+途中の状態を残すゲームでは、次の所も変えます。
+
+- ポーズと結果の画面からのやり直し：そのままだと、残した続きや次のステージから始まります。
+  そのステージの始めの状態を`SetText`で残してから移るメソッドを作り、ボタンにつなぎます。
+  ポーズなら`Retry`を呼んで移ります。結果の画面なら`LoadPreviousScene("Game")`を呼びます。
+  遊んだステージの番号は、結果の画面でも読めるように`static`で覚えておきます。
+- タイトルの「つづきから」：続きがあるときに、`Start`で`UiMenu`の`First`へ入れます。
+  Inspectorで入れただけだと、戻ったときは前に押した「はじめる」が選ばれます。
+- 「タイトルへ戻る」の注意の文：「続きから遊べません」と出るので直します。
+  `SettingsMenuController`の`Return To Title Warning`にあります。
+- 遊んだ回数：シーンを開くたびに1つ増えるので、続きから始めた分も数えます。
+  困るなら`Game Session Statistics`の回数のIDを空にして、自分で数えます。
+- 最速の時間：続きから始めると、始めた所からの時間になります。
+  `Best Clear Time Statistic Id`を空にします。
 
 ### IDを公開したあとに変えない
 
@@ -457,11 +627,13 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 `Assets/_Project/Data/Features/CreditsCatalog.asset`を開きます。
 見出しと本文を書くと、画面に並びます。
 素材を足したら、作者と使用条件もここに書きます。
-同梱のフォントを使うあいだは「フォントと音」の欄を残してください。
+フォントとこのひな形の行は残してください。
+使用条件の文を一緒に配れない所でも、作者が分かるようにするためです。
 
 ## 機能を外す
 
 表のものを消します。スクリプトは`Scripts/Runtime/Features/`にあります。
+`GameResult.cs`だけは1つ上の`Scripts/Runtime/`です。
 シーンを消したら`File > Build Profiles`の`Scene List`からも外します。
 
 | 外すもの | シーンとオブジェクト | データとスクリプト | テスト |
@@ -472,8 +644,11 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 | 結果の画面 | `Result`、`Game`の`Placeholder` | `GameResult.cs`、`ResultView.cs` | `ResultTests`、`GamePlaceholderTests` |
 
 - 実績を外したら、`Game Session Statistics`の実績のID2つも空にします。
-- クレジットの画面を外したら、フォントの使用条件をほかの場所に書きます。
-- 結果を`Game`の中に出すなら、`UiPanelFade`と`UiMenu`を付けたパネルを置きます。
+- クレジットの画面を外したら、フォントとひな形の行をほかの場所に書きます。
+- 結果の画面を外すと、最高点は残らなくなります。
+  `SetHighestStatistic("high_score", score)`を自分で呼びます。
+  呼ばないなら`StatisticsCatalog.asset`の`high_score`と、`Title`の`Best Score`も消します。
+- 結果を`Game`の中に出すなら、[負けたとき](#負けたとき)と同じ窓を作ります。
 
 ## 日本語フォント
 
@@ -486,6 +661,8 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 1. `File > Build Profiles`で`Windows`か`Web`を選びます。
 2. `Switch Platform`を押してから`Build`を押します。
 3. 書き出し先に`Builds/`の下のフォルダを選びます。ここはGitに入りません。
+
+Web版は初めに10分ほどかかります。2回目からは短くなります。
 
 メニューや文字は画面の大きさに合わせて縮みます。
 画面が縦に長いと`Game`のカメラが引くので、左右は切れません。
@@ -509,7 +686,7 @@ IDを変えると前の記録とつながらなくなります。名前や説明
   `Decompression Fallback`をオンにします。
 - unityroomのように`Build`の中のファイルだけを送る所もあります。
   そこでは`Fit16x9`のページと使用条件の文が送られません。
-  クレジット画面の「フォントと音」の欄を残してください。
+  クレジットの画面に、フォントとひな形の行を残してください。
 - itch.ioは更新するたびにゲームのURLを替えることがあります。
   統計と実績は残りますが、音量などの設定は元に戻ります。
 
@@ -519,10 +696,12 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 新しいゲームを始めた直後と、画面を変えたあとに実行してください。
 コマンドで動かす方法は[AGENTS.md](../AGENTS.md)にあります。
 
-- EditMode：つなぎ忘れた欄とボタン・読みにくい配色・データの書き間違いを見つける
+- EditMode：つなぎ忘れた欄・行き先の無くなったボタン・読みにくい配色・データの書き間違いを見つける
 - PlayMode：全部の画面を仮想のキーボード・マウス・ゲームパッド・タッチで操作する
 
 テストの間の記録は別の場所に置き、1件ごとに空から始めます。遊んだ記録は変わりません。
+全部通ると、Consoleに「読めない形の記録があったので使わない」の警告が1件残ります。
+読めない記録をわざと渡すテストが出すもので、問題はありません。
 
 PlayModeを実行すると、全部の画面の写真が`Logs/Screens/`に残ります。
 横と縦の比は16:9・21:9・4:3の3つです。文字の重なりは写真を見て確かめてください。
@@ -533,6 +712,8 @@ PlayModeを実行すると、全部の画面の写真が`Logs/Screens/`に残り
 
 Inspectorでつなぐ欄を空のままにするときは、コードの`Tooltip`に「空でもよい」と書きます。
 書いていない欄が空だとテストが失敗します。
+Scene Listのシーン・そこから生成するプレハブ・データの3つを調べます。
+シーンやほかのプレハブに置いたものとバリアントの元は、使う側だけを調べます。
 
 作品に合わせて画面を変えると、テストも直すことがあります。直す所は次のとおりです。
 
@@ -541,6 +722,8 @@ Inspectorでつなぐ欄を空のままにするときは、コードの`Tooltip
 | 遊びのシーンの名前 | `ScreenTestBase`の`GameScene` |
 | 設定の項目 | `SettingsItemsTests`。「音楽」の行は`SoundTests`も |
 | ポーズのキー | `PauseTests`、`TitleAndSettingsTests`、`GamepadTests` |
+| タイトルのボタンの並びと、「はじめる」の行き先 | `TitleAndSettingsTests` |
+| ポーズの「やり直す」と「タイトルへ戻る」 | `PauseTests`、`TouchTests`、`GamepadTests` |
 | 結果の画面 | `ResultTests` |
 | 画面の下の案内 | `HelpFooterTests` |
 | `Game`の`Floating Texts` | `FloatingTextsTests` |

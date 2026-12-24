@@ -15,6 +15,8 @@ namespace Unity2DTemplate.Tests.PlayMode
     {
         private const string ResultScene = "Result";
 
+        private static string viewSettings;
+
         private static Button[] Buttons =>
             Object.FindAnyObjectByType<UiMenu>().GetComponentsInChildren<Button>()
                 .Where(button => button.IsInteractable()).ToArray();
@@ -25,13 +27,15 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator ScoreAndBestScoreAreShown()
         {
-            GameResult.Score = 1200;
+            GameResult.Set(1200);
             yield return Open(ResultScene);
             yield return WaitUntil(() => GameObject.Find("New Record") != null);
+            Transform mark = GameObject.Find("New Record").transform;
+            yield return WaitUntil(() => mark.localScale == Vector3.one);
             Assert.That(TextOf("Score"), Is.EqualTo(1200.ToString("N0")));
             Assert.That(GameObject.Find("Best"), Is.Null, "新記録のときは、前の最高点を出さない");
 
-            GameResult.Score = 300;
+            GameResult.Set(300);
             yield return Open(ResultScene);
             yield return WaitUntil(() => GameObject.Find("Best") != null);
             Assert.That(TextOf("Score"), Is.EqualTo(300.ToString("N0")));
@@ -39,23 +43,55 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(GameObject.Find("New Record"), Is.Null);
         }
 
+        // 0 から数え上げるので、桁の区切りが付いた瞬間に数字が跳ねると目立つ。
+        [UnityTest]
+        public IEnumerator DigitsStayAtTheSameHeight()
+        {
+            yield return Open(ResultScene);
+            var score = GameObject.Find("UI Canvas/Score").GetComponent<TMP_Text>();
+            Assert.That(BaselineOf(score, "1,000"), Is.EqualTo(BaselineOf(score, "999")).Within(0.01f));
+        }
+
         [UnityTest]
         public IEnumerator StagesKeepTheirOwnRecordAndFewerCanBeBetter()
         {
-            SceneManager.sceneLoaded += PreferFewer;
-            GameResult.BestStatisticId = "test_stage_1";
-            GameResult.Score = 12;
+            ChangeView("{\"lowerIsBetter\":true}");
+            GameResult.Set(12, "test_stage_1");
             yield return Open(ResultScene);
             yield return WaitUntil(() => GameObject.Find("New Record") != null);
 
-            GameResult.Score = 20;
+            GameResult.Set(20, "test_stage_1");
             yield return Open(ResultScene);
             yield return WaitUntil(() => GameObject.Find("Best") != null);
             Assert.That(TextOf("Best"), Does.Contain("12"), "少ないほうが残る");
 
-            GameResult.BestStatisticId = "test_stage_2";
+            GameResult.Set(20, "test_stage_2");
             yield return Open(ResultScene);
             yield return WaitUntil(() => GameObject.Find("New Record") != null);
+
+            GameResult.Set(30);
+            yield return Open(ResultScene);
+            yield return WaitUntil(() => GameObject.Find("New Record") != null);
+            Assert.That(GameProfile.Instance.GetStatistic("test_stage_2"), Is.EqualTo(20d), "前に渡した ID には残さない");
+        }
+
+        // 「-」は時間の記録が無いときの表示なので、クリアしたときは一瞬でも見せない。数え始めの所で止めて調べる。
+        [UnityTest]
+        public IEnumerator TimeStartsFromZeroAndADashMeansNoTime()
+        {
+            ChangeView("{\"delaySeconds\":0,\"countSeconds\":1000000000,"
+                + $"\"best\":{{\"format\":{(int)StatisticDisplayFormat.Duration}}}}}");
+            GameResult.Set(83.4);
+            yield return Open(ResultScene);
+            for (int frame = 0; frame < 3; frame++)
+            {
+                Assert.That(TextOf("Score"), Does.StartWith("0:00"));
+                yield return null;
+            }
+
+            GameResult.Set(0);
+            yield return Open(ResultScene);
+            Assert.That(TextOf("Score"), Is.EqualTo("-"));
         }
 
         [UnityTest]
@@ -70,6 +106,17 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return WaitUntil(() => SelectedName == FirstButton.name);
             yield return Press(keyboard.enterKey);
             yield return WaitUntil(HasLeft);
+        }
+
+        // ステージ2を遊んだあとの「もう一回」で、ステージ1が始まらないようにする。タイトルをステージ2の代わりに使う。
+        [UnityTest]
+        public IEnumerator FirstButtonGoesBackToTheSceneThatWasPlayed()
+        {
+            yield return Open("Title");
+            yield return Open(ResultScene);
+            yield return WaitUntil(() => SelectedName == FirstButton.name);
+            yield return Press(keyboard.enterKey);
+            yield return WaitForScene("Title");
         }
 
         [UnityTest]
@@ -108,20 +155,33 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         [TearDown]
-        public void ResetResult()
+        public void ForgetTheResult()
         {
-            SceneManager.sceneLoaded -= PreferFewer;
-            GameResult.BestStatisticId = null;
+            SceneManager.sceneLoaded -= ApplyViewSettings;
+            GameResult.ResetState();
         }
 
-        // 記録を調べる Start より前に変える。
-        private static void PreferFewer(Scene scene, LoadSceneMode mode)
+        // Result View の欄を変えて試す。記録を調べる Start より前に変える。
+        private static void ChangeView(string settings)
+        {
+            viewSettings = settings;
+            SceneManager.sceneLoaded += ApplyViewSettings;
+        }
+
+        private static void ApplyViewSettings(Scene scene, LoadSceneMode mode)
         {
             ResultView view = Object.FindAnyObjectByType<ResultView>();
             if (view != null)
             {
-                JsonUtility.FromJsonOverwrite("{\"lowerIsBetter\":true}", view);
+                JsonUtility.FromJsonOverwrite(viewSettings, view);
             }
+        }
+
+        private static float BaselineOf(TMP_Text label, string text)
+        {
+            label.text = text;
+            label.ForceMeshUpdate();
+            return label.textInfo.characterInfo[0].baseLine;
         }
 
         private static bool HasLeft()

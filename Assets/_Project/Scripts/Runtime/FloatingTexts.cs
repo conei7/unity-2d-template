@@ -6,7 +6,7 @@ namespace Unity2DTemplate
 {
     /// <summary>
     /// 「+100」のような文字を、ゲームの世界のその場所に出す。ぽんと現れ、上へ動いて消える。
-    /// 同じ所へ続けて出すと、前の文字が上へよける。
+    /// 同じ所へ続けて出すと、前の文字が上へよける。縁は背景の色で塗るので、配色を替えても読める。
     /// 出し終えた文字は使い回す。ヒットストップ中も動き、ポーズ中は止まる。
     /// </summary>
     [DisallowMultipleComponent]
@@ -23,6 +23,22 @@ namespace Unity2DTemplate
 
         private readonly List<Item> items = new List<Item>();
         private readonly Stack<TMP_Text> unused = new Stack<TMP_Text>();
+        private Material material;
+
+        private void OnEnable()
+        {
+            UiThemeSettings.Changed += PaintOutline;
+        }
+
+        private void OnDisable()
+        {
+            UiThemeSettings.Changed -= PaintOutline;
+        }
+
+        private void OnDestroy()
+        {
+            Destroy(material);
+        }
 
         /// <summary>強調の色で出す。</summary>
         public void Show(string text, Vector3 position)
@@ -41,13 +57,35 @@ namespace Unity2DTemplate
                 }
             }
 
-            TMP_Text label = unused.Count > 0 ? unused.Pop() : Instantiate(prefab, transform);
+            TMP_Text label = unused.Count > 0 ? unused.Pop() : MakeLabel();
             label.gameObject.SetActive(true);
             label.text = text;
             label.color = color;
             var item = new Item { Label = label, Start = position };
             items.Add(item);
             Move(item);
+        }
+
+        private TMP_Text MakeLabel()
+        {
+            // 元の材質を塗り替えると、プロジェクトのファイルが変わる。写しを1つ作って全部の文字で使う。
+            if (material == null)
+            {
+                material = new Material(prefab.fontSharedMaterial);
+                PaintOutline();
+            }
+
+            TMP_Text label = Instantiate(prefab, transform);
+            label.fontSharedMaterial = material;
+            return label;
+        }
+
+        private void PaintOutline()
+        {
+            if (material != null)
+            {
+                material.SetColor(ShaderUtilities.ID_OutlineColor, UiThemeSettings.Current.GetColor(UiColorRole.Background));
+            }
         }
 
         private void Update()

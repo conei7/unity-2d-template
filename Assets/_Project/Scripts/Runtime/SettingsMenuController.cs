@@ -4,7 +4,10 @@ using UnityEngine.InputSystem;
 
 namespace Unity2DTemplate
 {
-    /// <summary>設定とポーズの画面。開いている間はゲームを止める。タイトル以外では曲も小さくする。</summary>
+    /// <summary>
+    /// 設定とポーズの画面。開いている間はゲームを止める。タイトル以外では曲も小さくする。
+    /// 閉じたあとは、隠れていたゲームの画面が見えてから動き出す。
+    /// </summary>
     public sealed class SettingsMenuController : MonoBehaviour
     {
         // つまみを動かしている間、音量の見本を鳴らす間隔。
@@ -27,12 +30,16 @@ namespace Unity2DTemplate
         private string returnToTitleWarning = "途中のゲームは続きから遊べません。";
         [SerializeField, Tooltip("ほかの窓へ移ったときにも開いて止める。ゲームのシーンでだけオンにする")]
         private bool pauseWhenUnfocused;
+        [SerializeField, Min(0f), Tooltip("閉じて画面が見えてから、ゲームが動き出すまでの秒数。急がないゲームなら 0 でよい")]
+        private float resumeDelay;
         [SerializeField, Tooltip("ポーズと設定を開け閉めするキーとボタン")] private InputAction pauseAction;
 
         private static readonly Color FlashSample = new Color(1f, 1f, 1f, 0.6f);
 
         private bool canOpen = true;
         private bool isOpen;
+        private bool holdsGame;
+        private float resumeWait;
         private bool wasFullScreen;
         private float nextSampleSoundTime;
 
@@ -51,6 +58,12 @@ namespace Unity2DTemplate
             {
                 canOpen = value;
                 ShowOpenButton();
+
+                // 開けない間にほかの窓へ移っていたら、ここで止める。
+                if (canOpen && didStart && isActiveAndEnabled)
+                {
+                    OnApplicationFocus(Application.isFocused);
+                }
             }
         }
 
@@ -78,10 +91,10 @@ namespace Unity2DTemplate
         private void OnDisable()
         {
             UiInput.StopPause(pauseAction);
+            HoldGame(false);
             if (isOpen)
             {
                 isOpen = false;
-                GameTime.SetPausedByMenu(false);
                 AudioManager.Instance?.SetBgmQuiet(false);
             }
         }
@@ -99,15 +112,22 @@ namespace Unity2DTemplate
             {
                 if (confirmationDialog.IsOpen)
                 {
+                    PlaySubmitSound();
                     confirmationDialog.Cancel();
                     return;
                 }
 
+                bool wasOpen = isOpen;
                 Toggle();
+                if (isOpen != wasOpen)
+                {
+                    PlaySubmitSound();
+                }
             }
 
             if (!isOpen)
             {
+                WaitToResume();
                 return;
             }
 
@@ -152,7 +172,7 @@ namespace Unity2DTemplate
             }
 
             isOpen = true;
-            GameTime.SetPausedByMenu(true);
+            HoldGame(true);
             RefreshRows();
             settingsPanel.Open();
         }
@@ -165,8 +185,8 @@ namespace Unity2DTemplate
             }
 
             isOpen = false;
+            resumeWait = resumeDelay;
             settingsPanel.Close();
-            GameTime.SetPausedByMenu(false);
             AudioManager.Instance?.SetBgmQuiet(false);
             AudioManager.Instance?.SaveVolumeSettings();
         }
@@ -231,6 +251,35 @@ namespace Unity2DTemplate
             // 画面が替わるまで開いたままにして、止めたゲームが動いて見えるのを防ぐ。次のシーンが開くと時間は動き出す。
             AudioManager.Instance?.SaveVolumeSettings();
             sceneLoader.LoadScene(sceneName);
+        }
+
+        private void WaitToResume()
+        {
+            if (!holdsGame || settingsPanel.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            resumeWait -= GameTime.RealDeltaTime;
+            if (resumeWait <= 0f)
+            {
+                HoldGame(false);
+            }
+        }
+
+        private void HoldGame(bool value)
+        {
+            if (holdsGame != value)
+            {
+                holdsGame = value;
+                GameTime.SetPausedByMenu(value);
+            }
+        }
+
+        // ボタンは押すと自分で鳴らす。キーで開け閉めしたときも同じ音にする。
+        private static void PlaySubmitSound()
+        {
+            AudioManager.Instance?.PlaySe(UiThemeSettings.Instance?.SubmitSound);
         }
 
         private void ShowOpenButton()

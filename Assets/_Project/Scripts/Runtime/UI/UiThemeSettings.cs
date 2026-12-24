@@ -11,11 +11,11 @@ namespace Unity2DTemplate
     {
         public const string ResourceName = "UiThemeSettings";
 
-        [SerializeField, Tooltip("全画面で使う見た目")] private UiTheme theme;
+        [SerializeField, Tooltip("全画面で使う配色と文字の大きさ")] private UiTheme theme;
 
-        [Header("ボタンの音（空なら鳴らさない）")]
-        [SerializeField, Tooltip("選んだとき")] private AudioClip selectSound;
-        [SerializeField, Tooltip("決めたとき")] private AudioClip submitSound;
+        [Header("ボタンの音")]
+        [SerializeField, Tooltip("選んだとき。空なら鳴らさない")] private AudioClip selectSound;
+        [SerializeField, Tooltip("決めたとき。空なら鳴らさない")] private AudioClip submitSound;
 
         private static UiThemeSettings instance;
 

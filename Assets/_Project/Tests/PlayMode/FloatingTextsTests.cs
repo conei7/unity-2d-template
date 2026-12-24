@@ -35,6 +35,17 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator OutlineFollowsTheTheme()
+        {
+            yield return OpenGame();
+            var texts = Object.FindAnyObjectByType<FloatingTexts>();
+            texts.Show("+100", Vector3.zero);
+            Material material = texts.GetComponentInChildren<TMP_Text>().fontSharedMaterial;
+            Assert.That((Color32)material.GetColor(ShaderUtilities.ID_OutlineColor),
+                Is.EqualTo((Color32)UiThemeSettings.Current.GetColor(UiColorRole.Background)));
+        }
+
+        [UnityTest]
         public IEnumerator TextsAtTheSamePlaceDoNotOverlap()
         {
             yield return OpenGame();

@@ -16,6 +16,34 @@ namespace Unity2DTemplate.Features
 
         private void OnEnable()
         {
+            if (GameProfile.Instance != null)
+            {
+                GameProfile.Instance.StatisticChanged += HandleStatisticChanged;
+                GameProfile.Instance.Cleared += Refresh;
+            }
+
+            Refresh();
+        }
+
+        private void OnDisable()
+        {
+            if (GameProfile.Instance != null)
+            {
+                GameProfile.Instance.StatisticChanged -= HandleStatisticChanged;
+                GameProfile.Instance.Cleared -= Refresh;
+            }
+        }
+
+        private void HandleStatisticChanged(string changedId)
+        {
+            if (changedId == id)
+            {
+                Refresh();
+            }
+        }
+
+        private void Refresh()
+        {
             StatisticDefinition definition = catalog.Find(id);
             if (definition == null)
             {

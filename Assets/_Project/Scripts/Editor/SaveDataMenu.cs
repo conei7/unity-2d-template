@@ -7,11 +7,11 @@ using Microsoft.Win32;
 
 namespace Unity2DTemplate.Editor
 {
-    /// <summary>試しに遊んだ記録を消すメニュー。</summary>
-    internal static class SaveDataMenu
+    /// <summary>試しに遊んだ記録を消す。メニューからは確かめてから消す。</summary>
+    public static class SaveDataMenu
     {
         [MenuItem("Tools/Unity 2D Template/記録と設定を消す")]
-        private static void DeleteSaveData()
+        private static void AskAndDelete()
         {
             if (!EditorUtility.DisplayDialog(
                 "記録と設定を消す",
@@ -22,6 +22,14 @@ namespace Unity2DTemplate.Editor
                 return;
             }
 
+            DeleteAll();
+        }
+
+        /// <summary>
+        /// 聞かずに全部消す。書き出したゲームの分も消えるので、GameProfile.DeleteAll だけのときのように記録が戻ってこない。
+        /// </summary>
+        public static void DeleteAll()
+        {
             GameProfile.DeleteAll();
             PlayerPrefs.DeleteAll();
             PlayerPrefs.Save();

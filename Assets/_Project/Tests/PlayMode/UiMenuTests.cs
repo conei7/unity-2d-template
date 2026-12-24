@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Unity2DTemplate.Features;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
@@ -34,7 +36,10 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Press(keyboard.downArrowKey);
             Assert.That(SelectedName, Is.EqualTo("もどる"));
             yield return Press(keyboard.downArrowKey);
-            Assert.That(SelectedName, Is.EqualTo("3"), "1つだけの段からは右端へ入る");
+            Assert.That(SelectedName, Is.EqualTo("1"), "1つだけの段から格子へは、左端から入る");
+            yield return Select("もどる");
+            yield return Press(keyboard.upArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("4"));
         }
 
         // ステージが1つずつ開いていくと、途中でこの形になる。
@@ -113,6 +118,27 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(SelectedName, Is.EqualTo("2"), "コードで決めた項目から始まる");
         }
 
+        // ステージの札のように、同じプレハブから並べた項目でも、前に選んでいた物へ戻る。
+        [UnityTest]
+        public IEnumerator CardsMadeFromDataReopenAtTheLastOne()
+        {
+            yield return MakeGrid(1, "Card");
+            JsonUtility.FromJsonOverwrite("{\"returnsToLastItem\":true}", menu);
+            GameObject sample = Item("Card");
+            var cards = new List<Button>();
+            RowList.Resize(cards, 3, sample.GetComponent<Button>(), sample.transform.parent);
+            sample.SetActive(false);
+            yield return null;
+            EventSystem.current.SetSelectedGameObject(cards[1].gameObject);
+            yield return null;
+
+            menu.enabled = false;
+            yield return null;
+            menu.enabled = true;
+            yield return null;
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.EqualTo(cards[1].gameObject));
+        }
+
         [UnityTest]
         public IEnumerator KeysDoNotPressTheScreenBehindAWaitingMenu()
         {
@@ -130,15 +156,59 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             Object.FindAnyObjectByType<UiMenu>().gameObject.SetActive(false);
             GameObject button = AddButton("HUD Button", MakeFrontCanvas());
+            JsonUtility.FromJsonOverwrite("{\"changesWhenSelected\":true}", button.AddComponent<ThemedColor>());
             button.AddComponent<UiSelectableFeel>();
             int count = 0;
             button.GetComponent<Button>().onClick.AddListener(() => count++);
             yield return null;
 
             yield return MoveMouse(ScreenPoint(button, 0.5f));
+            Color accent = UiThemeSettings.Current.GetColor(UiColorRole.Accent);
+            yield return WaitUntil(() => button.GetComponent<Image>().color == accent);
             yield return Click();
             Assert.That(count, Is.EqualTo(1));
             yield return Press(keyboard.spaceKey);
+            yield return Press(keyboard.enterKey);
+            Assert.That(count, Is.EqualTo(1));
+            yield return MoveMouse(Vector2.zero);
+            yield return WaitUntil(() => button.GetComponent<Image>().color != accent);
+        }
+
+        // ThemedColor のチェックを外して自分で決めた色は、選んだり外したりしても残る。
+        [UnityTest]
+        public IEnumerator ColorChosenByHandStaysWhenTheButtonIsSelected()
+        {
+            yield return MakeGrid(1, "1", "2");
+            var image = Item("2").GetComponent<Image>();
+            var color = image.gameObject.AddComponent<ThemedColor>();
+            JsonUtility.FromJsonOverwrite("{\"changesWhenSelected\":true}", color);
+            color.enabled = false;
+            image.color = Color.magenta;
+            image.gameObject.AddComponent<UiSelectableFeel>();
+            foreach (string item in new[] { "2", "1" })
+            {
+                yield return Press(keyboard.downArrowKey);
+                Assert.That(SelectedName, Is.EqualTo(item));
+                yield return new WaitForSecondsRealtime(0.2f);
+                Assert.That(image.color, Is.EqualTo(Color.magenta));
+            }
+        }
+
+        // 閉じかけの窓のボタンがもう一度押せると、選んだ強化が2つ付くようなことが起きる。
+        [UnityTest]
+        public IEnumerator ButtonInAClosingPanelIsPressedOnlyOnce()
+        {
+            Object.FindAnyObjectByType<UiMenu>().gameObject.SetActive(false);
+            yield return MakeGrid(1, "1");
+            var panel = menu.gameObject.AddComponent<UiPanelFade>();
+            JsonUtility.FromJsonOverwrite("{\"closeSeconds\":1}", panel);
+            int count = 0;
+            Item("1").GetComponent<Button>().onClick.AddListener(() =>
+            {
+                count++;
+                panel.Close();
+            });
+            yield return Press(keyboard.enterKey);
             yield return Press(keyboard.enterKey);
             Assert.That(count, Is.EqualTo(1));
         }

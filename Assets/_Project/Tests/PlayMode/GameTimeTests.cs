@@ -48,7 +48,8 @@ namespace Unity2DTemplate.Tests.PlayMode
             GameTime.SetPaused(true);
             yield return OpenSettings();
             Settings.Close();
-            yield return WaitForSettingsToClose();
+            yield return WaitUntil(() => !SettingsPanel.activeSelf);
+            yield return null;
             Assert.That(GameTime.IsPaused, Is.True);
             Assert.That(Time.timeScale, Is.EqualTo(0f));
         }

@@ -8,11 +8,13 @@ namespace Unity2DTemplate
     /// ボタンと行の反応。選ぶと少し大きくなって色が変わり、押すと縮む。
     /// マウスを動かすとその下の項目が選ばれるので、光る項目はいつも1つになる。
     /// UiMenu の外に置くと、マウスと指で押すだけのボタンになる。遊んでいる間に出すボタンに使う。
+    /// そのときは、マウスを乗せている間だけ選んだ色になる。
     /// ポーズ中も動く。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class UiSelectableFeel : MonoBehaviour,
-        IPointerMoveHandler, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, ISubmitHandler
+        IPointerEnterHandler, IPointerExitHandler, IPointerMoveHandler,
+        IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, ISubmitHandler
     {
         [SerializeField, Tooltip("選ばれる部品。空なら同じ場所の部品を使う")] private Selectable selectable;
         [SerializeField, Tooltip("大きさを変える見た目。空なら変えない")] private RectTransform visual;
@@ -27,16 +29,25 @@ namespace Unity2DTemplate
         private UiMenu menu;
         private bool wasSelected;
         private bool held;
+        private bool hovered;
         private float pressedUntil;
         private float selectedAmount;
         private float scale = 1f;
 
-        public string HelpText => helpText;
+        /// <summary>選んだときに画面の下へ出す1行。データから並べた札には、並べるときに入れる。</summary>
+        public string HelpText
+        {
+            get => helpText;
+            set => helpText = value;
+        }
 
         private bool IsSelected =>
             EventSystem.current != null
             && selectable != null
             && EventSystem.current.currentSelectedGameObject == selectable.gameObject;
+
+        // 並びに入れず、押すだけに使うボタンか。
+        private bool IsPointerOnly => selectable != null && selectable.navigation.mode == Navigation.Mode.None;
 
         private void Awake()
         {
@@ -63,6 +74,7 @@ namespace Unity2DTemplate
         {
             wasSelected = IsSelected;
             held = false;
+            hovered = false;
             pressedUntil = 0f;
             selectedAmount = wasSelected ? 1f : 0f;
             scale = wasSelected ? selectedScale : 1f;
@@ -81,6 +93,8 @@ namespace Unity2DTemplate
                 }
             }
 
+            // 押すだけのボタンは、光っても音は鳴らさない。遊んでいる間にマウスが通るたびに鳴ると邪魔になる。
+            selected = selected || (hovered && IsPointerOnly && selectable.IsInteractable());
             bool pressed = held || Time.unscaledTime < pressedUntil;
             float goal = pressed ? pressedScale : selected ? selectedScale : 1f;
             float step = Time.unscaledDeltaTime / changeSeconds;
@@ -89,17 +103,23 @@ namespace Unity2DTemplate
             Show();
         }
 
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            hovered = true;
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            hovered = false;
+        }
+
         // Enter ではなく Move を使う。止まっているマウスの下に画面が開いても、キーボードの選択を奪わない。
+        // 名前などを打っている途中でマウスが少し動いても、入力欄から外れないようにする。
         public void OnPointerMove(PointerEventData eventData)
         {
-            if (eventData.pointerPress != null || eventData.dragging || IsSelected
-                || selectable == null || !selectable.IsInteractable() || EventSystem.current == null)
-            {
-                return;
-            }
-
-            // 並びに入れず、押すだけに使うボタン。
-            if (selectable.navigation.mode == Navigation.Mode.None)
+            if (eventData.pointerPress != null || eventData.dragging || IsSelected || IsPointerOnly
+                || selectable == null || !selectable.IsInteractable()
+                || EventSystem.current == null || UiInput.IsTyping)
             {
                 return;
             }

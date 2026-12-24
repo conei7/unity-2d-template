@@ -26,6 +26,13 @@ namespace Unity2DTemplate.Tests.PlayMode
             }
 
             yield return OpenGame();
+            if (Object.FindAnyObjectByType<TouchPad>() != null)
+            {
+                yield return ConnectTouchscreen();
+                yield return Tap(EmptyPoint());
+                yield return TakePictures(GameScene + " Touch");
+            }
+
             yield return OpenSettings();
             yield return WaitForSettingsToOpen();
             yield return TakePictures(GameScene + " Pause");

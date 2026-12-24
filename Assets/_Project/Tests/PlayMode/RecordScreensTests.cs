@@ -23,7 +23,6 @@ namespace Unity2DTemplate.Tests.PlayMode
 
             foreach (string item in RecordItems())
             {
-                Assert.That(SelectedName, Is.EqualTo(first), "開いたとき、いつも同じ項目が選ばれている");
                 yield return Select(item);
                 yield return Press(keyboard.enterKey);
                 yield return WaitUntil(HasLeftExtras);
@@ -34,7 +33,15 @@ namespace Unity2DTemplate.Tests.PlayMode
                 Assert.That(SelectedName, Is.EqualTo("Back Button"), item);
                 yield return Press(keyboard.enterKey);
                 yield return WaitForScene("Extras");
+                Assert.That(SelectedName, Is.EqualTo(item), "見ていた項目へ戻る");
             }
+
+            yield return Press(keyboard.escapeKey);
+            yield return WaitForScene("Title");
+            Assert.That(SelectedName, Is.EqualTo("Records Button"));
+            yield return Press(keyboard.enterKey);
+            yield return WaitForScene("Extras");
+            Assert.That(SelectedName, Is.EqualTo(first), "「もどる」で出たあとは、最初の項目から始まる");
         }
 
         [UnityTest]
@@ -113,7 +120,6 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Select("Records Button");
             yield return Press(pad.buttonSouth);
             yield return WaitForScene("Extras");
-            string first = SelectedName;
             foreach (string item in RecordItems())
             {
                 yield return Select(item);
@@ -122,7 +128,7 @@ namespace Unity2DTemplate.Tests.PlayMode
                 yield return null;
                 yield return Press(pad.buttonEast);
                 yield return WaitForScene("Extras");
-                Assert.That(SelectedName, Is.EqualTo(first));
+                Assert.That(SelectedName, Is.EqualTo(item));
             }
 
             yield return Press(pad.buttonEast);
@@ -162,6 +168,70 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return new WaitForSecondsRealtime(0.5f);
             AudioSource bgm = AudioManager.Instance.GetComponentsInChildren<AudioSource>().Single(source => source.clip == clip);
             Assert.That(bgm.isPlaying, Is.True);
+        }
+
+        // ステージを選ぶ画面は、この画面を複製して作る。札を並べた分だけ、下の「もどる」が下がるようにする。
+        [UnityTest]
+        public IEnumerator BackButtonStaysBelowAGridOfCards()
+        {
+            yield return Open("Extras");
+            Transform menu = Object.FindAnyObjectByType<UiMenu>().transform;
+            var grid = new GameObject("Cards", typeof(RectTransform));
+            grid.transform.SetParent(menu, false);
+            grid.transform.SetAsFirstSibling();
+            FillWithCards(grid, 12);
+            yield return null;
+            AssertFingerSized("札を並べた記録の画面", menu.GetComponentsInChildren<Button>());
+        }
+
+#if UNITY_EDITOR
+        // 札が多くて入りきらないときは、ScrollList の中を格子にする。
+        [UnityTest]
+        public IEnumerator BackButtonStaysBelowALongListOfCards()
+        {
+            const string Path = "Assets/_Project/Prefabs/UI/ScrollList.prefab";
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<ScrollRect>(Path);
+            if (prefab == null)
+            {
+                Assert.Ignore("長い一覧を使っていない");
+            }
+
+            yield return Open("Extras");
+            Transform menu = Object.FindAnyObjectByType<UiMenu>().transform;
+            foreach (Button button in menu.GetComponentsInChildren<Button>().Where(button => button.name != "Back Button"))
+            {
+                button.gameObject.SetActive(false);
+            }
+
+            ScrollRect list = Object.Instantiate(prefab, menu);
+            list.transform.SetAsFirstSibling();
+            Object.DestroyImmediate(list.content.GetComponent<LayoutGroup>());
+            FillWithCards(list.content.gameObject, 40);
+            yield return null;
+            yield return null;
+            Assert.That(list.viewport.rect.height, Is.GreaterThan(500f), "一覧がつぶれている");
+            Assert.That(list.content.rect.height, Is.GreaterThan(list.viewport.rect.height));
+            AssertFingerSized("札を並べた一覧", menu.GetComponentsInChildren<Selectable>());
+
+            yield return Select("Back Button");
+            yield return Press(keyboard.upArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("Card 37"));
+            Assert.That(list.verticalNormalizedPosition, Is.EqualTo(0f).Within(0.01f), "選んだ札が見える所まで送る");
+        }
+#endif
+
+        private static void FillWithCards(GameObject target, int count)
+        {
+            var grid = target.AddComponent<GridLayoutGroup>();
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 4;
+            grid.cellSize = new Vector2(200f, 120f);
+            grid.spacing = new Vector2(24f, 24f);
+            Button card = Object.FindAnyObjectByType<UiMenu>().GetComponentsInChildren<Button>().First();
+            for (int i = 1; i <= count; i++)
+            {
+                Object.Instantiate(card, target.transform).name = $"Card {i}";
+            }
         }
 
         private static bool HasLeftExtras()

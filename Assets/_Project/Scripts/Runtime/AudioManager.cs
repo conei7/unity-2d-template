@@ -29,7 +29,7 @@ namespace Unity2DTemplate
 
         [SerializeField] private AudioMixer audioMixer;
         [SerializeField] private AudioSource bgmSource;
-        [SerializeField, Tooltip("同時に鳴らせる効果音の数だけ置く")] private AudioSource[] seSources;
+        [SerializeField, Tooltip("同時に鳴らせる効果音の数だけ置く。足すときは Output を SE にする")] private AudioSource[] seSources;
 
         private Coroutine bgmChange;
         private float songVolume;

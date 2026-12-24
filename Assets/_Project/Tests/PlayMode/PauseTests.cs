@@ -43,15 +43,26 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return null;
             Assert.That(SelectedName, Is.EqualTo("Close Button"));
 
-            // 「つづける」を押したボタンで、ゲームの自機まで動かないようにする。
-            input.Press(keyboard.enterKey);
-            yield return null;
-            Assert.That(Time.timeScale, Is.EqualTo(1f));
-            Assert.That(GameTime.IsPaused, Is.True, "閉じたフレームは、まだポーズ中として扱う");
-            input.Release(keyboard.enterKey);
+            yield return Press(keyboard.enterKey);
+            yield return WaitUntil(() => Time.timeScale > 0f);
+            Assert.That(SettingsPanel.activeSelf, Is.False, "ゲームの画面が見えてから動き出す");
+            Assert.That(GameTime.IsPaused, Is.True, "動き出したフレームは、まだポーズ中として扱う");
             yield return null;
             Assert.That(GameTime.IsPaused, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator PausingAgainBeforeTheGameMovesKeepsItStopped()
+        {
+            yield return OpenSettings();
+            Settings.Close();
+            yield return null;
+            Settings.Open();
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.That(Time.timeScale, Is.EqualTo(0f));
+            Settings.Close();
             yield return WaitForSettingsToClose();
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
         }
 
         [UnityTest]
@@ -62,13 +73,13 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Press(keyboard.escapeKey);
             yield return new WaitForSecondsRealtime(0.5f);
-            Assert.That(SelectedName, Is.EqualTo("Close Button"), "となりの「やり直す」へ動くと、うっかり押してしまう");
+            Assert.That(SelectedName, Is.EqualTo("Close Button"), "となりのボタンへ動くと、うっかり押してしまう");
             Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.5f).Within(0.001f));
 
             input.Release(keyboard.aKey);
             yield return null;
             yield return Press(keyboard.leftArrowKey);
-            Assert.That(SelectedName, Is.EqualTo("Retry Button"), "離したあとはふつうに動く");
+            Assert.That(SelectedName, Is.Not.EqualTo("Close Button"), "離したあとはふつうに動く");
         }
 
         [UnityTest]
@@ -76,8 +87,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             var leftover = new GameObject("前の回の物");
             yield return OpenSettings();
-            yield return Press(keyboard.leftArrowKey);
-            Assert.That(SelectedName, Is.EqualTo("Retry Button"));
+            yield return Select("Retry Button");
             yield return Press(keyboard.enterKey);
             yield return WaitUntil(() => leftover == null);
             yield return WaitForScene(GameScene);

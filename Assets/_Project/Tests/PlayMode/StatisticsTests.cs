@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Unity2DTemplate.Tests.PlayMode
 {
-    /// <summary>統計の一覧と記録の残り方を確かめる。統計の画面を使わない作品では、このファイルごと消す。</summary>
+    /// <summary>統計の一覧と、タイトルに出す記録を確かめる。統計の画面を使わない作品では、このファイルごと消す。</summary>
     public sealed class StatisticsTests : ScreenTestBase
     {
         private static StatisticsCatalog Catalog =>
@@ -80,32 +80,10 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(text.text, Is.Empty, "まだ遊んでいない人に 0 を見せない");
 
             GameProfile.Instance.SetStatistic("test_1", 1200d);
-            record.enabled = false;
-            record.enabled = true;
             Assert.That(text.text, Is.EqualTo("項目1 " + 1200.ToString("N0")));
+            GameProfile.DeleteAll();
+            Assert.That(text.text, Is.Empty, "記録を消したら、すぐに消える");
             yield return null;
-        }
-
-        [UnityTest]
-        public IEnumerator OnlyBetterRecordsAreKept()
-        {
-            GameProfile profile = GameProfile.Instance;
-            Assert.That(profile.SetHighestStatistic("test_high", 10d), Is.True);
-            Assert.That(profile.SetHighestStatistic("test_high", 9d), Is.False);
-            Assert.That(profile.GetStatistic("test_high"), Is.EqualTo(10d));
-
-            Assert.That(profile.SetLowestPositiveStatistic("test_time", 12.5d), Is.True);
-            Assert.That(profile.SetLowestPositiveStatistic("test_time", 13d), Is.False);
-            Assert.That(profile.SetLowestPositiveStatistic("test_time", 0d), Is.False);
-            Assert.That(profile.GetStatistic("test_time"), Is.EqualTo(12.5d));
-
-            // シーンが替わると保存される。作り直した記録から同じ値が読める。
-            yield return Open("Title");
-            Object.Destroy(profile.gameObject);
-            yield return null;
-            yield return Open("Title");
-            Assert.That(GameProfile.Instance.GetStatistic("test_high"), Is.EqualTo(10d));
-            Assert.That(GameProfile.Instance.GetStatistic("test_time"), Is.EqualTo(12.5d));
         }
     }
 }

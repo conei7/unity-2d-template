@@ -9,6 +9,7 @@ namespace Unity2DTemplate.Features
     /// <summary>
     /// 実績を解除したときの通知。続けて解除したら順に出す。
     /// 見せ終わる前にシーンが替わったら、次のシーンで出し直す。
+    /// 遊んでいる所を隠さないように、ゲームのシーンではためておき、次のシーンで出す。
     /// </summary>
     // ゲームのスクリプトが Start で実績を解除しても出せるように、先に動く。
     [DefaultExecutionOrder(-50)]
@@ -23,6 +24,14 @@ namespace Unity2DTemplate.Features
         [SerializeField] private Image iconImage;
         [SerializeField, Tooltip("絵を決めていない実績に出す印")] private GameObject checkMark;
         [SerializeField, Min(0.1f)] private float visibleSeconds = 3f;
+        [SerializeField, Tooltip("オフなら、このシーンでは出さずにためておき、次のシーンで出す")] private bool showsHere = true;
+
+        /// <summary>このシーンで出すか。ゲームのシーンの中で結果を見せるときは、その間だけ true にする。</summary>
+        public bool ShowsHere
+        {
+            get => showsHere;
+            set => showsHere = value;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         internal static void ClearWaiting()
@@ -70,7 +79,7 @@ namespace Unity2DTemplate.Features
         {
             while (true)
             {
-                if (Waiting.Count == 0)
+                if (!showsHere || Waiting.Count == 0)
                 {
                     yield return null;
                     continue;

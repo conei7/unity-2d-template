@@ -64,6 +64,16 @@ namespace Unity2DTemplate.Tests.EditMode
         }
 
         [Test]
+        public void SaveFromBeforeAnItemWasAddedIsStillRead()
+        {
+            File.WriteAllText(FilePath,
+                $"{{\"version\":1,\"revision\":1,\"integrityMarker\":\"{GameProfile.SaveIntegrityMarker}\"," +
+                "\"statistics\":[{\"id\":\"score\",\"value\":3.0}]}");
+            Assert.That(SavedScore(), Is.EqualTo(3d));
+            Assert.That(ProfileStorage.Load().texts, Is.Empty);
+        }
+
+        [Test]
         public void DeletingLeavesNoCopy()
         {
             SaveTwice(1d, 2d);

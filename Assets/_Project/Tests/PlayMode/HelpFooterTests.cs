@@ -42,13 +42,26 @@ namespace Unity2DTemplate.Tests.PlayMode
         public IEnumerator HelpFollowsTheSelection()
         {
             yield return OpenSettings();
-            yield return Select("SE Row");
             yield return null;
             string first = SettingsHelp;
-            yield return Select("Reduce Flash Row");
-            yield return null;
             Assert.That(first, Is.Not.Empty);
+            yield return Press(keyboard.downArrowKey);
+            yield return null;
             Assert.That(SettingsHelp, Is.Not.Empty.And.Not.EqualTo(first));
+        }
+
+        // データから並べた札の説明はコードで入れる。遊んでいる間は、並びを隠したら説明も消えてほしい。
+        [UnityTest]
+        public IEnumerator HelpCanBeSetByCodeAndDisappearsWithTheMenu()
+        {
+            var footer = GameObject.Find("UI Canvas/Help Footer/Help").GetComponent<TMP_Text>();
+            var menu = Object.FindAnyObjectByType<UiMenu>();
+            menu.Current.GetComponentInParent<UiSelectableFeel>().HelpText = "札の説明";
+            yield return null;
+            Assert.That(footer.text, Is.EqualTo("札の説明"));
+            menu.gameObject.SetActive(false);
+            yield return null;
+            Assert.That(footer.text, Is.Empty);
         }
     }
 }

@@ -17,11 +17,12 @@ MonoBehaviour:
     lines:
     - "\u4F01\u753B\u30FB\u30D7\u30ED\u30B0\u30E9\u30E0\u3000\u540D\u524D\u3092\u66F8\u304F"
     - "\u7D75\u30FB\u97F3\u3000\u540D\u524D\u3092\u66F8\u304F"
-  - heading: "\u30D5\u30A9\u30F3\u30C8\u3068\u97F3"
+  - heading: "\u4F7F\u3063\u305F\u7D20\u6750"
     lines:
     - "Noto Sans JP\u3000Copyright 2014-2021 Adobe"
     - "SIL Open Font License 1.1\u3000https://openfontlicense.org"
     - "Interface Sounds\u3000Kenney\uFF08CC0\uFF09"
+    - "Unity 2D Template\u3000Copyright (c) 2026 conei7\uFF08MIT\uFF09"
   - heading: "\u304A\u793C"
     lines:
     - "\u904A\u3093\u3067\u3044\u305F\u3060\u304D\u3042\u308A\u304C\u3068\u3046\u3054\u3056\u3044\u307E\u3059"

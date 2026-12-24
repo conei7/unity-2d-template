@@ -76,7 +76,7 @@ namespace Unity2DTemplate
 
         // 文字を入れている間のキーは、「戻る」や「ポーズ」として扱わない。
         // Esc で入力をやめると、調べるより先に入力欄から外れるので、前のフレームも見る。
-        private static bool IsTyping => typingFrame >= Time.frameCount - 1;
+        internal static bool IsTyping => typingFrame >= Time.frameCount - 1;
 
         private static InputSystemUIInputModule Module =>
             EventSystem.current != null && EventSystem.current.TryGetComponent(out InputSystemUIInputModule module)
@@ -84,7 +84,7 @@ namespace Unity2DTemplate
                 : null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetState()
+        internal static void ResetState()
         {
             pause = null;
             cancelUsedFrame = -1;

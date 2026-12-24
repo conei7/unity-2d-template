@@ -1,6 +1,6 @@
 # 同梱しているほかの人の素材
 
-このリポジトリの[LICENSE](LICENSE)（MIT）は下の表のファイルには当てはまりません。
+このリポジトリの[LICENSE](LICENSE)は下の表のファイルには当てはまりません。
 それぞれの使用条件に従ってください。
 
 | 素材 | 場所 | 使用条件 |
@@ -17,6 +17,7 @@
 - Unityの2D用ひな形: com.unity.template.universal-2d copyright © 2021 Unity Technologies
 
 `Assets/WebGLTemplates/Fit16x9/`はWeb版のページです。読み込みの部分はUnityの標準のページから写しています。
+写した部分はUnityの素材です。Unityで作るものにだけ使えます。
 
 ## ゲームを配るとき
 

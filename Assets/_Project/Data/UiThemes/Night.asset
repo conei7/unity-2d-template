@@ -19,6 +19,7 @@ MonoBehaviour:
   accent: {r: 1, g: 0.78431374, b: 0.34117648, a: 1}
   onAccent: {r: 0.14117648, g: 0.101960786, b: 0.007843138, a: 1}
   line: {r: 0.2, g: 0.2509804, b: 0.3529412, a: 1}
+  danger: {r: 1, g: 0.41960785, b: 0.41960785, a: 1}
   titleSize: 96
   headingSize: 56
   bodySize: 36

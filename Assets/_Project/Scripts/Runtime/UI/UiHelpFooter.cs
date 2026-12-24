@@ -15,7 +15,8 @@ namespace Unity2DTemplate
         [SerializeField, Tooltip("ゲームパッドを使っているときの案内")] private string gamepadHint;
 
         private string keyboardHint;
-        private GameObject shown;
+        private GameObject current;
+        private UiSelectableFeel item;
 
         private void Awake()
         {
@@ -24,7 +25,8 @@ namespace Unity2DTemplate
 
         private void OnEnable()
         {
-            shown = null;
+            current = null;
+            item = null;
             helpLabel.text = string.Empty;
             ShowKeyHint();
         }
@@ -32,27 +34,35 @@ namespace Unity2DTemplate
         private void Update()
         {
             UiInput.Refresh();
+            ShowHelp();
             ShowKeyHint();
+        }
 
-            GameObject current = menu != null ? menu.Current : null;
-            if (current == shown)
+        // 並びごと隠れたら、説明も消す。
+        private void ShowHelp()
+        {
+            GameObject selected = menu != null && menu.gameObject.activeInHierarchy ? menu.Current : null;
+            if (selected != current)
             {
-                return;
+                current = selected;
+                item = selected != null ? selected.GetComponentInParent<UiSelectableFeel>() : null;
             }
 
-            shown = current;
-            UiSelectableFeel item = current != null ? current.GetComponentInParent<UiSelectableFeel>() : null;
-            helpLabel.text = item != null ? item.HelpText : string.Empty;
+            SetText(helpLabel, item != null ? item.HelpText : string.Empty);
         }
 
         private void ShowKeyHint()
         {
-            string hint = UiInput.Device == UiInputDevice.Keyboard ? keyboardHint
+            SetText(keyHintLabel, UiInput.Device == UiInputDevice.Keyboard ? keyboardHint
                 : UiInput.Device == UiInputDevice.Gamepad ? gamepadHint
-                : string.Empty;
-            if (keyHintLabel.text != hint)
+                : string.Empty);
+        }
+
+        private static void SetText(TMP_Text label, string text)
+        {
+            if (label.text != text)
             {
-                keyHintLabel.text = hint;
+                label.text = text;
             }
         }
     }

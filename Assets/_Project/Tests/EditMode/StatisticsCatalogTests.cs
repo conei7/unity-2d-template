@@ -1,6 +1,8 @@
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Unity2DTemplate.Features;
+using UnityEngine;
 
 namespace Unity2DTemplate.Tests.EditMode
 {
@@ -17,7 +19,42 @@ namespace Unity2DTemplate.Tests.EditMode
             }
         }
 
-        [TestCase(0d, 2, "-")]
+        // 同じ最高点が、結果の画面では「0:43.20」、統計の画面では「43」と出るような食い違いを見つける。
+        [Test]
+        public void SameRecordLooksTheSameOnEveryScreen()
+        {
+            StatisticDefinition[] listed = CatalogChecks.LoadAll<StatisticsCatalog>()
+                .SelectMany(catalog => catalog.Definitions).ToArray();
+            foreach (string path in BuildScenes.Paths)
+            {
+                BuildScenes.Open(path, roots =>
+                {
+                    foreach (MonoBehaviour script in roots
+                                 .SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true)).Where(script => script != null))
+                    {
+                        foreach (StatisticDefinition shown in DefinitionsOf(script))
+                        {
+                            foreach (StatisticDefinition same in listed.Where(item => item.id == shown.id))
+                            {
+                                Assert.That((shown.label, shown.Format(83.456d)), Is.EqualTo((same.label, same.Format(83.456d))),
+                                    $"{path} の {script.name} と統計の一覧で、{shown.id} の名前か見せ方が違う");
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        private static StatisticDefinition[] DefinitionsOf(MonoBehaviour script)
+        {
+            const BindingFlags Fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            return script.GetType().GetFields(Fields)
+                .Where(field => field.FieldType == typeof(StatisticDefinition))
+                .Select(field => (StatisticDefinition)field.GetValue(script))
+                .Where(definition => definition != null).ToArray();
+        }
+
+        [TestCase(0d, 2, "0:00.00")]
         [TestCase(8.5d, 2, "0:08.50")]
         [TestCase(59.996d, 2, "0:59.99")]
         [TestCase(75d, 0, "1:15")]
@@ -26,6 +63,13 @@ namespace Unity2DTemplate.Tests.EditMode
         public void DurationIsEasyToRead(double seconds, int decimalPlaces, string expected)
         {
             Assert.That(StatisticDefinition.FormatDuration(seconds, decimalPlaces), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void TimeWithoutARecordIsNotShownAsZero()
+        {
+            var time = new StatisticDefinition { format = StatisticDisplayFormat.Duration };
+            Assert.That(time.Format(0d), Is.EqualTo("-"));
         }
     }
 }
