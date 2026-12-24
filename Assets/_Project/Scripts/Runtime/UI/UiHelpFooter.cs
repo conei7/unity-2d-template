@@ -9,18 +9,25 @@ namespace Unity2DTemplate
     /// </summary>
     public sealed class UiHelpFooter : MonoBehaviour
     {
-        [SerializeField, Tooltip("説明を出す並び。空ならキーの案内だけを出す")] private UiMenu menu;
+        [SerializeField, Tooltip("説明を出す並び。空なら、同じ Canvas の中で一番手前に開いている並び")] private UiMenu menu;
         [SerializeField] private TMP_Text helpLabel;
         [SerializeField, Tooltip("キーの案内。文字にはキーボード用を書いておく")] private TMP_Text keyHintLabel;
         [SerializeField, Tooltip("ゲームパッドを使っているときの案内")] private string gamepadHint;
 
         private string keyboardHint;
+        private Canvas canvas;
         private GameObject current;
         private UiSelectableFeel item;
+
+        // 遊んでいる途中で窓を開くと、その並びの説明に替わる。ポーズは別の Canvas なので、後ろの画面には出さない。
+        private UiMenu Menu => menu != null ? menu
+            : UiMenu.Front != null && RootCanvasOf(UiMenu.Front) == canvas ? UiMenu.Front
+            : null;
 
         private void Awake()
         {
             keyboardHint = keyHintLabel.text;
+            canvas = RootCanvasOf(this);
         }
 
         private void OnEnable()
@@ -41,14 +48,15 @@ namespace Unity2DTemplate
         // 並びごと隠れたら、説明も消す。
         private void ShowHelp()
         {
-            GameObject selected = menu != null && menu.gameObject.activeInHierarchy ? menu.Current : null;
+            UiMenu shown = Menu;
+            GameObject selected = shown != null && shown.gameObject.activeInHierarchy ? shown.Current : null;
             if (selected != current)
             {
                 current = selected;
                 item = selected != null ? selected.GetComponentInParent<UiSelectableFeel>() : null;
             }
 
-            SetText(helpLabel, item != null ? item.HelpText : string.Empty);
+            SetText(helpLabel, item != null && !item.HidesSelection ? item.HelpText : string.Empty);
         }
 
         private void ShowKeyHint()
@@ -56,6 +64,12 @@ namespace Unity2DTemplate
             SetText(keyHintLabel, UiInput.Device == UiInputDevice.Keyboard ? keyboardHint
                 : UiInput.Device == UiInputDevice.Gamepad ? gamepadHint
                 : string.Empty);
+        }
+
+        private static Canvas RootCanvasOf(Component target)
+        {
+            var canvas = target.GetComponentInParent<Canvas>(true);
+            return canvas != null ? canvas.rootCanvas : null;
         }
 
         private static void SetText(TMP_Text label, string text)

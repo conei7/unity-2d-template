@@ -5,6 +5,7 @@ using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using UnityEngine.UI;
 
 namespace Unity2DTemplate.Tests.EditMode
 {
@@ -98,7 +99,89 @@ namespace Unity2DTemplate.Tests.EditMode
                     $"{place} の {label.name} に ThemedColor が無い。自分で決めた色にするときは、付けてからチェックを外す");
                 Assert.That(label.GetComponent<ThemedTextSize>() != null || label.fontSize >= smallest, Is.True,
                     $"{place} の {label.name} の文字が小さい。ThemedTextSize を付けるか、{smallest} 以上にする");
+                AssertReadableWhenSelected(place, label);
             }
+        }
+
+        // ボタンや札は、選ぶと面の色が変わる。足した文字の色も一緒に変えないと読めなくなる。
+        // 後ろが写真や自分で塗った絵のときは、色が分からないので調べない。
+        private static void AssertReadableWhenSelected(string place, TextMeshProUGUI label)
+        {
+            var feel = label.GetComponentInParent<UiSelectableFeel>(true);
+            var color = label.GetComponent<ThemedColor>();
+            Image back = feel != null && color.enabled ? ImageBehind(label.transform, feel.transform) : null;
+            if (back != null && back.TryGetComponent(out ThemedColor surface) && surface.enabled
+                && RoleWhenSelected(surface, out bool changes) != UiColorRole.None)
+            {
+                UiTheme theme = UiThemeSettings.Current;
+                float ratio = UiTheme.ContrastRatio(
+                    theme.GetColor(RoleWhenSelected(color, out _)), theme.GetColor(RoleWhenSelected(surface, out _)));
+                Assert.That(ratio, Is.GreaterThanOrEqualTo(ReadableRatio),
+                    $"{place} の {feel.name} の {label.name} は、選ぶと後ろの {back.name} の上で読めない。" + (changes
+                        ? "元からある Label を複製して作る"
+                        : "ThemedColor の Changes When Selected をオフにする"));
+            }
+        }
+
+        private static UiColorRole RoleWhenSelected(ThemedColor color, out bool changes)
+        {
+            var data = new SerializedObject(color);
+            changes = data.FindProperty("changesWhenSelected").boolValue;
+            return (UiColorRole)data.FindProperty(changes ? "selectedRole" : "role").intValue;
+        }
+
+        // 文字のすぐ後ろにある絵。隣に置いた小さな絵や、文字が載っていない親は飛ばす。
+        private static Image ImageBehind(Transform label, Transform button)
+        {
+            for (Transform item = label; item != button; item = item.parent)
+            {
+                Rect text = AreaInParent(item);
+                for (int i = item.GetSiblingIndex() - 1; i >= 0; i--)
+                {
+                    var beside = (RectTransform)item.parent.GetChild(i);
+                    bool isFull = beside.anchorMin == Vector2.zero && beside.anchorMax == Vector2.one;
+                    if (IsPainted(beside, out Image image) && (isFull || Covers(AreaInParent(beside), text)))
+                    {
+                        return image;
+                    }
+                }
+
+                // 並べるしくみが大きさを決める物は、0 で保存されていることがある。
+                Rect parent = ((RectTransform)item.parent).rect;
+                if (IsPainted(item.parent, out Image back)
+                    && (parent.size == Vector2.zero || parent.Contains(text.center)))
+                {
+                    return back;
+                }
+            }
+
+            return null;
+        }
+
+        // 押す所を広げただけの透明な絵や、薄く重ねた絵は、後ろの色が見えるので飛ばす。
+        private static bool IsPainted(Transform item, out Image image)
+        {
+            if (!item.TryGetComponent(out image) || !item.gameObject.activeSelf || !image.enabled)
+            {
+                return false;
+            }
+
+            return 0.5f <= (item.TryGetComponent(out ThemedColor color) && color.enabled
+                ? new SerializedObject(color).FindProperty("opacity").floatValue
+                : image.color.a);
+        }
+
+        private static Rect AreaInParent(Transform item)
+        {
+            Rect area = ((RectTransform)item).rect;
+            area.position += (Vector2)item.localPosition;
+            return area;
+        }
+
+        private static bool Covers(Rect outer, Rect inner)
+        {
+            return outer.xMin <= inner.xMin && outer.xMax >= inner.xMax
+                && outer.yMin <= inner.yMin && outer.yMax >= inner.yMax;
         }
     }
 }

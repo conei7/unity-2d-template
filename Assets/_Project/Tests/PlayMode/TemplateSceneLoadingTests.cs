@@ -7,13 +7,13 @@ using UnityEngine.TestTools;
 
 namespace Unity2DTemplate.Tests.PlayMode
 {
-    /// <summary>Build Settings に入れたシーンが全部開けることと、続けて移れることを確かめる。</summary>
+    /// <summary>Scene List に入れたシーンが全部開けることと、続けて移れることを確かめる。</summary>
     public sealed class TemplateSceneLoadingTests : ScreenTestBase
     {
         [UnityTest]
         public IEnumerator EveryEnabledBuildSceneCanBeLoaded()
         {
-            Assert.That(SceneNames, Is.Not.Empty, "Build Settings にシーンが無い");
+            Assert.That(SceneNames, Is.Not.Empty, "Build Profiles の Scene List にシーンが無い");
             foreach (string scene in SceneNames)
             {
                 yield return Open(scene);

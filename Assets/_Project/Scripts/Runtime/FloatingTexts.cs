@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Unity2DTemplate
 {
     /// <summary>
-    /// 「+100」のような文字を、ゲームの世界のその場所に出す。ぽんと現れ、上へ動いて消える。
+    /// 「+100」のような文字をその場所に出す。ぽんと現れ、上へ動いて消える。
+    /// ゲームの世界に置けば世界の位置に、Canvas の中に置けばボタンなどの位置に出る。
     /// 同じ所へ続けて出すと、前の文字が上へよける。縁は背景の色で塗るので、配色を替えても読める。
     /// 出し終えた文字は使い回す。ヒットストップ中も動き、ポーズ中は止まる。
     /// </summary>
@@ -18,7 +19,7 @@ namespace Unity2DTemplate
 
         [SerializeField] private TMP_Text prefab;
         [SerializeField, Min(0.4f), Tooltip("現れてから消えるまでの秒数")] private float seconds = 0.7f;
-        [SerializeField, Tooltip("消えるまでに上へ動く長さ")] private float rise = 1f;
+        [SerializeField, Tooltip("消えるまでに上へ動く長さ。Canvas の中なら 110 くらい")] private float rise = 1f;
         [SerializeField, Min(0f), Tooltip("同じ所へ続けて出したとき、前の文字が上へよける長さ")] private float spacing = 0.7f;
 
         private readonly List<Item> items = new List<Item>();
@@ -40,7 +41,7 @@ namespace Unity2DTemplate
             Destroy(material);
         }
 
-        /// <summary>強調の色で出す。</summary>
+        /// <summary>強調の色で出す。position には、出したい物の transform.position を渡す。</summary>
         public void Show(string text, Vector3 position)
         {
             Show(text, position, UiThemeSettings.Current.GetColor(UiColorRole.Accent));
@@ -48,6 +49,8 @@ namespace Unity2DTemplate
 
         public void Show(string text, Vector3 position, Color color)
         {
+            // Canvas の中では画面の大きさで長さが変わる。動く長さとそろえるため、自分から見た位置で持つ。
+            position = transform.InverseTransformPoint(position);
             foreach (Item other in items)
             {
                 Vector3 distance = other.Start - position;
@@ -116,7 +119,7 @@ namespace Unity2DTemplate
         private void Move(Item item)
         {
             Transform label = item.Label.transform;
-            label.position = item.Start
+            label.localPosition = item.Start
                 + Vector3.up * (rise * Ease.OutCubic(item.Time / seconds) + item.Lift);
             label.localScale = Vector3.one * Ease.OutBack(item.Time / AppearSeconds);
             item.Label.alpha = Mathf.Clamp01((seconds - item.Time) / FadeSeconds);

@@ -63,5 +63,39 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return null;
             Assert.That(footer.text, Is.Empty);
         }
+
+        // 遊びの画面の案内は、並びを決めていない。途中で開いた窓の説明がそのまま出る。
+        [UnityTest]
+        public IEnumerator FooterWithoutAMenuFollowsTheFrontOne()
+        {
+            GameObject footer = GameObject.Find("UI Canvas/Help Footer");
+            JsonUtility.FromJsonOverwrite("{\"menu\":{\"instanceID\":0}}", footer.GetComponent<UiHelpFooter>());
+            UiMenu.Front.Current.GetComponentInParent<UiSelectableFeel>().HelpText = "札の説明";
+            yield return null;
+            var help = footer.transform.Find("Help").GetComponent<TMP_Text>();
+            Assert.That(help.text, Is.EqualTo("札の説明"));
+            yield return OpenSettings();
+            Assert.That(help.text, Is.Empty, "ポーズを開いている間、後ろの画面には出さない");
+        }
+
+        // 選んだ色を隠した札の説明だけが出ていると、指で遊ぶ人にはどの札のことか分からない。
+        [UnityTest]
+        public IEnumerator HelpWaitsForAFingerWhenTheSelectionIsHidden()
+        {
+            var help = GameObject.Find("UI Canvas/Help Footer/Help").GetComponent<TMP_Text>();
+            GameObject card = UiMenu.Front.Current;
+            JsonUtility.FromJsonOverwrite("{\"hidesSelectionOnTouch\":true,\"helpText\":\"札の説明\"}",
+                card.GetComponentInParent<UiSelectableFeel>());
+            yield return null;
+            Assert.That(help.text, Is.EqualTo("札の説明"));
+
+            yield return ConnectTouchscreen();
+            yield return Tap(EmptyPoint());
+            Assert.That(help.text, Is.Empty);
+            input.BeginTouch(1, ScreenPoint(card, 0.5f), queueEventOnly: true, screen: touch);
+            yield return WaitUntil(() => help.text == "札の説明");
+            input.EndTouch(1, EmptyPoint(), queueEventOnly: true, screen: touch);
+            yield return WaitUntil(() => help.text.Length == 0);
+        }
     }
 }

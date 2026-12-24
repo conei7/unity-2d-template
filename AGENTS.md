@@ -57,7 +57,7 @@ GUIDE は次の節だけ読めば足りる。
 | 1つ前のシーンへ戻る | `Scene Loader`の`LoadPreviousScene("Game")`。結果の「もう一回」に入れてある。前のシーンが分からないときだけ`Game`を開く |
 | ステージを選ぶ画面を作る | `Extras.unity`を複製する。GUIDE の「新しいシーンを作る」 |
 | ポーズ中か調べる | `GameTime.IsPaused` |
-| 強化を選ぶ間などにゲームを止める | `GameTime.SetPaused(true)`。終わったら`false`にする |
+| 強化を選ぶ間などにゲームを止める | `GameTime.SetPaused(true)`。終わったら`false`にする。窓は GUIDE の「負けたとき」の手順1と2のとおりに作る |
 | ヒットストップ、スロー | `GameTime.HitStop(seconds)`、`GameTime.Speed` |
 | 遊びの入力を読む | `InputSystem.actions.FindAction("Player/Move")`。`Move`にタッチは入っていないので、次の2つのどちらかで補う |
 | 押している所へ動かす | `UiInput.TryGetHeldPoint(out Vector2 point)`を毎フレーム呼ぶ。マウスと指の両方で動く。ボタンの上で押し始めたものは除いてある |
@@ -66,16 +66,17 @@ GUIDE は次の節だけ読めば足りる。
 | 最後に使った道具を調べる | `UiInput.Device` |
 | 音を鳴らす | `AudioManager.Instance.PlaySe(clip)`、`PlayBgm(clip)` |
 | シーンの曲を決める | `Scene Bgm`の`Clip` |
-| 画面をゆらす | Main Camera の`ScreenShake`の`Shake(strength)`。強さは0〜1。カメラを動かすときは親の`Camera Rig`を動かす |
+| 画面をゆらす | Main Camera の`ScreenShake`の`Shake(strength)`。強さは0〜1。カメラを動かすときは親の`Camera Rig`を動かす。ボタンや文字をゆらすなら、それをまとめた親に`ScreenShake`を付ける |
 | カメラを寄せる、引く | 初めの広さは Main Camera の`Size`で決める。途中で変えるときはコードから`CameraFitter`の`Size`を変える。`orthographicSize`は書き換えない |
 | 盤面を、点数やボタンを避けた範囲に収める | Main Camera の`CameraFitter`の`FitTo(bounds, screenArea)` |
-| 画面を光らせる | `SettingsMenu`の中の`Screen Flash`の`Flash(color)` |
-| 「+100」などをその場に出す | `Game`の`Floating Texts`の`Show("+100", position)` |
+| 画面を光らせる | `PauseMenu`の中の`Screen Flash`の`Flash(color)` |
+| 「+100」などをその場に出す | `Game`の`Floating Texts`の`Show("+100", position)`。ボタンや文字の上に出すなら、代わりに`Prefabs/UI/FloatingTexts.prefab`を`UI Canvas`の一番下に置く |
 | 動きに緩急を付ける | `Ease.OutCubic(t)`、`Ease.OutBack(t)`など |
 | 「おわり」の帯や、重ねて出す窓を開け閉めする | パネルに`UiPanelFade`を付けて`Open()`と`Close()`。初めはオフにして保存する |
 | 配色の色をコードで使う | `UiThemeSettings.Current.GetColor(UiColorRole.Accent)`。敵・とげ・ミスは`Danger` |
 | 残り時間などを、急ぐときだけ強調の色にする | `ThemedColor`の`Changes When Selected`をオンにして`SetSelectedAmount(1f)` |
 | 時計を画面に出す | `StatisticDefinition.FormatDuration(seconds, 2)`で「1:23.45」の形にする |
+| 体力や残り時間のゲージを出す | Unity の`Slider`を置き、`Interactable`をオフにして`Handle Slide Area`を消す。長さは`value`で変える。絵に`ThemedColor`を付け、後ろは`Line`、中は`Accent`にする。`Raycast Target`はオフにする |
 | 操作を1行で教える | `OneTimeHint.prefab`を`UI Canvas`に置く。キーボード・ゲームパッド・指の3つの文を書き、`Id`はヒントごとに変える。プレイヤーがその操作をしたら`Done()`を呼ぶ |
 | 回数・時間・クリアを数える | `Game Session Statistics`。回数と時間は自動。クリアしたら結果へ移る前に`CompleteSession()`を呼ぶ。クリアの回数と最速の時間が残る |
 | 統計を記録する | `GameProfile.Instance`の`AddStatistic(id, 1)`、`SetHighestStatistic(id, value)`、少ないほどよいなら`SetLowestPositiveStatistic(id, value)` |
@@ -84,27 +85,31 @@ GUIDE は次の節だけ読めば足りる。
 | 統計を1つだけ文字で出す | 文字に`StatisticText`を付けて、`Catalog`に`StatisticsCatalog`を入れる |
 | 実績を解除する | `GameProfile.Instance.UnlockAchievement(id)`。通知は自動で出る。`Game`で解除した分は次の画面で出る |
 | 試しに遊んだ記録を消す | Editor で`Unity2DTemplate.Editor.SaveDataMenu.DeleteAll()`を呼ぶ。書き出したゲームの分も消える。メニューは確認の窓が出るので使わない |
-| はい・いいえを聞く | `SettingsMenu`の中の`Confirmation Dialog`の`Show(title, body, onYes)` |
-| ポーズと設定 | `SettingsMenu.prefab`。結果などを見せる間は`SettingsMenuController`の`CanOpen`を`false`にする |
-| ポーズから別のシーンへ移る | `SettingsMenuController`の`LeaveTo("StageSelect")`をボタンの On Click から呼ぶ。ボタンは`Game`に置いた`SettingsMenu`の`Buttons`で、「つづける」の左に足す |
-| ボタンや行を置く | `Assets/_Project/Prefabs/UI/`のプレハブ。縦に並べるボタンは`MenuButton`、横に並べるボタンやステージの札は`BoxButton` |
-| 選んだ項目の説明を画面の下に出す | ボタンに付いた`UiSelectableFeel`の`Help Text`。中身が変わる札にはコードから`HelpText`を入れる |
+| はい・いいえを聞く | `SettingsMenu`（`Game`では`PauseMenu`）の中の`Confirmation Dialog`の`Show(title, body, onYes)` |
+| 設定を変える、ポーズを変える | 設定は`SettingsMenu.prefab`。ポーズはそのバリアントの`PauseMenu.prefab` |
+| 結果などを見せる間、ポーズを止める | `SettingsMenuController`の`CanOpen`を`false`にする |
+| ポーズから別のシーンへ移る | `SettingsMenuController`の`LeaveTo("StageSelect")`をボタンの On Click から呼ぶ。ボタンは`PauseMenu.prefab`の`Buttons`で、「つづける」の左に足す |
+| ボタンや行を置く | `Assets/_Project/Prefabs/UI/`のプレハブ。縦に並べるボタンは`MenuButton`、横に並べるボタンやステージの札は`BoxButton`。文字を足すなら中の`Label`を複製する。新しく作ると、選んだときに読めなくなる |
+| 遊んでいる間に出すボタンを、キーとゲームパッドでも押せるようにする | ボタンに`UiShortcut`を付け、`InputSystem_Actions`に足した操作を`Player/Undo`のように書く |
+| 選んだ項目の説明を画面の下に出す | ボタンに付いた`UiSelectableFeel`の`Help Text`。中身が変わる札にはコードから`HelpText`を入れる。指では触るまで出ず、離すと決まる。選ぶのに要ることは札の中にも書く |
 | データの数だけ札や行を並べる | `RowList.Resize(rows, count, prefab, parent)` |
 | 背景に絵を入れる | `Prefabs/UI/Background.prefab`。`Game`以外の全部の画面に出る。GUIDE の「絵を入れる」 |
+| フォントを替える | フォントを`Assets/_Project/Fonts/`に入れ、Editor で`Unity2DTemplate.Editor.FontMenu.Replace(path)`を呼ぶ。使用条件の文も替える。GUIDE の「日本語フォント」 |
 
 - 統計・実績・クレジットの中身は`Assets/_Project/Data/Features/`のデータに足す。画面の行は自動で増える。
 - 画面に出す統計と実績の ID は、コードで使う前にデータへ足す。
 - クリアの印のように見せない記録の ID は、データへ足さない。足すと統計の画面に並ぶ。
 - クリアの無いゲームでは`CompleteSession()`を呼ばない。
 - 使わない統計と実績は、データと`Game Session Statistics`の欄の両方から ID を消す。ステージのあるゲームの「最速クリア」など。
-- 次のものは無い。要るなら作る：曲と遊びの効果音、ほかの言葉、キー割り当ての変更、ステージ選択、複数のセーブ、文字の入力欄。
+- 次のものは無い。要るなら作る：曲と遊びの効果音、ほかの言葉、キー割り当ての変更、ステージ選択、複数のセーブ、文字の入力欄、縦長の画面。
 
 ## 守ること
 
 - ゲームのコードは`Assets/_Project/Scripts/Runtime/<作品名>/`に置く。名前空間も作品名にする。
 - ひな形のコードやプレハブも、作品に合わせて直してよい。足りない機能は足し、使わないものは消す。
 - `Game`の`Placeholder`は仮の文字とボタン。遊びの入力を作る前に丸ごと消す。残すと Space や A で押される。
-- `Light2D`などの型が見つからなければ、`Unity2DTemplate.Runtime.asmdef`の参照に足す。
+- `Light2D`や買った素材の型が見つからなければ、参照を足す。
+  場所は`Unity2DTemplate.Runtime.asmdef`。相手に asmdef が無いときは GUIDE の「フォルダ構成」のとおりに作る。
 - スプライトには光が当たらない。光を使うなら GUIDE の「2Dの光」のとおりに変える。
 - シーン・プレハブ・アセットのファイルを文字として書き換えない。Unity Editor か MCP for Unity で編集して保存する。
   操作を決める`InputSystem_Actions.inputactions`は JSON なので、文字として直してよい。
@@ -117,6 +122,7 @@ GUIDE は次の節だけ読めば足りる。
 - 点数や残り時間は、右上のポーズのボタンを避けて置く。場所は GUIDE の「遊びの画面で空けておく所」にある。
 - 点数のような大きな文字は、`ThemedTextSize`を付けずに大きさを決めてよい。自分で色を決める文字は、`ThemedColor`を付けてからチェックを外す。
 - キーで選ぶ画面には`UiMenu`を1つだけ、全部のボタンの親に付ける。遊んでいる間に出すボタンはその外に置く。
+  クイズやカードのようにボタンを選ぶ遊びなら、そのボタンも`UiMenu`に入れる。
 - Inspector でつなぐ欄を空のままにするなら、コードの`Tooltip`に「空でもよい」と書く。書かないとテストが失敗する。
   シーンのほか、そこから生成するプレハブとデータの欄も調べている。
 - 押さない絵は`Raycast Target`をオフにする。オンのままだと、その上を押しても遊びに届かない。
@@ -147,7 +153,8 @@ GUIDE は次の節だけ読めば足りる。
 - 遊んでいる途中で開く窓は、自分のテストで大きさを調べる。`AssertFingerSized`が使える。
 - ほかのテストが失敗したら、テストではなくゲームのほうを直す。
 - GUIDE の「自動テスト」の表にあるものをわざと変えたときだけは、テストを合わせて直す。何を直したか人に伝える。
-- 全部の画面の写真が、PlayMode のテストのあとで`Logs/Screens/`に残る。自分のテストの途中で撮るなら`yield return TakePictures("stage1");`と書く。
+- 全部の画面の写真が、PlayMode のテストのあとで`Logs/Screens/`に残る。
+  自分のテストの途中でも`TakePictures("stage1", AssertOnScreen)`で撮れる。ボタンが画面に収まっているかも調べる。
 - Unity の窓を最小化すると Play が進まない。テストが終わらないときは人に戻してもらう。
 
 ## コミット
@@ -155,6 +162,7 @@ GUIDE は次の節だけ読めば足りる。
 - 変えたファイルだけを指定して入れる。
 - 新しいファイルは`.meta`も一緒に入れる。
 - 変えた覚えのない設定やフォントに差分が出たら、入れずに人へ伝える。
+  `UniversalRenderPipelineGlobalSettings.asset`の差分は書き出すと出る。これは元へ戻してよい。
 - Scene List や Product Name を変えたときの`ProjectSettings`は入れる。
 
 ## 作り終えたと言う前に

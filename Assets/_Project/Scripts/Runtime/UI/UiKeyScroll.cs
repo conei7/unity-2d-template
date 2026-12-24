@@ -8,12 +8,15 @@ namespace Unity2DTemplate
     /// <summary>
     /// 画面に入りきらない長い文や一覧を、キーボードとゲームパッドで送れるようにする。
     /// 中にボタンがあれば、選んだボタンが見える所まで送る。無ければ上下キーで送る。
-    /// マウスと指では ScrollRect がそのまま送る。
+    /// マウスと指では ScrollRect がそのまま送る。指のわずかなずれでは送らず、触れたボタンを押す。
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(ScrollRect))]
     public sealed class UiKeyScroll : MonoBehaviour
     {
+        // 指がこれより動いたら送る操作とみなす。画面の高さを1とした長さで、スマホではおよそ1.3mm。
+        private const float DragStart = 0.02f;
+
         [SerializeField, Tooltip("この並びを操作している間だけ送る。空なら、親に付いた並びを使う。それも無ければいつでも送る")] private UiMenu menu;
         [SerializeField, Min(0f), Tooltip("1秒に送る長さ（1920×1080 のとき）")] private float speed = 900f;
 
@@ -26,6 +29,16 @@ namespace Unity2DTemplate
             if (menu == null)
             {
                 menu = GetComponentInParent<UiMenu>();
+            }
+        }
+
+        // 初めの設定は10画素で、画面の細かいスマホでは押しただけの指でも超えてしまう。
+        private void Start()
+        {
+            EventSystem events = EventSystem.current;
+            if (events != null)
+            {
+                events.pixelDragThreshold = Mathf.Max(events.pixelDragThreshold, Mathf.RoundToInt(Screen.height * DragStart));
             }
         }
 

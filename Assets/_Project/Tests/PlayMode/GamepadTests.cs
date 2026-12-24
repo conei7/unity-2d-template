@@ -41,6 +41,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         public IEnumerator StartPausesAndBackClosesOneScreenAtATime()
         {
             yield return OpenGame();
+            yield return WaitForInput();
             string before = SelectedName;
             yield return Press(pad.startButton);
             Assert.That(Time.timeScale, Is.EqualTo(0f));

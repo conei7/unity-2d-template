@@ -1156,6 +1156,7 @@ MonoBehaviour:
   pressedScale: 1
   changeSeconds: 0.08
   disabledAlpha: 0.4
+  hidesSelectionOnTouch: 0
   helpText: 
 --- !u!114 &808692272980861805
 MonoBehaviour:

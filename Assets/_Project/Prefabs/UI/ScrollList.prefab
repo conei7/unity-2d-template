@@ -464,8 +464,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
-  m_Padding: {x: -8, y: -16, z: -8, w: -16}
-  m_Softness: {x: 0, y: 32}
+  m_Padding: {x: -8, y: -12, z: -8, w: -12}
+  m_Softness: {x: 0, y: 24}
 --- !u!1 &9207145418832268087
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Unity2DTemplate.Tests.PlayMode
 {
@@ -35,10 +36,14 @@ namespace Unity2DTemplate.Tests.PlayMode
 
             yield return OpenSettings();
             yield return WaitUntil(() => bgm.volume < 0.5f);
-            yield return Select("BGM Row");
-            yield return WaitUntil(() => bgm.volume > 0.79f);
-            yield return Select("Close Button");
-            yield return WaitUntil(() => bgm.volume < 0.5f);
+            if (HasSettingsRow("BGM Row"))
+            {
+                yield return Select("BGM Row");
+                yield return WaitUntil(() => bgm.volume > 0.79f);
+                yield return Select("Close Button");
+                yield return WaitUntil(() => bgm.volume < 0.5f);
+            }
+
             Settings.Close();
             yield return WaitUntil(() => bgm.volume > 0.79f);
         }
@@ -90,6 +95,31 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(Sources.Any(source => source.clip == submit), Is.False);
             yield return Click();
             Assert.That(Sources.Any(source => source.clip == submit), Is.True);
+        }
+
+        // 「買う」や「1手戻す」は、押した処理の中で押せなくすることがある。
+        [UnityTest]
+        public IEnumerator ButtonThatLocksItselfSoundsOnlyOnce()
+        {
+            AudioClip submit = UiThemeSettings.Instance.SubmitSound;
+            if (submit == null)
+            {
+                Assert.Ignore("ボタンの音を決めていない");
+            }
+
+            var button = GameObject.Find("Settings Button").GetComponent<Button>();
+            button.onClick.AddListener(() => button.interactable = false);
+            yield return Select("Settings Button");
+            ForgetSounds();
+            yield return Press(keyboard.enterKey);
+            Assert.That(Sources.Any(source => source.clip == submit), Is.True);
+
+            Settings.Close();
+            yield return WaitForSettingsToClose();
+            ForgetSounds();
+            yield return MoveMouse(ScreenPoint(button.gameObject, 0.5f));
+            yield return Click();
+            Assert.That(Sources.Any(source => source.clip == submit), Is.False, "押せないボタンは鳴らない");
         }
 
         [UnityTest]

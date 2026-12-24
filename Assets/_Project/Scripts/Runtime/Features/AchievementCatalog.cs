@@ -11,7 +11,7 @@ namespace Unity2DTemplate.Features
         public string title;
         [TextArea] public string description;
         public bool isSecret;
-        [Tooltip("空なら ✓ を出す")] public Sprite icon;
+        [Tooltip("空なら ★ を出す")] public Sprite icon;
     }
 
     [CreateAssetMenu(fileName = "AchievementCatalog", menuName = "Unity 2D Template/Achievement Catalog")]

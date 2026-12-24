@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -5,8 +6,11 @@ using NUnit.Framework;
 using Unity2DTemplate.Features;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace Unity2DTemplate.Tests.PlayMode
 {
@@ -174,6 +178,79 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return WaitUntil(() => button.GetComponent<Image>().color != accent);
         }
 
+        // 「1手戻す」のようなボタンは、決めておいた操作でも押せる。
+        [UnityTest]
+        public IEnumerator ShortcutPressesAButtonOutsideAMenu()
+        {
+            InputAction action = FindPlayerAction(item => item.controls.OfType<KeyControl>().Any());
+            GameObject button = AddShortcut(action);
+            int count = 0;
+            button.GetComponent<Button>().onClick.AddListener(() => count++);
+            yield return null;
+
+            KeyControl key = action.controls.OfType<KeyControl>().First();
+            yield return Press(key);
+            Assert.That(count, Is.EqualTo(1));
+
+            var window = new GameObject("Window", typeof(RectTransform), typeof(Image));
+            window.transform.SetParent(button.transform.parent, false);
+            yield return null;
+            yield return Press(key);
+            Assert.That(count, Is.EqualTo(1), "窓の後ろに隠れている間は押せない");
+            window.SetActive(false);
+            yield return null;
+            yield return Press(key);
+            Assert.That(count, Is.EqualTo(2));
+
+            GameTime.SetPaused(true);
+            yield return Press(key);
+            Assert.That(count, Is.EqualTo(2), "ポーズ中は押せない");
+        }
+
+        // 左クリックや指の入った操作を書くと、ボタンを押した分とで2回になりやすい。
+        [UnityTest]
+        public IEnumerator ShortcutCountsAClickOnlyOnce()
+        {
+            GameObject button = AddShortcut(FindPlayerAction(item => item.controls.Contains(mouse.leftButton)));
+            int count = 0;
+            button.GetComponent<Button>().onClick.AddListener(() => count++);
+            yield return MoveMouse(EmptyPoint());
+            yield return Click();
+            Assert.That(count, Is.EqualTo(0), "ほかの所を押した");
+            yield return MoveMouse(ScreenPoint(button, 0.5f));
+            yield return Click();
+            Assert.That(count, Is.EqualTo(1));
+
+            yield return ConnectTouchscreen();
+            yield return Tap(EmptyPoint());
+            Assert.That(count, Is.EqualTo(1), "指でほかの所を押した");
+            yield return Tap(ScreenPoint(button, 0.5f));
+            Assert.That(count, Is.EqualTo(2));
+        }
+
+        // クイズの答えが塗ってあると、指で遊ぶ人にはもう選んだように見える。
+        [UnityTest]
+        public IEnumerator SelectionCanBeHiddenUntilAFingerTouches()
+        {
+            yield return MakeGrid(1, "1", "2");
+            GameObject answer = Item("1");
+            var image = answer.GetComponent<Image>();
+            Color accent = UiThemeSettings.Current.GetColor(UiColorRole.Accent);
+            JsonUtility.FromJsonOverwrite("{\"changesWhenSelected\":true}", answer.AddComponent<ThemedColor>());
+            JsonUtility.FromJsonOverwrite("{\"hidesSelectionOnTouch\":true}", answer.AddComponent<UiSelectableFeel>());
+            yield return WaitUntil(() => image.color == accent);
+
+            yield return ConnectTouchscreen();
+            yield return Tap(EmptyPoint());
+            yield return WaitUntil(() => image.color != accent);
+            Assert.That(SelectedName, Is.EqualTo("1"), "キーに持ち替えたら、すぐ使える");
+            Vector2 point = ScreenPoint(answer, 0.5f);
+            input.BeginTouch(1, point, queueEventOnly: true, screen: touch);
+            yield return WaitUntil(() => image.color == accent);
+            input.EndTouch(1, point, queueEventOnly: true, screen: touch);
+            yield return WaitUntil(() => image.color != accent);
+        }
+
         // ThemedColor のチェックを外して自分で決めた色は、選んだり外したりしても残る。
         [UnityTest]
         public IEnumerator ColorChosenByHandStaysWhenTheButtonIsSelected()
@@ -246,6 +323,25 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Press(keyboard.downArrowKey);
             Assert.That(SelectedName, Is.EqualTo("1"));
             AssertIsVisible(list, "1");
+        }
+
+        // 触れた指は少しずれる。それだけで一覧が動くと、ボタンを押せない。
+        [UnityTest]
+        public IEnumerator SlippingFingerStillPressesAButtonInALongList()
+        {
+            EventSystem.current.pixelDragThreshold = 1;
+            ScrollRect list = MakeLongList(5);
+            Object.Destroy(list.verticalScrollbar.gameObject);
+            GameObject button = list.content.Find("1").gameObject;
+            int count = 0;
+            button.GetComponent<Button>().onClick.AddListener(() => count++);
+            yield return ConnectTouchscreen();
+            yield return null;
+
+            Vector2 point = ScreenPoint(button, 0.5f);
+            yield return Swipe(point, point + new Vector2(0f, Screen.height * 0.018f), 2);
+            yield return null;
+            Assert.That(count, Is.EqualTo(1));
         }
 
         private static void AssertIsVisible(ScrollRect list, string item)
@@ -334,6 +430,27 @@ namespace Unity2DTemplate.Tests.PlayMode
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 100;
             return canvas.transform;
+        }
+
+        // 使わない操作を消した作品では、調べる相手が無いこともある。
+        private static InputAction FindPlayerAction(Func<InputAction, bool> isWanted)
+        {
+            InputAction action = InputSystem.actions.FindActionMap("Player")?.actions.FirstOrDefault(item =>
+                item.type == InputActionType.Button && !item.bindings.Any(binding => binding.isComposite) && isWanted(item));
+            if (action == null)
+            {
+                Assert.Ignore("Player に、調べられる操作が無い");
+            }
+
+            return action;
+        }
+
+        private static GameObject AddShortcut(InputAction action)
+        {
+            Object.FindAnyObjectByType<UiMenu>().gameObject.SetActive(false);
+            GameObject button = AddButton("Undo Button", MakeFrontCanvas());
+            JsonUtility.FromJsonOverwrite($"{{\"actionName\":\"Player/{action.name}\"}}", button.AddComponent<UiShortcut>());
+            return button;
         }
 
         private static GameObject AddButton(string name, Transform parent)

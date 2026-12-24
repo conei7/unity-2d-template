@@ -3,6 +3,9 @@
 ひな形の中身と、ゲームの作り方の説明です。必要な節だけ読んでください。
 ひな形から始めたゲームでも、このファイルは残しておくと役に立ちます。
 
+ひな形は<https://github.com/conei7/unity-2d-template>にあります。
+あとから入った直しを写すときは、ゲームを作り始めた日よりあとのコミットだけを見れば足ります。
+
 - 始める前：[AIをつなぐ](#aiをつなぐ)、[フォルダ構成](#フォルダ構成)、[シーン構成](#シーン構成)
 - 遊びを作る：[操作](#操作)、[ゲームから使うしくみ](#ゲームから使うしくみ)
 - 画面を変える：[画面の見た目](#画面の見た目)、[設定とポーズ](#設定とポーズ)、[機能を外す](#機能を外す)
@@ -38,8 +41,9 @@ Assets/
    ├─ Art/             # 絵
    ├─ Audio/           # 音とAudioMixer
    ├─ Data/            # 配色と、統計・実績・クレジットのデータ
+   ├─ Fonts/           # 日本語フォント
    ├─ Prefabs/         # 共通のプレハブ（ボタンや行はUI/）
-   ├─ Resources/       # 日本語フォントと、使う配色の設定
+   ├─ Resources/       # 使う配色の設定
    ├─ Scenes/
    ├─ Scripts/
    │  ├─ Runtime/      # ゲームで動くコード
@@ -52,6 +56,13 @@ Assets/
 外に置くと、テストから呼べません。
 ひな形のコードの名前空間は`Unity2DTemplate`です。
 `Scripts/Runtime/Features/`にあるものだけは`Unity2DTemplate.Features`です。
+
+`Light2D`や買った素材の型が見つからないときは、参照を足します。
+`Scripts/Runtime/`の`Unity2DTemplate.Runtime.asmdef`を開きます。
+`Assembly Definition References`に相手を入れてください。
+
+- 素材に`asmdef`が無い：素材のコードが入ったフォルダに作ってから足す
+- その中に`Editor`フォルダがある：そこにも作り、対象を`Editor`だけにする
 
 ## シーン構成
 
@@ -88,7 +99,13 @@ sceneLoader.LoadScene("Game");
 3. 移る側のボタンの`On Click`に、新しいシーンの名前を入れます。
 
 ステージごとにシーンを分けるなら、複製する前に点数の表示や負けたときの窓をプレハブにします。
-あとで直す所が1つで済みます。
+あとで直す所が1つで済みます。ポーズは初めから`PauseMenu.prefab`の1つにまとめてあります。
+
+シーンを分けずに1つの`Game`で面を替えるときも、面ごとに`Game`を開き直します。
+開き直さないと、クリアの回数が1回しか増えません。
+面の番号を`static`で覚えてから、`SettingsMenuController`の`Retry`を呼びます。
+`static`の値はタイトルへ戻っても残ります。最初の面から始める所で番号を戻してください。
+UnityでPlayし直したときも残るので、`GameResult.cs`の`ResetState`と同じ形でも戻します。
 
 ステージを選ぶ画面では次のものを使います。
 
@@ -96,17 +113,20 @@ sceneLoader.LoadScene("Game");
 - 並べ方：`GridLayoutGroup`。[共通プレハブ](#共通プレハブ)に設定のしかたがある
 - クリアの印：`stage_1_cleared`のようなIDの[統計](#統計実績の保存)に1を入れて残す
 - 初めに選んでおくステージ：次のどちらか
-  - 前に遊んだステージ：`UiMenu`の`Returns To Last Item`をオンにする。`Extras.unity`では初めからオン。
+  - 前に押した札：`UiMenu`の`Returns To Last Item`をオンにする。`Extras.unity`では初めからオン。
     札をコードから並べるなら、1枚ずつ違う名前を付ける。`RowList.Resize`で並べると自動で付く
-  - 次に遊ぶステージ：`UiMenu`の`First`を`Start`で入れる。前に遊んだステージよりこちらが選ばれる
+  - 次に遊ぶステージ：`UiMenu`の`First`を`Start`で入れる。前に押した札よりこちらが選ばれる。
+    「次の面へ」で続けて進めるゲームではこちらを使う
 - ステージごとの記録：[点数を結果の画面へ渡す](#点数を結果の画面へ渡す)
 
-メニューの画面を何も無いシーンから作るときは、`Prefabs`の次のものを置きます。
+画面を何も無いシーンから作るときは、カメラと`UI Canvas`を`Extras.unity`から写します。
+音を聞く設定と、画面に合わせて縮む設定が付いているためです。
+そのあと、`Prefabs`の次のものを置きます。
 
 - `EventSystem.prefab`：キーボードやゲームパッドで画面を操作する
 - `AudioManager.prefab`：音を鳴らす
 - `GameProfile.prefab`：統計と実績を残す
-- `SettingsMenu.prefab`：設定とポーズ
+- `SettingsMenu.prefab`：設定。遊ぶ画面には代わりに`PauseMenu.prefab`を置く
 
 `AudioManager`と`GameProfile`はシーンが替わっても残ります。2つ目は自分で消えるので、全部のシーンに置いてかまいません。
 
@@ -125,7 +145,7 @@ sceneLoader.LoadScene("Game");
 
 - 通知の場所：右から264〜864、上から40〜172
 - `Game`の中で結果を見せる間だけ出す：`AchievementToastView`の`ShowsHere`を`true`にする
-- 遊んでいる間もすぐ出す：`Game`に置いた`SettingsMenu`の`Shows Here`をオンにする
+- 遊んでいる間もすぐ出す：`PauseMenu.prefab`の`Shows Here`をオンにする
 
 ## 画面の見た目
 
@@ -159,9 +179,11 @@ Web版の読み込み中の色だけは変わりません。
 - `AchievementRow`：実績の行
 - `CreditSection`：クレジットの1区切り
 - `ScrollList`：行を並べて、入りきらない分を送れる枠（統計と実績で使う）
-- `HelpFooter`：選んだ項目の説明とキーの案内を画面の下に出す1行
+- `HelpFooter`：選んだ項目の説明とキーの案内を画面の下に出す1行。
+  `Game`に足した窓の説明も自動で出る
 - `OneTimeHint`：操作を1行で教えるヒント
 - `TouchPad`：スマホの画面に出すスティックとボタン
+- `FloatingTexts`：ボタンや文字の上に「+100」などを出す
 - `ScreenFader`：シーンを替えるときのフェード
 - `Background`：`Game`以外の全部の画面に敷いた背景
 
@@ -174,14 +196,26 @@ Web版の読み込み中の色だけは変わりません。
   `Extras.unity`を複製した画面では、並べた分だけ下の「もどる」が下がります。
   幅200・高さ120の札なら7列4段まで入ります。
 - ボタンどうしの間は24以上空けます。見た目より12ずつ広く押せるためです。
+- ボタンの高さは置いたボタンごとに変えます。
+  `Extras.unity`を複製した画面だけは`Layout Element`の高さで決まります。
+- ボタンに文字を足すときは、中の`Label`を複製します。
+  新しく作った文字は、選んだときに色が変わらず読めなくなります。
 - `Back`に「もどる」のボタンを入れると、EscとゲームパッドのBで押せます。
 - 項目を増減したときや、押せるかどうかを変えたときは自動で並び直します。
-- 入りきらないときは`Menu`に`ScrollList`を置き、その`Content`に並べます。
-  縦に並べるなら`Content`の`Spacing`を24にします。
-  格子にするなら`Vertical Layout Group`を消して`Grid Layout Group`を付けます。
-  選んだボタンが見える所まで自動で送ります。
+- 入りきらないときは、`Extras.unity`を複製した画面の`Menu`に`ScrollList`を置きます。
+  ボタンはその`Content`に並べます。選んだボタンが見える所まで自動で送ります。
+  - 縦に並べる：`Content`の`Spacing`を24にする
+  - 格子にする：`Vertical Layout Group`を消して`Grid Layout Group`を付ける。
+    幅200の札なら5列まで。7列なら`ScrollList`の幅を1584にする
 - 遊んでいる間に出すボタンは`UiMenu`の外に置きます。
   中に置くと、ジャンプなどのキーでも押されてしまいます。
+  外のボタンをキーとゲームパッドでも押せるようにするには`UiShortcut`を付けます。
+  `Action Name`には`Player/Undo`のように、[操作](#操作)に足した名前を書きます。
+  ポーズ中と、窓の後ろに隠れている間は押されません。
+- クイズやカードのようにボタンを選ぶ遊びでは、そのボタンも`UiMenu`に入れます。
+  矢印キーとゲームパッドで選べるようになります。
+  指で遊ぶときは、触る前から1つに色が付いて見えます。
+  紛らわしければ、ボタンの`Hides Selection On Touch`をオンにします。
 
 新しく置いた文字や絵には、次のコンポーネントを付けて設定につなぎます。
 
@@ -230,8 +264,8 @@ Web版の読み込み中の色だけは変わりません。
 - 画面の右下にキーの案内が出ます。使っている道具に合わせて替わります。
   タッチのときは出ません。
 - 案内の文字は自動では変わりません。キーを変えたら`HelpFooter`の文字も直します。
-  `HelpFooter.prefab`のほかに、`Title`・`Game`・`Result`と`SettingsMenu.prefab`にも別の文字が入っています。
-  `Game`には遊びの画面とポーズの2か所があります。
+  `HelpFooter.prefab`のほかに、`Title`・`Game`・`Result`にも別の文字が入っています。
+  `SettingsMenu.prefab`と`PauseMenu.prefab`の中にもあります。
   ボタンの名前はXbox用です。
 - 指で押す所は縦横120以上にします（1920×1080のとき）。足りないとPlayModeのテストが失敗します。
   遊んでいる途中で開く窓は、自分のテストから`AssertFingerSized`を呼んで調べます。
@@ -262,7 +296,7 @@ Web版の読み込み中の色だけは変わりません。
 遊びを作る前に、`Game`の`Placeholder`と`GamePlaceholderTests.cs`を消します。
 残すとSpaceやゲームパッドのAで、仮のボタンの「クリアする」が押されます。
 
-`Unity2DTemplate.Features`は点数の記録・統計・実績に要ります。
+`Unity2DTemplate.Features`は点数の記録・統計・実績・操作のヒントなどに要ります。
 
 ```csharp
 using Unity2DTemplate;
@@ -305,7 +339,7 @@ private IEnumerator Finish()
 - 時間を競う：点数の代わりに秒数を渡し、`Best`の`Format`を`Duration`にする
 - 手数や時間が少ないほどよい：`Lower Is Better`をオンにする
 - ステージ別に残す：統計の ID も渡す。例：`GameResult.Set(score, "stage_1_best")`
-- 残さない：`Best`の`Id`を空にする。`ResultTests`の記録のテストも消す
+- 残さない：`Best`の`Id`を空にする
 
 同じ記録は統計の画面とタイトルにも出ます。変えたらそちらも合わせます。
 
@@ -328,6 +362,7 @@ private IEnumerator Finish()
 窓は次のように作ります。
 
 1. `UI Canvas`にパネルを置いて`UiPanelFade`を付けます。
+   並びは`Help Footer`より上にします。下に置くと、画面の下の説明が隠れます。
 2. パネルの中に`Result`の`Menu`を写します。`UiMenu`の`Accept After Seconds`は0.5のままにします。
    遊んでいたときの連打で、ボタンが押されるのを防ぎます。
 3. ボタンの`On Click`から`SettingsMenuController`の`Retry`か`LeaveTo`を呼びます。
@@ -349,6 +384,7 @@ GameTime.SetPaused(true);          // 強化を選ぶ間などに止める。終
 ```
 
 - 設定・ポーズ・はいといいえの画面は、開いている間だけ自分でゲームを止めます。
+- 強化などを選ぶ窓は[負けたとき](#負けたとき)の手順1と2のとおりに作ります。選んだら`Close()`で閉じます。
 - `Time.timeScale`は`GameTime`が書き換えます。
   ほかの所で書き換えると、ポーズと打ち消し合います。
 
@@ -356,7 +392,7 @@ GameTime.SetPaused(true);          // 強化を選ぶ間などに止める。終
 
 ```csharp
 [SerializeField] private ScreenShake shake;  // Main Cameraに付いたもの
-[SerializeField] private ScreenFlash flash;  // SettingsMenuのScreen Flash
+[SerializeField] private ScreenFlash flash;  // PauseMenuの中のScreen Flash
 
 shake.Shake(shakeStrength);                  // 強さは0〜1
 flash.Flash(flashColor);                     // 色の透け具合が光の強さになる
@@ -366,6 +402,9 @@ flash.Flash(flashColor);                     // 色の透け具合が光の強�
 - 自分で作ったゆれには`GameSettings.ShakeStrength`を掛けます。
   光には`GameSettings.FlashScale`を掛けます。
 - `ScreenFlash`は1秒に3回までしか光りません。速い点滅で気分が悪くなるのを防ぐためです。
+- ボタンや文字はカメラをゆらしても動きません。
+  ゆらしたい物を`UI Canvas`の下の1つの親にまとめて、親に`Screen Shake`を付けます。
+  `Max Offset`は10くらいにします。`UI Canvas`そのものに付けても動きません。
 - カメラで何かを追うときは、Main Cameraではなく親の`Camera Rig`を動かします。
   Main Cameraを動かすと、ゆれが小さくなります。
 - 初めに映る広さは、Main Cameraの`Size`で決めます。
@@ -396,6 +435,10 @@ transform.position = Vector3.Lerp(from, to, Ease.OutCubic(time / seconds));
 
 - 同じ所へ続けて出すと、前の文字が上へよけます。
 - 文字の大きさと縁の太さは`Prefabs/FloatingText.prefab`で変えます。縁の色は配色の背景の色になります。
+- `Game`の`Floating Texts`が出す文字はボタンやパネルの後ろに隠れます。
+  前に出すときは`Prefabs/UI/FloatingTexts.prefab`を使います。`UI Canvas`の一番下に置きます。
+  `Show`には`button.transform.position`のように、ボタンの位置をそのまま渡します。
+  文字の大きさは中の`Label`で変えます。
 - `Ease`には`OutCubic`・`InCubic`・`InOutCubic`・`OutBack`があります。
 
 ### 操作のヒント
@@ -483,7 +526,7 @@ AudioManager.Instance.PlaySe(clip, volume: hitVolume, pitch: Random.Range(0.95f,
 
 ### はい・いいえを聞く
 
-どのシーンの`SettingsMenu`の中にも`Confirmation Dialog`があります。
+どのシーンの`SettingsMenu`の中にも`Confirmation Dialog`があります。`Game`では`PauseMenu`の中です。
 新しく置かずに、これをつないで使います。
 
 ```csharp
@@ -508,18 +551,19 @@ dialog.Show("記録を消しますか？", "元には戻せません。", GamePr
 | 全画面 | 画面いっぱいの表示と窓の切り替え | 出ない |
 
 - 開いている間はゲームが止まります。
-- `Game`では同じ画面をポーズとして使います。シーンの側で次の所だけを変えています。
+- ポーズは`PauseMenu.prefab`です。`SettingsMenu.prefab`のバリアントなので、設定の行を変えるとポーズも変わります。
+  違うのは次の所だけです。
   - 見出し・右上のボタン・「つづける」と、画面の下の案内の文字
   - 「やり直す」と「タイトルへ戻る」を出すこと、最初に選ぶ項目
-  - `Pause When Unfocused`、`Resume Delay`、`Open Guide`、`Shows Here`
+  - `Pause When Unfocused`、`Resume Delay`、`Shows Here`
 - 「つづける」を押すと、画面が見えてから0.3秒おいて動き出します。
-  `SettingsMenu`の`Resume Delay`で変えられます。急がないゲームなら0にします。
+  `PauseMenu.prefab`の`Resume Delay`で変えられます。急がないゲームなら0にします。
 - 書き出したゲームでは、`Game`からほかの窓へ移ったときもポーズします。
-  `SettingsMenu`の`Pause When Unfocused`で変えられます。
+  `PauseMenu.prefab`の`Pause When Unfocused`で変えられます。
 - `Game`の中で結果やカウントダウンを見せる間は、ポーズを止められます。
   `SettingsMenuController`の`CanOpen`を`false`にします。ボタンとキーの案内も隠れます。
-- ポーズに行き先を足すときは、`Game`に置いた`SettingsMenu`の`Buttons`へ`BoxButton`を置きます。
-  場所は「つづける」の左です。プレハブのほうへ置くと、タイトルの設定にも出ます。
+- ポーズに行き先を足すときは、`PauseMenu.prefab`の`Buttons`へ`BoxButton`を置きます。
+  場所は「つづける」の左です。
   `On Click`から`SettingsMenuController`の`LeaveTo`を呼び、シーンの名前を渡します。
   4つ並べるならボタンの文字を短くします。
 - ゆれや光の値を変えると、その場で見本が出ます。
@@ -527,18 +571,28 @@ dialog.Show("記録を消しますか？", "元には戻せません。", GamePr
 
 使わない項目は`SettingsMenu.prefab`の`Menu`から行を消します。
 曲の無いゲームなら「音楽」、ゆれの無いゲームなら「画面のゆれ」です。
-コードは直さなくてかまいません。直すテストは下の手順4と同じです。
+コードとテストは直さなくてかまいません。
 
 項目を足すときは次の順に作業します。
 画面に収まる行は5つまでです。すでに5つあるので、使わない行を1つ消してから足します。
+6つ以上並べる方法は、このあとにあります。
 
 1. `GameSettings`に値を足します。
 2. `SettingsMenuController`に行の欄と、値を変えるメソッドを足します。
    開いたときの表示は`RefreshRows`で合わせます。
 3. `SettingsMenu.prefab`の`Menu`に行を置きます。
    `On Value Changed`へ手順2のメソッドをつなぎます。
-4. `SettingsItemsTests`にある項目の並びと、消した行のテストを直します。
-   「音楽」を消したら`SoundTests`も直します。
+4. `SettingsItemsTests`の`Rows`に、足した行の名前を並んでいる順で入れます。
+   値が変わることを確かめるテストも足します。
+
+6つ以上並べるときは、手順3の前に`SettingsMenu.prefab`を次のように直します。
+
+1. `Menu`の`Vertical Layout Group`を開きます。
+   `Control Child Size`の`Height`をオンにします。
+2. `Menu`の一番上に`ScrollList`を置き、その`Content`の`Spacing`を24にします。
+3. 行を全部`Content`へ移します。`Buttons`は`Menu`に残します。
+
+選んだ行が見える所まで自動で送ります。指なら行の名前の上を払うと送れます。
 
 ## 統計・実績の保存
 
@@ -574,7 +628,7 @@ ID・名前・表示のしかたを足すと、行が自動で並びます。
 
 `Assets/_Project/Data/Features/AchievementCatalog.asset`を開きます。
 ID・名前・説明・絵を足すと、行が自動で並びます。4行を超えた分は送って見ます。
-絵が空なら「✓」になります。解除すると画面の右上に通知が出ます。
+絵が空なら「★」になります。解除すると画面の右上に通知が出ます。
 `Game`で解除した分は次の画面で出ます。変え方は[遊びの画面で空けておく所](#遊びの画面で空けておく所)にあります。
 
 ### 途中から再開できるようにする
@@ -652,9 +706,24 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 
 ## 日本語フォント
 
-`NotoSansJP-Dynamic`をTextMesh Proの標準のフォントにしています。
+どの文字も`Assets/_Project/Fonts/GameFont.asset`を使っています。中身は`Noto Sans JP`です。
 画面で使った文字だけ、その場で絵を作ります。
 増えた絵は保存するときに自動で消すので、Gitの差分には出ません。
+
+別のフォントに替えるときは次の順に作業します。全部の画面が一度に替わります。
+
+1. `Assets/_Project/Fonts/`にフォントのファイル（ttfかotf）を入れて選びます。
+2. `Tools > Unity 2D Template > 選んだフォントに替える`を押します。
+3. PlayModeのテストを流して、`Logs/Screens/`の写真を見ます。
+   「□」になった所は、そのフォントに無い文字です。
+   前のフォントに戻すときも、そのファイルを選んで同じメニューを押します。
+4. 使わなくなった`Fonts/NotoSansJP/`を消します。
+5. 使用条件を新しいフォントのものに替えます。場所は次の3つです。
+   - `Assets/StreamingAssets/Licenses/Noto Sans JP.txt`
+   - `CreditsCatalog.asset`の「使った素材」
+   - `THIRD-PARTY-NOTICES.md`
+
+ゲームに入れて配ってよいフォントかどうかを、替える前に確かめてください。
 
 ## 書き出す
 
@@ -663,6 +732,10 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 3. 書き出し先に`Builds/`の下のフォルダを選びます。ここはGitに入りません。
 
 Web版は初めに10分ほどかかります。2回目からは短くなります。
+
+書き出したあとに、設定ファイルの差分がGitに出ることもあります。
+`Settings/`の`UniversalRenderPipelineGlobalSettings.asset`です。
+Unityが書き出しのために足したものなので、元に戻してかまいません。
 
 メニューや文字は画面の大きさに合わせて縮みます。
 画面が縦に長いと`Game`のカメラが引くので、左右は切れません。
@@ -697,7 +770,8 @@ Web版は初めに10分ほどかかります。2回目からは短くなりま�
 コマンドで動かす方法は[AGENTS.md](../AGENTS.md)にあります。
 
 - EditMode：つなぎ忘れた欄・行き先の無くなったボタン・読みにくい配色・データの書き間違いを見つける
-- PlayMode：全部の画面を仮想のキーボード・マウス・ゲームパッド・タッチで操作する
+- PlayMode：全部の画面を仮想のキーボード・マウス・ゲームパッド・タッチで操作する。
+  小さすぎるボタンや、画面からはみ出したボタンも見つける
 
 テストの間の記録は別の場所に置き、1件ごとに空から始めます。遊んだ記録は変わりません。
 全部通ると、Consoleに「読めない形の記録があったので使わない」の警告が1件残ります。
@@ -705,7 +779,11 @@ Web版は初めに10分ほどかかります。2回目からは短くなりま�
 
 PlayModeを実行すると、全部の画面の写真が`Logs/Screens/`に残ります。
 横と縦の比は16:9・21:9・4:3の3つです。文字の重なりは写真を見て確かめてください。
-自分のテストの途中で撮るときは`yield return TakePictures("stage1");`と書きます。
+自分のテストの途中でも撮れます。ボタンが画面に収まっているかも一緒に調べます。
+
+```csharp
+yield return TakePictures("stage1", AssertOnScreen);
+```
 
 `Game`の`Placeholder`を消したら、`GamePlaceholderTests.cs`も消します。
 代わりに自分のゲームのテストを書いてください。PlayModeのテストは`ScreenTestBase`を継ぎます。
@@ -720,10 +798,9 @@ Scene Listのシーン・そこから生成するプレハブ・データの3つ
 | 変えたもの | 直すファイル |
 | --- | --- |
 | 遊びのシーンの名前 | `ScreenTestBase`の`GameScene` |
-| 設定の項目 | `SettingsItemsTests`。「音楽」の行は`SoundTests`も |
+| 設定に足した項目 | `SettingsItemsTests` |
 | ポーズのキー | `PauseTests`、`TitleAndSettingsTests`、`GamepadTests` |
 | タイトルのボタンの並びと、「はじめる」の行き先 | `TitleAndSettingsTests` |
 | ポーズの「やり直す」と「タイトルへ戻る」 | `PauseTests`、`TouchTests`、`GamepadTests` |
 | 結果の画面 | `ResultTests` |
 | 画面の下の案内 | `HelpFooterTests` |
-| `Game`の`Floating Texts` | `FloatingTextsTests` |

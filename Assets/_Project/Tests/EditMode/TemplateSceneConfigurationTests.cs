@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace Unity2DTemplate.Tests.EditMode
 {
-    /// <summary>Build Settings に入れたシーンと、プレハブとデータのつなぎ忘れを見つける。</summary>
+    /// <summary>Scene List に入れたシーンと、プレハブとデータのつなぎ忘れを見つける。</summary>
     public sealed class TemplateSceneConfigurationTests
     {
         private static string[] ScenePaths => BuildScenes.Paths;
@@ -19,7 +19,7 @@ namespace Unity2DTemplate.Tests.EditMode
         [Test]
         public void TitleIsTheFirstScene()
         {
-            Assert.That(ScenePaths, Is.Not.Empty, "Build Settings にシーンが無い");
+            Assert.That(ScenePaths, Is.Not.Empty, "Build Profiles の Scene List にシーンが無い");
             Assert.That(Path.GetFileNameWithoutExtension(ScenePaths[0]), Is.EqualTo("Title"), "起動すると先頭のシーンが開く");
         }
 
@@ -49,8 +49,9 @@ namespace Unity2DTemplate.Tests.EditMode
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (prefab.TryGetComponent(out LayoutElement layout) && layout.preferredHeight >= 0f)
                 {
-                    Assert.That(((RectTransform)prefab.transform).sizeDelta.y, Is.EqualTo(layout.preferredHeight),
-                        $"{path} の高さと、Layout Element の Preferred Height を同じ値にする");
+                    float height = ((RectTransform)prefab.transform).sizeDelta.y;
+                    Assert.That(new[] { layout.minHeight, layout.preferredHeight }, Is.All.EqualTo(height),
+                        $"{path} の高さと、Layout Element の Min Height と Preferred Height を同じ値にする");
                 }
             }
         }
@@ -234,7 +235,7 @@ namespace Unity2DTemplate.Tests.EditMode
                     || method == nameof(SettingsMenuController.LeaveTo))
                 {
                     string destination = call.FindPropertyRelative("m_Arguments.m_StringArgument").stringValue;
-                    Assert.That(sceneNames, Does.Contain(destination), $"{place} の行き先が Build Settings に無い");
+                    Assert.That(sceneNames, Does.Contain(destination), $"{place} の行き先が Build Profiles の Scene List に無い");
                 }
             }
         }

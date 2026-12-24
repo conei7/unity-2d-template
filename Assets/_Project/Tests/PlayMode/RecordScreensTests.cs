@@ -175,13 +175,14 @@ namespace Unity2DTemplate.Tests.PlayMode
         public IEnumerator BackButtonStaysBelowAGridOfCards()
         {
             yield return Open("Extras");
-            Transform menu = Object.FindAnyObjectByType<UiMenu>().transform;
+            Transform menu = HideRecordItems();
             var grid = new GameObject("Cards", typeof(RectTransform));
             grid.transform.SetParent(menu, false);
             grid.transform.SetAsFirstSibling();
             FillWithCards(grid, 12);
             yield return null;
             AssertFingerSized("札を並べた記録の画面", menu.GetComponentsInChildren<Button>());
+            AssertOnScreen("札を並べた記録の画面");
         }
 
 #if UNITY_EDITOR
@@ -197,12 +198,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             }
 
             yield return Open("Extras");
-            Transform menu = Object.FindAnyObjectByType<UiMenu>().transform;
-            foreach (Button button in menu.GetComponentsInChildren<Button>().Where(button => button.name != "Back Button"))
-            {
-                button.gameObject.SetActive(false);
-            }
-
+            Transform menu = HideRecordItems();
             ScrollRect list = Object.Instantiate(prefab, menu);
             list.transform.SetAsFirstSibling();
             Object.DestroyImmediate(list.content.GetComponent<LayoutGroup>());
@@ -220,6 +216,18 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 #endif
 
+        // 「もどる」だけを残す。
+        private static Transform HideRecordItems()
+        {
+            Transform menu = Object.FindAnyObjectByType<UiMenu>().transform;
+            foreach (Transform item in menu.Cast<Transform>().Where(item => item.name != "Back Button"))
+            {
+                item.gameObject.SetActive(false);
+            }
+
+            return menu;
+        }
+
         private static void FillWithCards(GameObject target, int count)
         {
             var grid = target.AddComponent<GridLayoutGroup>();
@@ -227,7 +235,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             grid.constraintCount = 4;
             grid.cellSize = new Vector2(200f, 120f);
             grid.spacing = new Vector2(24f, 24f);
-            Button card = Object.FindAnyObjectByType<UiMenu>().GetComponentsInChildren<Button>().First();
+            Button card = target.GetComponentInParent<UiMenu>().GetComponentInChildren<Button>();
             for (int i = 1; i <= count; i++)
             {
                 Object.Instantiate(card, target.transform).name = $"Card {i}";

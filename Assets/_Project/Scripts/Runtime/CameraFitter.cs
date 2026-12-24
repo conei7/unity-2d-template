@@ -46,7 +46,7 @@ namespace Unity2DTemplate
                 area.size.x / screenArea.width / DesignAspect);
             Size = height * 0.5f;
 
-            // カメラだけを動かすと、ゆれが終わったときに元の場所へ戻る。親があれば親を動かす。
+            // カメラは ScreenShake が動かしているので、親があれば親を動かす。
             Vector2 shift = (screenArea.center - new Vector2(0.5f, 0.5f)) * height;
             Vector3 move = area.center - new Vector3(shift.x * DesignAspect, shift.y) - transform.position;
             Transform rig = transform.parent != null ? transform.parent : transform;

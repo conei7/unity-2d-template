@@ -20,6 +20,8 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator EveryPauseKeyStopsAndContinuesTheGame()
         {
+            // 遊びの画面の並びが、開いてしばらく何も受け付けないこともある。
+            yield return WaitForInput();
             string before = SelectedName;
             KeyControl[] keys = Settings.PauseAction.controls.OfType<KeyControl>().ToArray();
             Assert.That(keys, Is.Not.Empty, "SettingsMenu の Pause Action にキーが無い");

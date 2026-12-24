@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 namespace Unity2DTemplate.Tests.EditMode
 {
-    /// <summary>Build Settings に入れたシーンを順に調べるための助け。開いているシーンには触らない。</summary>
+    /// <summary>Scene List に入れたシーンを順に調べるための助け。開いているシーンには触らない。</summary>
     internal static class BuildScenes
     {
         public static string[] Paths =>

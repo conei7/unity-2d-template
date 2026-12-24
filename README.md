@@ -15,10 +15,11 @@ AIにゲームを作らせるときに渡す決まりも[AGENTS.md](AGENTS.md)�
 - キーボード・マウス・ゲームパッド・タッチで全画面を操作できる
 - 文言は日本語で、日本語フォントを同梱している
 - 色や文字の大きさは設定ファイル1つで変えられる。3種類の配色が付いている
+- フォントを替えると全部の画面の文字が一度に替わる
 - ヒットストップ・画面のゆれ・浮かぶ点数・操作のヒントをすぐ使える
 - スマホの画面にスティックとボタンを出せる
 - WindowsとWebに書き出せる
-- 画面と操作を確かめるテストが170件以上ある
+- 画面と操作を確かめるテストが180件以上ある
 
 遊びの中身は入っていません。`Game`シーンに自分で作ります。
 次のものも無いので、要るときは自分で足してください。
@@ -28,6 +29,7 @@ AIにゲームを作らせるときに渡す決まりも[AGENTS.md](AGENTS.md)�
 - キー割り当ての変更
 - 複数のセーブとステージ選択
 - 名前などの文字を打つ画面
+- 縦長の画面（横長の16:9で作ってある）
 
 *A Unity 6 starter project for 2D games with a Japanese UI. It includes title, pause, settings, result, statistics, achievements and credits screens, all usable with keyboard, mouse, gamepad and touch. Rules for AI coding agents are in [AGENTS.md](AGENTS.md) (Japanese). MIT licensed.*
 
@@ -84,7 +86,7 @@ AIを使わないなら、Unityで開く前に外します。
 - Product NameかCompany Nameを公開したあとに変えると、それまでの記録は引き継がれません。
 - フォルダごと写すときは`Library`を除きます。`origin`も自分のリポジトリに変えます。
 - あとからひな形に入った直しは、作ったゲームには届きません。
-  要るものはコミットの一覧を見て写します。
+  要るものはコミットの一覧を見て写します。ゲームを作り始めた日よりあとのものだけを見れば足ります。
 - 買った素材を入れたら、リポジトリを公開しないでください。
   多くの素材は、そのままの形で配ることを禁じています。
 

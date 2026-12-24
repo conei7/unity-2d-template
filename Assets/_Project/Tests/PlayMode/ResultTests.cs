@@ -27,6 +27,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator ScoreAndBestScoreAreShown()
         {
+            ChangeView(StatisticDisplayFormat.Integer, false);
             GameResult.Set(1200);
             yield return Open(ResultScene);
             yield return WaitUntil(() => GameObject.Find("New Record") != null);
@@ -55,7 +56,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator StagesKeepTheirOwnRecordAndFewerCanBeBetter()
         {
-            ChangeView("{\"lowerIsBetter\":true}");
+            ChangeView(StatisticDisplayFormat.Integer, true);
             GameResult.Set(12, "test_stage_1");
             yield return Open(ResultScene);
             yield return WaitUntil(() => GameObject.Find("New Record") != null);
@@ -79,8 +80,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator TimeStartsFromZeroAndADashMeansNoTime()
         {
-            ChangeView("{\"delaySeconds\":0,\"countSeconds\":1000000000,"
-                + $"\"best\":{{\"format\":{(int)StatisticDisplayFormat.Duration}}}}}");
+            ChangeView(StatisticDisplayFormat.Duration, false, ",\"delaySeconds\":0,\"countSeconds\":1000000000");
             GameResult.Set(83.4);
             yield return Open(ResultScene);
             for (int frame = 0; frame < 3; frame++)
@@ -110,11 +110,20 @@ namespace Unity2DTemplate.Tests.PlayMode
 
         // ステージ2を遊んだあとの「もう一回」で、ステージ1が始まらないようにする。タイトルをステージ2の代わりに使う。
         [UnityTest]
-        public IEnumerator FirstButtonGoesBackToTheSceneThatWasPlayed()
+        public IEnumerator RetryGoesBackToTheSceneThatWasPlayed()
         {
             yield return Open("Title");
             yield return Open(ResultScene);
+            Button retry = Buttons.FirstOrDefault(button =>
+                Enumerable.Range(0, button.onClick.GetPersistentEventCount()).Any(index =>
+                    button.onClick.GetPersistentMethodName(index) == nameof(SceneLoader.LoadPreviousScene)));
+            if (retry == null)
+            {
+                Assert.Ignore("行き先を決めたボタンしか無い");
+            }
+
             yield return WaitUntil(() => SelectedName == FirstButton.name);
+            yield return Select(retry.name);
             yield return Press(keyboard.enterKey);
             yield return WaitForScene("Title");
         }
@@ -161,10 +170,12 @@ namespace Unity2DTemplate.Tests.PlayMode
             GameResult.ResetState();
         }
 
-        // Result View の欄を変えて試す。記録を調べる Start より前に変える。
-        private static void ChangeView(string settings)
+        // Result View の欄を決めてから試す。作品に合わせて記録の残し方を変えてあっても、同じように調べられる。
+        // 記録を調べる Start より前に変える。
+        private static void ChangeView(StatisticDisplayFormat format, bool lowerIsBetter, string more = "")
         {
-            viewSettings = settings;
+            viewSettings = $"{{\"lowerIsBetter\":{(lowerIsBetter ? "true" : "false")},"
+                + $"\"best\":{{\"id\":\"test_best\",\"format\":{(int)format}}}{more}}}";
             SceneManager.sceneLoaded += ApplyViewSettings;
         }
 

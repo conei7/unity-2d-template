@@ -11,16 +11,23 @@ namespace Unity2DTemplate.Tests.PlayMode
 {
     /// <summary>
     /// 設定の項目が効くこと、残ること、前の版の記録を読めることを確かめる。
-    /// 項目を足したり外したりしたら、このファイルを直す。「音楽」を外したら SoundTests も直す。
+    /// 使わない行を消しただけなら、直さなくてよい。行を足したら Rows に入れて、値が変わるテストも書く。
     /// </summary>
     public sealed class SettingsItemsTests : ScreenTestBase
     {
+        // 上から並んでいる順。
+        private static readonly string[] Rows =
+        {
+            "BGM Row", "SE Row", "Shake Row", "Reduce Flash Row", "Full Screen Row"
+        };
+
         [UnityTest]
         public IEnumerator RowsAreInOrder()
         {
             yield return OpenSettings();
-            Assert.That(SelectedName, Is.EqualTo("BGM Row"));
-            foreach (string expected in new[] { "SE Row", "Shake Row", "Reduce Flash Row", "Full Screen Row", "Close Button" })
+            string[] items = Rows.Where(HasSettingsRow).Append("Close Button").ToArray();
+            Assert.That(SelectedName, Is.EqualTo(items[0]));
+            foreach (string expected in items.Skip(1))
             {
                 yield return Press(keyboard.downArrowKey);
                 Assert.That(SelectedName, Is.EqualTo(expected));
@@ -31,36 +38,51 @@ namespace Unity2DTemplate.Tests.PlayMode
         public IEnumerator EverySettingChangesByKeyboard()
         {
             yield return OpenSettings();
-            yield return Select("BGM Row");
-            yield return Press(keyboard.rightArrowKey);
-            Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
-            Assert.That(ValueOf("BGM Row"), Is.EqualTo("60"));
-            Assert.That(MixerVolume("BGMVolume"), Is.EqualTo(0.6f).Within(0.01f), "鳴る音の大きさも変わる");
+            if (HasSettingsRow("BGM Row"))
+            {
+                yield return Select("BGM Row");
+                yield return Press(keyboard.rightArrowKey);
+                Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
+                Assert.That(ValueOf("BGM Row"), Is.EqualTo("60"));
+                Assert.That(MixerVolume("BGMVolume"), Is.EqualTo(0.6f).Within(0.01f), "鳴る音の大きさも変わる");
+            }
 
-            yield return Select("SE Row");
-            yield return Press(keyboard.leftArrowKey);
-            Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.4f).Within(0.001f));
-            Assert.That(MixerVolume("SEVolume"), Is.EqualTo(0.4f).Within(0.01f), "鳴る音の大きさも変わる");
+            if (HasSettingsRow("SE Row"))
+            {
+                yield return Select("SE Row");
+                yield return Press(keyboard.leftArrowKey);
+                Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.4f).Within(0.001f));
+                Assert.That(MixerVolume("SEVolume"), Is.EqualTo(0.4f).Within(0.01f), "鳴る音の大きさも変わる");
+            }
 
-            yield return Select("Shake Row");
-            yield return Press(keyboard.leftArrowKey);
-            Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.9f).Within(0.001f));
-            Assert.That(ValueOf("Shake Row"), Is.EqualTo("90"));
+            if (HasSettingsRow("Shake Row"))
+            {
+                yield return Select("Shake Row");
+                yield return Press(keyboard.leftArrowKey);
+                Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.9f).Within(0.001f));
+                Assert.That(ValueOf("Shake Row"), Is.EqualTo("90"));
+            }
 
-            yield return Select("Reduce Flash Row");
-            yield return Press(keyboard.enterKey);
-            Assert.That(GameSettings.ReduceFlash, Is.True);
-            Assert.That(ValueOf("Reduce Flash Row"), Is.EqualTo("オン"));
-            yield return Press(keyboard.rightArrowKey);
-            Assert.That(GameSettings.ReduceFlash, Is.True, "オンのときに右を押しても変わらない");
-            yield return Press(keyboard.leftArrowKey);
-            Assert.That(GameSettings.ReduceFlash, Is.False);
-            Assert.That(ValueOf("Reduce Flash Row"), Is.EqualTo("オフ"));
+            if (HasSettingsRow("Reduce Flash Row"))
+            {
+                yield return Select("Reduce Flash Row");
+                yield return Press(keyboard.enterKey);
+                Assert.That(GameSettings.ReduceFlash, Is.True);
+                Assert.That(ValueOf("Reduce Flash Row"), Is.EqualTo("オン"));
+                yield return Press(keyboard.rightArrowKey);
+                Assert.That(GameSettings.ReduceFlash, Is.True, "オンのときに右を押しても変わらない");
+                yield return Press(keyboard.leftArrowKey);
+                Assert.That(GameSettings.ReduceFlash, Is.False);
+                Assert.That(ValueOf("Reduce Flash Row"), Is.EqualTo("オフ"));
+            }
 
-            yield return Select("Full Screen Row");
-            yield return Press(keyboard.enterKey);
-            Assert.That(GameSettings.FullScreen, Is.True);
-            Assert.That(ValueOf("Full Screen Row"), Is.EqualTo("オン"));
+            if (HasSettingsRow("Full Screen Row"))
+            {
+                yield return Select("Full Screen Row");
+                yield return Press(keyboard.enterKey);
+                Assert.That(GameSettings.FullScreen, Is.True);
+                Assert.That(ValueOf("Full Screen Row"), Is.EqualTo("オン"));
+            }
         }
 
         [UnityTest]
@@ -68,25 +90,37 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             yield return ConnectGamepad();
             yield return OpenSettings();
-            yield return Select("BGM Row");
-            yield return PushStick(Vector2.right);
-            Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
+            if (HasSettingsRow("BGM Row"))
+            {
+                yield return Select("BGM Row");
+                yield return PushStick(Vector2.right);
+                Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.6f).Within(0.001f));
+            }
 
-            yield return Select("Shake Row");
-            yield return PushStick(Vector2.left);
-            Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.9f).Within(0.001f));
+            if (HasSettingsRow("Shake Row"))
+            {
+                yield return Select("Shake Row");
+                yield return PushStick(Vector2.left);
+                Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.9f).Within(0.001f));
+            }
 
-            yield return Select("Reduce Flash Row");
-            yield return Press(pad.buttonSouth);
-            Assert.That(GameSettings.ReduceFlash, Is.True);
-            yield return PushStick(Vector2.left);
-            Assert.That(GameSettings.ReduceFlash, Is.False);
+            if (HasSettingsRow("Reduce Flash Row"))
+            {
+                yield return Select("Reduce Flash Row");
+                yield return Press(pad.buttonSouth);
+                Assert.That(GameSettings.ReduceFlash, Is.True);
+                yield return PushStick(Vector2.left);
+                Assert.That(GameSettings.ReduceFlash, Is.False);
+            }
 
-            yield return Select("Full Screen Row");
-            yield return Press(pad.dpad.right);
-            Assert.That(GameSettings.FullScreen, Is.True);
-            yield return Press(pad.buttonSouth);
-            Assert.That(GameSettings.FullScreen, Is.False);
+            if (HasSettingsRow("Full Screen Row"))
+            {
+                yield return Select("Full Screen Row");
+                yield return Press(pad.dpad.right);
+                Assert.That(GameSettings.FullScreen, Is.True);
+                yield return Press(pad.buttonSouth);
+                Assert.That(GameSettings.FullScreen, Is.False);
+            }
         }
 
         [UnityTest]
@@ -95,18 +129,31 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return ConnectTouchscreen();
             yield return OpenSettings();
             yield return WaitForSettingsToOpen();
-            GameObject slider = GameObject.Find("SE Row/Slider");
-            yield return Swipe(ScreenPoint(slider, 0.6f), ScreenPoint(slider, 0.25f));
-            Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.25f).Within(0.03f));
+            if (HasSettingsRow("SE Row"))
+            {
+                GameObject slider = GameObject.Find("SE Row/Slider");
+                yield return Swipe(ScreenPoint(slider, 0.6f), ScreenPoint(slider, 0.25f));
+                Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.25f).Within(0.03f));
+            }
 
-            slider = GameObject.Find("Shake Row/Slider");
-            yield return Swipe(ScreenPoint(slider, 0.9f), ScreenPoint(slider, 0.5f));
-            Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.5f).Within(0.03f));
+            if (HasSettingsRow("Shake Row"))
+            {
+                GameObject slider = GameObject.Find("Shake Row/Slider");
+                yield return Swipe(ScreenPoint(slider, 0.9f), ScreenPoint(slider, 0.5f));
+                Assert.That(GameSettings.ShakeStrength, Is.EqualTo(0.5f).Within(0.03f));
+            }
 
-            yield return Tap("Reduce Flash Row");
-            Assert.That(GameSettings.ReduceFlash, Is.True);
-            yield return Tap("Full Screen Row");
-            Assert.That(GameSettings.FullScreen, Is.True);
+            if (HasSettingsRow("Reduce Flash Row"))
+            {
+                yield return Tap("Reduce Flash Row");
+                Assert.That(GameSettings.ReduceFlash, Is.True);
+            }
+
+            if (HasSettingsRow("Full Screen Row"))
+            {
+                yield return Tap("Full Screen Row");
+                Assert.That(GameSettings.FullScreen, Is.True);
+            }
         }
 
         [UnityTest]
@@ -116,8 +163,8 @@ namespace Unity2DTemplate.Tests.PlayMode
             GameSettings.ReduceFlash = true;
             PlayerPrefs.Save();
             yield return ReopenWithSavedValues();
-            Assert.That(ValueOf("Shake Row"), Is.EqualTo("40"));
-            Assert.That(ValueOf("Reduce Flash Row"), Is.EqualTo("オン"));
+            AssertValue("Shake Row", "40");
+            AssertValue("Reduce Flash Row", "オン");
         }
 
         [UnityTest]
@@ -129,10 +176,14 @@ namespace Unity2DTemplate.Tests.PlayMode
             PlayerPrefs.SetFloat(AudioManager.BgmVolumeKey, 0.3f);
             PlayerPrefs.SetFloat(AudioManager.SeVolumeKey, 0.6f);
             yield return ReopenWithSavedValues();
-            Assert.That(ValueOf("BGM Row"), Is.EqualTo("30"));
-            Assert.That(ValueOf("SE Row"), Is.EqualTo("60"));
-            Assert.That(ValueOf("Shake Row"), Is.EqualTo("100"), "記録が無ければ作ったとおりにゆれる");
-            Assert.That(ValueOf("Reduce Flash Row"), Is.EqualTo("オフ"));
+            Assert.That(AudioManager.Instance.BgmVolume, Is.EqualTo(0.3f).Within(0.001f));
+            Assert.That(AudioManager.Instance.SeVolume, Is.EqualTo(0.6f).Within(0.001f));
+            Assert.That(GameSettings.ShakeStrength, Is.EqualTo(1f), "記録が無ければ作ったとおりにゆれる");
+            Assert.That(GameSettings.ReduceFlash, Is.False);
+            AssertValue("BGM Row", "30");
+            AssertValue("SE Row", "60");
+            AssertValue("Shake Row", "100");
+            AssertValue("Reduce Flash Row", "オフ");
         }
 
         [UnityTest]
@@ -191,24 +242,31 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return OpenSettings();
             Transform menu = GameObject.Find("Settings Panel/Menu").transform;
             Vector3 home = menu.localPosition;
-            yield return Select("Shake Row");
-            input.Press(keyboard.rightArrowKey);
-            float farthest = 0f;
-            for (int i = 0; i < 30; i++)
+            if (HasSettingsRow("Shake Row"))
             {
-                yield return null;
-                farthest = Mathf.Max(farthest, Vector3.Distance(menu.localPosition, home));
+                yield return Select("Shake Row");
+                input.Press(keyboard.rightArrowKey);
+                float farthest = 0f;
+                for (int i = 0; i < 30; i++)
+                {
+                    yield return null;
+                    farthest = Mathf.Max(farthest, Vector3.Distance(menu.localPosition, home));
+                }
+
+                input.Release(keyboard.rightArrowKey);
+                Assert.That(farthest, Is.GreaterThan(0.5f), "ポーズ中でも見本がゆれる");
+                Assert.That(menu.localPosition.x, Is.EqualTo(home.x).Within(0.01f), "横にゆらすとスライダーの値がぶれる");
             }
 
-            input.Release(keyboard.rightArrowKey);
-            Assert.That(farthest, Is.GreaterThan(0.5f), "ポーズ中でも見本がゆれる");
-            Assert.That(menu.localPosition.x, Is.EqualTo(home.x).Within(0.01f), "横にゆらすとスライダーの値がぶれる");
+            if (HasSettingsRow("Reduce Flash Row"))
+            {
+                yield return Select("Reduce Flash Row");
+                yield return Press(keyboard.enterKey);
+                var image = Object.FindAnyObjectByType<ScreenFlash>().GetComponent<Image>();
+                Assert.That(image.enabled, Is.True);
+                yield return WaitUntil(() => !image.enabled);
+            }
 
-            yield return Select("Reduce Flash Row");
-            yield return Press(keyboard.enterKey);
-            var image = Object.FindAnyObjectByType<ScreenFlash>().GetComponent<Image>();
-            Assert.That(image.enabled, Is.True);
-            yield return WaitUntil(() => !image.enabled);
             Settings.Close();
             yield return WaitForSettingsToClose();
             Assert.That(Vector3.Distance(menu.localPosition, home), Is.LessThan(0.01f));
@@ -220,6 +278,14 @@ namespace Unity2DTemplate.Tests.PlayMode
             AudioMixer mixer = Resources.FindObjectsOfTypeAll<AudioMixer>().First();
             Assert.That(mixer.GetFloat(parameter, out float decibels), Is.True, parameter);
             return Mathf.Pow(10f, decibels / 20f);
+        }
+
+        private static void AssertValue(string row, string expected)
+        {
+            if (HasSettingsRow(row))
+            {
+                Assert.That(ValueOf(row), Is.EqualTo(expected), row);
+            }
         }
 
         private static string ValueOf(string row)

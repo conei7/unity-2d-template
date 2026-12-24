@@ -22,12 +22,15 @@ namespace Unity2DTemplate
         [SerializeField, Range(1f, 1.2f)] private float selectedScale = 1.03f;
         [SerializeField, Range(0.8f, 1f)] private float pressedScale = 0.96f;
         [SerializeField, Min(0.01f)] private float changeSeconds = 0.08f;
-        [SerializeField, Range(0f, 1f)] private float disabledAlpha = 0.4f;
+        [SerializeField, Range(0f, 1f), Tooltip("押せないときの濃さ。1 なら薄くしない")] private float disabledAlpha = 0.4f;
+        [SerializeField, Tooltip("指で遊んでいる間は、触るまで選んだ色を出さない。クイズの答えのように、塗ってあると選んだように見えるボタンで使う")]
+        private bool hidesSelectionOnTouch;
         [SerializeField, Tooltip("選んだときに画面の下へ出す1行")] private string helpText;
 
         private ThemedColor[] colors;
         private UiMenu menu;
         private bool wasSelected;
+        private bool wasInteractable;
         private bool held;
         private bool hovered;
         private float pressedUntil;
@@ -48,6 +51,15 @@ namespace Unity2DTemplate
 
         // 並びに入れず、押すだけに使うボタンか。
         private bool IsPointerOnly => selectable != null && selectable.navigation.mode == Navigation.Mode.None;
+
+        private bool IsInteractable => selectable == null || selectable.IsInteractable();
+
+        /// <summary>指で遊んでいて、まだ触っていないので、選んだ印を隠しているか。</summary>
+        internal bool HidesSelection => hidesSelectionOnTouch && UiInput.Device == UiInputDevice.Touch && !held;
+
+        // 押すだけのボタンは、マウスを乗せている間も光らせる。
+        private bool LooksSelected =>
+            !HidesSelection && (IsSelected || (hovered && IsPointerOnly && IsInteractable));
 
         private void Awake()
         {
@@ -73,28 +85,29 @@ namespace Unity2DTemplate
         private void OnEnable()
         {
             wasSelected = IsSelected;
+            wasInteractable = IsInteractable;
             held = false;
             hovered = false;
             pressedUntil = 0f;
-            selectedAmount = wasSelected ? 1f : 0f;
-            scale = wasSelected ? selectedScale : 1f;
+            selectedAmount = LooksSelected ? 1f : 0f;
+            scale = LooksSelected ? selectedScale : 1f;
             Show();
         }
 
         private void Update()
         {
-            bool selected = IsSelected;
-            if (selected != wasSelected)
+            // 押すだけのボタンは、光っても音は鳴らさない。遊んでいる間にマウスが通るたびに鳴ると邪魔になる。
+            if (IsSelected != wasSelected)
             {
-                wasSelected = selected;
-                if (selected && UiMenu.AutoSelectedFrame != Time.frameCount)
+                wasSelected = !wasSelected;
+                if (wasSelected && UiMenu.AutoSelectedFrame != Time.frameCount)
                 {
                     PlaySelectSound();
                 }
             }
 
-            // 押すだけのボタンは、光っても音は鳴らさない。遊んでいる間にマウスが通るたびに鳴ると邪魔になる。
-            selected = selected || (hovered && IsPointerOnly && selectable.IsInteractable());
+            wasInteractable = IsInteractable;
+            bool selected = LooksSelected;
             bool pressed = held || Time.unscaledTime < pressedUntil;
             float goal = pressed ? pressedScale : selected ? selectedScale : 1f;
             float step = Time.unscaledDeltaTime / changeSeconds;
@@ -134,7 +147,7 @@ namespace Unity2DTemplate
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            held = IsLeftButton(eventData) && selectable != null && selectable.IsInteractable();
+            held = IsLeftButton(eventData) && selectable != null && IsInteractable;
         }
 
         public void OnPointerUp(PointerEventData eventData)
@@ -165,7 +178,7 @@ namespace Unity2DTemplate
 
             if (visualGroup != null)
             {
-                visualGroup.alpha = selectable == null || selectable.IsInteractable() ? 1f : disabledAlpha;
+                visualGroup.alpha = IsInteractable ? 1f : disabledAlpha;
             }
 
             foreach (ThemedColor color in colors)
@@ -191,9 +204,10 @@ namespace Unity2DTemplate
             }
         }
 
+        // 「買う」「1手戻す」のように、押した処理の中で押せなくするボタンでも鳴るように、押す前の状態で決める。
         private void PlaySubmitSound()
         {
-            if (UiThemeSettings.Instance != null && selectable != null && selectable.IsInteractable())
+            if (UiThemeSettings.Instance != null && selectable != null && wasInteractable)
             {
                 Play(UiThemeSettings.Instance.SubmitSound);
             }

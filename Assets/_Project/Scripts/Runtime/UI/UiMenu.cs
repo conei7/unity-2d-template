@@ -66,8 +66,11 @@ namespace Unity2DTemplate
         /// <summary>ポーズやステージ選択のような並びが、どれか1つでも開いているか。</summary>
         public static bool IsAnyOpen => OpenMenus.Count > 0;
 
+        /// <summary>重ねて開いた中で一番手前の並び。1つも開いていなければ null。</summary>
+        public static UiMenu Front => IsAnyOpen ? OpenMenus[OpenMenus.Count - 1] : null;
+
         /// <summary>重ねて開いた中で一番手前か。操作を受けるのは手前の並びだけ。</summary>
-        public bool IsFront => OpenMenus.Count > 0 && OpenMenus[OpenMenus.Count - 1] == this;
+        public bool IsFront => Front == this;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetOpenMenus()

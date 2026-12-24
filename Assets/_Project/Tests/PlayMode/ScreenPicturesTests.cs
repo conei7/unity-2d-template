@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 namespace Unity2DTemplate.Tests.PlayMode
 {
     /// <summary>
-    /// 全部の画面の写真を Logs/Screens に入れる。
+    /// 全部の画面の写真を Logs/Screens に入れ、ボタンが画面からはみ出していないことも確かめる。
     /// 文字の重なりや、合わない色はテストでは分からないので、写真を見て確かめる。
     /// </summary>
     public sealed class ScreenPicturesTests : ScreenTestBase
@@ -22,7 +22,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             {
                 yield return Open(scene);
                 yield return new WaitForSecondsRealtime(SettleSeconds);
-                yield return TakePictures(scene);
+                yield return TakePictures(scene, AssertOnScreen);
             }
 
             yield return OpenGame();
@@ -35,7 +35,7 @@ namespace Unity2DTemplate.Tests.PlayMode
 
             yield return OpenSettings();
             yield return WaitForSettingsToOpen();
-            yield return TakePictures(GameScene + " Pause");
+            yield return TakePictures(GameScene + " Pause", AssertOnScreen);
         }
     }
 }

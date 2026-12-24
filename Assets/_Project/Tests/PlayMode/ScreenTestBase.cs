@@ -59,7 +59,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         private string catalogBefore;
 
         /// <summary>
-        /// Build Settings に入れたシーンの名前。シーンを足せば、全部の画面を回るテストの相手も増える。
+        /// Scene List に入れたシーンの名前。シーンを足せば、全部の画面を回るテストの相手も増える。
         /// テストを動かす仮のシーンも一覧に混ざることがある。開くと全部のテストが最初から重なって走るので除く。
         /// </summary>
         internal static IEnumerable<string> SceneNames =>
@@ -184,14 +184,29 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return null;
         }
 
+        /// <summary>設定にその行があるか。使わない行を消した作品でも、残りの行のテストが通るようにする。</summary>
+        protected static bool HasSettingsRow(string objectName)
+        {
+            return SettingsPanel.GetComponentsInChildren<Transform>(true).Any(item => item.name == objectName);
+        }
+
         /// <summary>項目を直接選ぶ。スライダーは行の名前で選ぶ。</summary>
         protected static IEnumerator Select(string objectName)
         {
-            GameObject target = GameObject.Find(objectName);
-            Assert.That(target, Is.Not.Null, $"{objectName} が画面にない");
-            EventSystem.current.SetSelectedGameObject(target.GetComponentInChildren<Selectable>().gameObject);
+            EventSystem.current.SetSelectedGameObject(Find(objectName).GetComponentInChildren<Selectable>().gameObject);
             yield return null;
             Assert.That(SelectedName, Is.EqualTo(objectName));
+        }
+
+        // ポーズの後ろの遊びの画面にも、同じ名前のボタンがあるかもしれない。手前に開いた並びの中を先に探す。
+        private static GameObject Find(string objectName)
+        {
+            Transform item = UiMenu.Front != null
+                ? UiMenu.Front.GetComponentsInChildren<Transform>().FirstOrDefault(child => child.name == objectName)
+                : null;
+            GameObject target = item != null ? item.gameObject : GameObject.Find(objectName);
+            Assert.That(target, Is.Not.Null, $"{objectName} が画面にない");
+            return target;
         }
 
         // 遊んでいる途中でつないだときと同じように、画面が開いてから足す。
@@ -239,9 +254,7 @@ namespace Unity2DTemplate.Tests.PlayMode
 
         protected IEnumerator Tap(string objectName)
         {
-            GameObject target = GameObject.Find(objectName);
-            Assert.That(target, Is.Not.Null, $"{objectName} が画面にない");
-            yield return Tap(ScreenPoint(target, 0.5f));
+            yield return Tap(ScreenPoint(Find(objectName), 0.5f));
         }
 
         protected IEnumerator Tap(Vector2 point)
@@ -315,8 +328,9 @@ namespace Unity2DTemplate.Tests.PlayMode
         /// <summary>
         /// 今の画面を、形の違う3つの窓で開いたときの写真に撮り、Logs/Screens に入れる。
         /// 遊びのテストの途中で呼ぶと、その場面が残る。
+        /// check を渡すと、それぞれの形に並べたところで呼ぶ。
         /// </summary>
-        protected static IEnumerator TakePictures(string name)
+        protected static IEnumerator TakePictures(string name, System.Action<string> check = null)
         {
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
             {
@@ -344,6 +358,7 @@ namespace Unity2DTemplate.Tests.PlayMode
                 yield return null;
                 camera.Render();
                 SavePicture(target, $"{PictureFolder}/{name}-{size.x}x{size.y}.png");
+                check?.Invoke($"{name}（{size.x}×{size.y}）");
                 camera.targetTexture = null;
                 target.Release();
                 Object.Destroy(target);
@@ -427,21 +442,54 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         /// <summary>
+        /// 出ているボタンや行が、画面からはみ出さず、画面の下の案内にも重ならないことを確かめる。長い一覧の中の物は調べない。
+        /// 画面の形で変わるので、<see cref="TakePictures"/> に渡して呼ぶ。
+        /// </summary>
+        protected static void AssertOnScreen(string place)
+        {
+            UiHelpFooter[] footers = Object.FindObjectsByType<UiHelpFooter>();
+            foreach (Selectable target in Object.FindObjectsByType<Selectable>())
+            {
+                Canvas canvas = RootCanvasOf(target);
+                if (canvas.renderMode == RenderMode.WorldSpace || target.GetComponentInParent<ScrollRect>() != null)
+                {
+                    continue;
+                }
+
+                Rect screen = ((RectTransform)canvas.transform).rect;
+                Rect area = AreaOnCanvas((RectTransform)target.transform, Vector4.zero);
+                bool fits = area.xMin >= screen.xMin - 1f && area.xMax <= screen.xMax + 1f
+                    && area.yMin >= screen.yMin - 1f && area.yMax <= screen.yMax + 1f;
+                Assert.That(fits, Is.True, $"{place} の {target.name} が画面からはみ出している");
+
+                bool hidesFooter = target.GetComponentInParent<UiMenu>() != null && footers.Any(footer =>
+                    RootCanvasOf(footer) == canvas && area.Overlaps(AreaOnCanvas((RectTransform)footer.transform, Vector4.zero)));
+                Assert.That(hidesFooter, Is.False, $"{place} の {target.name} が画面の下の案内に重なっている");
+            }
+        }
+
+        /// <summary>
         /// 押す所が指より大きく、重なっていないことを確かめる。
         /// 途中で開くパネルは、自分のテストで開いてから、その中の Selectable を渡して呼ぶ。
         /// </summary>
-        // 「1手戻す」や鍵の付いたステージのように、今は押せない物も調べる。
+        // 「1手戻す」や鍵の付いたステージのように、今は押せない物も調べる。押さないゲージに使った Slider は除く。
         protected static void AssertFingerSized(string place, IEnumerable<Component> targets)
         {
             var areas = new List<(string name, Rect area)>();
             // Button に On-Screen Button を付けた物は、同じ物が2回渡ってくる。
-            foreach (Component target in targets.Where(target => !(target is Scrollbar))
+            foreach (Component target in targets
+                         .Where(target => !(target is Scrollbar) && !(target is Slider { interactable: false }))
                          .GroupBy(target => target.gameObject).Select(same => same.First()))
             {
                 Rect area = TouchArea(place, target);
                 Assert.That(area.width, Is.GreaterThanOrEqualTo(FingerSize), $"{place} の {target.name} の幅");
                 Assert.That(area.height, Is.GreaterThanOrEqualTo(FingerSize), $"{place} の {target.name} の高さ");
-                area = VisiblePart(target, area);
+                area = VisiblePart(place, target, area);
+                if (area.width <= 0f || area.height <= 0f)
+                {
+                    continue;
+                }
+
                 foreach ((string name, Rect other) in areas)
                 {
                     Assert.That(area.Overlaps(other), Is.False, $"{place} の {target.name} と {name} の押す所が重なっている");
@@ -456,12 +504,13 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             var graphic = target.GetComponent<Graphic>();
             Assert.That(graphic, Is.Not.Null,
-                $"{place} の {target.name} に、指が反応する絵が付いていない。Prefabs/UI の SliderRow や ToggleRow を使う");
+                $"{place} の {target.name} に、指が反応する絵が付いていない。Prefabs/UI の SliderRow や ToggleRow を使う。"
+                + "見せるだけのゲージなら Interactable をオフにする");
             return AreaOnCanvas(graphic.rectTransform, graphic.raycastPadding);
         }
 
         // 長い一覧の中のボタンは、枠の外へはみ出した分が隠れていて押せない。全部隠れていれば大きさ0を返す。
-        private static Rect VisiblePart(Component target, Rect area)
+        private static Rect VisiblePart(string place, Component target, Rect area)
         {
             var list = target.GetComponentInParent<ScrollRect>(true);
             if (list == null || list.viewport == null)
@@ -471,17 +520,21 @@ namespace Unity2DTemplate.Tests.PlayMode
 
             Vector4 padding = list.viewport.TryGetComponent(out RectMask2D mask) ? mask.padding : Vector4.zero;
             Rect view = AreaOnCanvas(list.viewport, padding);
+            Rect look = AreaOnCanvas((RectTransform)target.transform, Vector4.zero);
+            Assert.That(list.horizontal || (look.xMin >= view.xMin && look.xMax <= view.xMax), Is.True,
+                $"{place} の {target.name} が一覧の枠から横へはみ出している。列を減らすか、一覧の幅を広げる");
             Vector2 min = Vector2.Max(area.min, view.min);
             Vector2 max = Vector2.Max(Vector2.Min(area.max, view.max), min);
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
+        private static Canvas RootCanvasOf(Component target) => target.GetComponentInParent<Canvas>(true).rootCanvas;
+
         // 画面の大きさによらず高さ1080の長さで返す。
         private static Rect AreaOnCanvas(RectTransform target, Vector4 padding)
         {
-            Canvas canvas = target.GetComponentInParent<Canvas>(true).rootCanvas;
             Rect rect = target.rect;
-            Matrix4x4 toCanvas = canvas.transform.worldToLocalMatrix * target.localToWorldMatrix;
+            Matrix4x4 toCanvas = RootCanvasOf(target).transform.worldToLocalMatrix * target.localToWorldMatrix;
             Vector2 a = toCanvas.MultiplyPoint3x4(new Vector3(rect.xMin + padding.x, rect.yMin + padding.y));
             Vector2 b = toCanvas.MultiplyPoint3x4(new Vector3(rect.xMax - padding.z, rect.yMax - padding.w));
             // 回したり裏返したりしたボタンでは、2つの角の順が入れ替わる。
