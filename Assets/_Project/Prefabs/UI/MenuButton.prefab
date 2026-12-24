@@ -181,6 +181,7 @@ GameObject:
   - component: {fileID: 3401443193622470278}
   - component: {fileID: 7415991698994885763}
   - component: {fileID: 1601273431705656412}
+  - component: {fileID: 3289583849617701350}
   m_Layer: 5
   m_Name: MenuButton
   m_TagString: Untagged
@@ -310,6 +311,28 @@ MonoBehaviour:
   changeSeconds: 0.08
   disabledAlpha: 0.4
   helpText: 
+--- !u!114 &3289583849617701350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4488333835751762228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: 240
+  m_MinHeight: -1
+  m_PreferredWidth: 480
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+  m_MaxWidth: -1
+  m_MaxHeight: -1
 --- !u!1 &8422965452382265728
 GameObject:
   m_ObjectHideFlags: 0

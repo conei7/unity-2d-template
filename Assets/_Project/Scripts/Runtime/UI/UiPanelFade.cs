@@ -8,7 +8,7 @@ namespace Unity2DTemplate
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class UiPanelFade : MonoBehaviour
     {
-        [SerializeField, Tooltip("閉じ始めたらすぐ前の画面の操作へ戻す")] private UiMenu menu;
+        [SerializeField, Tooltip("閉じ始めたらすぐ前の画面の操作へ戻す。並びの無い物は空でよい")] private UiMenu menu;
         [SerializeField, Min(0f)] private float openSeconds = 0.15f;
         [SerializeField, Min(0f)] private float closeSeconds = 0.1f;
 

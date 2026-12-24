@@ -40,6 +40,16 @@ namespace Unity2DTemplate
         /// </summary>
         public static int AutoSelectedFrame { get; private set; }
 
+        /// <summary>
+        /// 開いたとき最初に選ぶ項目。空なら先頭。
+        /// ステージ選択で、次に遊ぶステージを選んでおくときなどに Start で入れる。
+        /// </summary>
+        public Selectable First
+        {
+            get => first;
+            set => first = value;
+        }
+
         /// <summary>この並びで今選んでいる項目。まだ無ければ null。</summary>
         public GameObject Current => selectedItem != null ? selectedItem.gameObject : null;
 

@@ -90,6 +90,8 @@
         productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
         showBanner: unityShowBanner,
+        // ゲームが書いた記録のファイルを、そのつどブラウザに残す。
+        autoSyncPersistentDataPath: true,
       };
       // 画面の細かいスマホで、描く画素が増えすぎないようにする。
       if (window.devicePixelRatio > 2) config.devicePixelRatio = 2;

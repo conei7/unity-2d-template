@@ -17,7 +17,7 @@ AIにゲームを作らせるときに渡す決まりも[AGENTS.md](AGENTS.md)�
 - 色や文字の大きさは設定ファイル1つで変えられる。3種類の配色が付いている
 - ヒットストップ・画面のゆれ・浮かぶ点数・操作のヒントをすぐ使える
 - WindowsとWebに書き出せる
-- 画面と操作を確かめるテストが139件ある
+- 画面と操作を確かめるテストが約150件ある
 
 遊びの中身は入っていません。`Game`シーンに自分で作ります。
 次のものも無いので、要るときは自分で足してください。
@@ -56,13 +56,12 @@ AIを使わないなら、Unityで開く前に外します。
 - すでに`unityMCP`の接続設定があると、この版に合わせて書き換えることがあります。
 - AIをつないでいる間、使った機能や時間などの情報を開発元へ送ります。
   環境変数`DISABLE_TELEMETRY`を`true`にすると止まります。
-- Windows版を書き出すと、このパッケージのファイルもゲームに入ります。
-  外し方は[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)にあります。
+- 書き出したゲームには入りません。
 
 ## 新しいゲームを始める
 
 1. GitHubの「Use this template」で自分のリポジトリを作り、手元に複製します。
-2. Unity Hubでリポジトリのフォルダを開きます。
+2. Unity Hubでリポジトリのフォルダを開きます。初めは読み込みに数分かかります。
 3. `Edit > Project Settings > Player`を開きます。
    Product NameとCompany Nameを作品用に変えます。
    記録の保存場所はこの2つで決まります。
@@ -132,7 +131,7 @@ Title ──> Game ──> Result ──> Title（タイトルへ）か Game（�
 ```
 
 - `Title`：はじめる、記録、設定、終了
-- `Game`：遊びを作る場所。初めは「クリアする」のボタンだけがある
+- `Game`：遊びを作る場所。初めは仮の文字とボタンだけがある
 - `Result`：点数と最高点
 - `Extras`：記録の一覧。統計・実績・クレジットへ進む
 
@@ -149,9 +148,18 @@ sceneLoader.LoadScene("Game");
 
 ### 新しいシーンを作る
 
-1. `Game.unity`を複製して名前を変えます。カメラ・ポーズ・音・キーの操作がそろっています。
-2. 要らないものを消します。1回のプレイとして数えないなら`Game Session Statistics`も消します。
-3. `File > Build Profiles`の`Scene List`に足します。
+1. 近いシーンを複製して名前を変えます。
+   - 遊ぶ画面：`Game.unity`。カメラ・ポーズ・遊んだ回数の記録がそろっている
+   - ボタンを並べる画面：`Extras.unity`。ステージ選択などに使う
+2. `File > Build Profiles`の`Scene List`に足します。
+3. 移る側のボタンの`On Click`に、新しいシーンの名前を入れます。
+
+ステージを選ぶ画面では次のものを使います。
+
+- 並べ方：`GridLayoutGroup`。[共通プレハブ](#共通プレハブ)に設定のしかたがある
+- クリアの印：`stage_1_cleared`のようなIDの[統計](#統計実績の保存)に1を入れて残す
+- 最初に選んでおくステージ：`UiMenu`の`First`を`Start`で入れる
+- ステージごとの記録：[点数を結果の画面へ渡す](#点数を結果の画面へ渡す)
 
 何も無いシーンから作るときは、`Prefabs`の次のものを置きます。
 
@@ -190,6 +198,7 @@ sceneLoader.LoadScene("Game");
 - `CreditSection`：クレジットの1区切り
 - `ScrollList`：行を並べて、入りきらない分を送れる枠（統計と実績で使う）
 - `HelpFooter`：選んだ項目の説明とキーの案内を画面の下に出す1行
+- `OneTimeHint`：操作を1行で教えるヒント
 - `ScreenFader`：シーンを替えるときのフェード
 
 キーとゲームパッドで操作する画面には、`UiMenu`を1つだけ置きます。
@@ -210,6 +219,8 @@ sceneLoader.LoadScene("Game");
 - `ThemedTextSize`：文字の大きさ
 - `ThemedCorner`：角の丸み
 
+どれも`Image`と文字に付けます。配色を替えても`Sprite Renderer`の絵の色は変わりません。
+
 ## 操作
 
 どの画面もキーボード、マウス、ゲームパッド、タッチのどれでも操作できます。
@@ -228,12 +239,25 @@ sceneLoader.LoadScene("Game");
   文字を打つゲームではPを外してください。入力欄に打っている間だけは開きません。
 - ポーズのキーとボタンは`SettingsMenu.prefab`の`Pause Action`で変えます。
 - ほかの操作は`Settings/InputSystem_Actions.inputactions`の`UI`で変えます。
-  遊びに使う操作は同じファイルの`Player`にあります。
-- 画面の右下にキーの案内が出ます。最後に使った道具に合わせて替わります。
+- 画面の右下にキーの案内が出ます。使っている道具に合わせて替わります。
   タッチのときは出ません。
 - 案内の文字は自動では変わりません。キーを変えたら`HelpFooter`の文字も直します。
   ボタンの名前はXbox用です。
 - 指で押す所は縦横120以上にします（1920×1080のとき）。足りないとPlayModeのテストが失敗します。
+
+遊びの操作は同じファイルの`Player`にあります。
+`InputSystem.actions.FindAction("Player/Move")`のように読みます。
+
+| 名前 | キーボードとマウス | ゲームパッド | タッチ |
+| --- | --- | --- | --- |
+| `Move` | 矢印キー・WASD | 十字ボタン・左スティック | 無い |
+| `Jump` | Space | A | 無い |
+| `Attack` | 左クリック・Enter | X | 軽く押す |
+| `Interact` | E | Y | 無い |
+| `Sprint` | 左Shift | 左スティックを押し込む | 無い |
+
+ファイルをダブルクリックすると開く画面で操作を足せます。`Actions`の「＋」を押します。
+使わないものは消してかまいません。
 
 ## ゲームから使うしくみ
 
@@ -255,10 +279,15 @@ sceneLoader.LoadScene("Result");
 - 最高点は`high_score`の統計に残り、結果の画面に「最高」か「新記録」が出ます。
 - `Title`の`Best Score`にも最高点が出ます。記録が無い間は出ません。
   ほかの統計を出すときは`Statistic Text`の`Id`を変えます。
-- 最高点を残さないなら、`Result`の`Result View`の`Best Statistic Id`を空にします。
-  `Title`の`Best Score`と、`ResultTests`の最高点のテストも消します。
 - 結果の画面は開いてから0.5秒のあいだ何も受け付けません。
   ゲーム中の連打で飛ばさないためです。
+
+記録の残し方は`Result`の`UI Canvas`に付いた`Result View`で変えます。
+
+- 時間を競う：`Score`に秒数を入れ、`Best`の`Format`を`Duration`にする
+- 手数や時間が少ないほどよい：`Lower Is Better`をオンにする
+- ステージ別に残す：`GameResult.BestStatisticId`も決める。例：`stage_1_best`
+- 残さない：`Best`の`Id`を空にする。`Title`の`Best Score`と、`ResultTests`の記録のテストも消す
 
 ### 時間を止める・遅くする
 
@@ -304,6 +333,7 @@ texts.Show("ミス", transform.position, Color.red);
 transform.position = Vector3.Lerp(from, to, Ease.OutCubic(time / seconds));
 ```
 
+- 同じ所へ続けて出すと、前の文字が上へよけます。
 - 文字の大きさと縁取りは`Prefabs/FloatingText.prefab`で変えます。
 - `Ease`には`OutCubic`・`InCubic`・`InOutCubic`・`OutBack`があります。
 
@@ -319,6 +349,7 @@ moveHint.Done();  // プレイヤーが動いたときに呼ぶ。次に遊ぶ�
 ```
 
 - ヒントごとに`Id`を変えます。
+- 初めは画面の下の中央に出ます。自機と重なるなら動かします。
 - 2つ目からは`Show On Start`をオフにして、教えたいときに`Show()`を呼びます。
 
 ### 画面を押して遊ぶ
@@ -391,7 +422,10 @@ dialog.Show("記録を消しますか？", "元には戻せません。", GamePr
 - 書き出したゲームでは、`Game`からほかの窓へ移ったときもポーズします。
   `SettingsMenu`の`Pause When Unfocused`で変えられます。
 - `Game`の中で結果やカウントダウンを見せる間は、ポーズを止められます。
-  `SettingsMenuController`の`CanOpen`を`false`にします。
+  `SettingsMenuController`の`CanOpen`を`false`にします。ボタンとキーの案内も隠れます。
+- ポーズに行き先を足すときは`SettingsMenu`の`Buttons`へ`MenuButton`を置きます。
+  `On Click`から`SettingsMenuController`の`LeaveTo`を呼び、シーンの名前を渡します。
+  4つ並べるならボタンの文字を短くします。
 - ゆれや光の値を変えると、その場で見本が出ます。
 - Web版で全画面を出さないのは、開き直すと元に戻るためです。iPhoneでは使えません。
 
@@ -456,10 +490,10 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 
 | 外すもの | シーンとオブジェクト | データとスクリプト | テスト |
 | --- | --- | --- | --- |
-| 統計の画面 | `Statistics`、`Extras`の`Statistics Button`、`Title`の`Best Score` | `StatisticsCatalog.asset`、名前が`Statistic`で始まる4つの`.cs`、`ListRow.prefab` | `StatisticsTests`、`StatisticsCatalogTests` |
+| 統計の画面 | `Statistics`、`Extras`の`Statistics Button`、`Title`の`Best Score` | `StatisticsCatalog.asset`、名前が`Statistic`で始まる`.cs`（`StatisticDefinition.cs`は残す）、`ListRow.prefab` | `StatisticsTests`、`StatisticsCatalogTests` |
 | 実績 | `Achievements`、`Extras`の`Achievements Button`、`SettingsMenu.prefab`の`Achievement Toast`と、一番上に付いた`AchievementToastView` | `AchievementCatalog.asset`、名前が`Achievement`で始まる4つの`.cs`、`AchievementRow.prefab` | `AchievementsTests`、`AchievementCatalogTests` |
 | 記録の画面ぜんぶ | 上の2つと`Extras`、`Credits`、`Title`の`Records Button` | 上の2つと`CreditsCatalog.asset`、名前が`Credit`で始まる3つの`.cs`、`CreditSection.prefab` | 上の2つと`RecordScreensTests` |
-| 結果の画面 | `Result`、`Game`の`Menu` | `GameResult.cs`、`ResultView.cs` | `ResultTests`、`GamePlaceholderTests` |
+| 結果の画面 | `Result`、`Game`の`Placeholder` | `GameResult.cs`、`ResultView.cs` | `ResultTests`、`GamePlaceholderTests` |
 
 - 実績を外したら、`Game Session Statistics`の実績のID2つも空にします。
 - クレジットの画面を外したら、フォントの使用条件をほかの場所に書きます。
@@ -509,13 +543,20 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 新しいゲームを始めた直後と、画面を変えたあとに実行してください。
 コマンドで動かす方法は[AGENTS.md](AGENTS.md)にあります。
 
-- EditMode：つなぎ先の無くなったボタン・読みにくい配色・データの書き間違いを見つける
+- EditMode：つなぎ忘れた欄とボタン・読みにくい配色・データの書き間違いを見つける
 - PlayMode：全部の画面を仮想のキーボード・マウス・ゲームパッド・タッチで操作する
 
 テストの間の記録は別の場所に置きます。遊んだ記録は変わりません。
 
-`Game`の「クリアする」のボタンを消したら、`GamePlaceholderTests.cs`も消します。
+PlayModeを実行すると、全部の画面の写真が`Logs/Screens/`に残ります。
+横と縦の比は16:9・21:9・4:3の3つです。文字の重なりは写真を見て確かめてください。
+自分のテストの途中で撮るときは`yield return TakePictures("stage1");`と書きます。
+
+`Game`の`Placeholder`を消したら、`GamePlaceholderTests.cs`も消します。
 代わりに自分のゲームのテストを書いてください。PlayModeのテストは`ScreenTestBase`を継ぎます。
+
+Inspectorでつなぐ欄を空のままにするときは、コードの`Tooltip`に「空でもよい」と書きます。
+書いていない欄が空だとテストが失敗します。
 
 作品に合わせて画面を変えると、テストも直すことがあります。直す所は次のとおりです。
 

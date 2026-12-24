@@ -105,6 +105,12 @@ namespace Unity2DTemplate.Tests.PlayMode
             menu.enabled = true;
             yield return null;
             Assert.That(SelectedName, Is.EqualTo("1"));
+
+            menu.enabled = false;
+            menu.First = Item("2").GetComponent<Selectable>();
+            menu.enabled = true;
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("2"), "コードで決めた項目から始まる");
         }
 
         [UnityTest]

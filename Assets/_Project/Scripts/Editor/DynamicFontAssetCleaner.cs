@@ -9,19 +9,41 @@ namespace Unity2DTemplate.Editor
     /// </summary>
     internal sealed class DynamicFontAssetCleaner : AssetModificationProcessor
     {
+        // Unity が終わるときの保存では OnWillSaveAssets が呼ばれないので、終わる合図でも消す。
+        [InitializeOnLoadMethod]
+        private static void CleanWhenQuitting()
+        {
+            EditorApplication.quitting += () =>
+            {
+                foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(TMP_FontAsset)))
+                {
+                    Clean(AssetDatabase.GUIDToAssetPath(guid));
+                }
+            };
+        }
+
         private static string[] OnWillSaveAssets(string[] paths)
         {
             foreach (string path in paths)
             {
-                var font = path.EndsWith(".asset") ? AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path) : null;
-                if (font != null && font.atlasPopulationMode == AtlasPopulationMode.Dynamic
-                    && (font.characterTable.Count > 0 || font.glyphTable.Count > 0))
+                if (path.EndsWith(".asset"))
                 {
-                    font.ClearFontAssetData(true);
+                    Clean(path);
                 }
             }
 
             return paths;
+        }
+
+        // 終わるときは TextMesh Pro が文字の表だけを先に消すことがあるので、絵の大きさも見る。
+        private static void Clean(string path)
+        {
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+            if (font != null && font.atlasPopulationMode == AtlasPopulationMode.Dynamic
+                && (font.characterTable.Count > 0 || font.atlasTexture.width > 1))
+            {
+                font.ClearFontAssetData(true);
+            }
         }
     }
 }

@@ -23,7 +23,6 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator StartWithoutRecords()
         {
-            AchievementToastView.ClearWaiting();
             GameProfile.DeleteAll();
             yield return Open("Title");
         }
@@ -89,6 +88,10 @@ namespace Unity2DTemplate.Tests.PlayMode
 
             yield return WaitUntil(() => ToastTitle == "項目2", 8f);
             Assert.That(Toast.activeSelf, Is.True);
+
+            GameProfile.DeleteAll();
+            yield return Open("Title");
+            Assert.That(Toast.activeSelf, Is.False, "記録を消したら、見せ終わっていない通知も出さない");
         }
 
         [UnityTest]

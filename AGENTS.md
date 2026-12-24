@@ -15,8 +15,19 @@ AI は`Game`シーンに遊びを作り、ほかの画面を作品に合わせ�
 ひな形を複製して新しいゲームを作るときは、次もする。
 
 - Product Name と Company Name を作品用に変える。記録の保存場所がこの2つで決まる。
+  作者の名前は人に聞く。クレジットの画面でも使う。
 - README の題と概要、`docs/status.md`を作品用に書き直す。元の中身はひな形のもの。
 - `LICENSE`をどうするか人に聞く。`Assets/StreamingAssets/Licenses/`の文は消さない。
+
+README は次の節だけ読めば足りる。
+
+| すること | 読む節 |
+| --- | --- |
+| 遊びを作る | 「操作」「ゲームから使うしくみ」 |
+| 画面を足す、変える | 「新しいシーンを作る」「画面の見た目」「設定とポーズ」 |
+| 記録やクレジットを変える | 「統計・実績の保存」「クレジット」 |
+| 使わない機能を消す | 「機能を外す」 |
+| 書き出す | 「書き出す」 |
 
 ## すでにあるもの
 
@@ -28,6 +39,8 @@ AI は`Game`シーンに遊びを作り、ほかの画面を作品に合わせ�
 | --- | --- |
 | 画面を移る | `Scene Loader`の`LoadScene("Game")` |
 | 点数を結果へ渡す | `GameResult.Score = score;`のあと`LoadScene("Result")`。最高点は自動で残る |
+| 手数や時間を競う、ステージごとに記録を分ける | `Result View`の`Best`と`Lower Is Better`、`GameResult.BestStatisticId`。README の「点数を結果の画面へ渡す」 |
+| ステージを選ぶ画面を作る | `Extras.unity`を複製する。README の「新しいシーンを作る」 |
 | ポーズ中か調べる | `GameTime.IsPaused` |
 | 強化を選ぶ間などにゲームを止める | `GameTime.SetPaused(true)`。終わったら`false`にする |
 | ヒットストップ、スロー | `GameTime.HitStop(0.08f)`、`GameTime.Speed = 0.5f` |
@@ -43,30 +56,36 @@ AI は`Game`シーンに遊びを作り、ほかの画面を作品に合わせ�
 | 動きに緩急を付ける | `Ease.OutCubic(t)`、`Ease.OutBack(t)`など |
 | 操作を1行で教える | `OneTimeHint.prefab`を`UI Canvas`に置く。プレイヤーがその操作をしたら`Done()`を呼ぶ。`Id`はヒントごとに変える |
 | 回数・時間・クリアを数える | `Game Session Statistics`。回数と時間は自動。クリアしたら結果へ移る前に`CompleteSession()`を呼ぶ |
-| 統計を記録する | `GameProfile.Instance.AddStatistic(id, 1)`、`SetHighestStatistic(id, value)` |
+| 統計を記録する | `GameProfile.Instance`の`AddStatistic(id, 1)`、`SetHighestStatistic(id, value)`、少ないほどよいなら`SetLowestPositiveStatistic(id, value)` |
 | 進み具合を残す | `GameProfile.Instance.SetStatistic(id, 1)`、`GetStatistic(id)`。`StatisticsCatalog`に無い ID は画面に出ない |
 | 統計を1つだけ文字で出す | 文字に`StatisticText`を付けて、`Catalog`に`StatisticsCatalog`を入れる |
 | 実績を解除する | `GameProfile.Instance.UnlockAchievement(id)` |
 | はい・いいえを聞く | `SettingsMenu`の中の`Confirmation Dialog`の`Show(title, body, onYes)` |
 | ポーズと設定 | `SettingsMenu.prefab`。結果などを見せる間は`SettingsMenuController`の`CanOpen`を`false`にする |
+| ポーズから別のシーンへ移る | `SettingsMenuController`の`LeaveTo("StageSelect")`。ボタンの On Click から呼ぶ |
 | ボタンや行を置く | `Assets/_Project/Prefabs/UI/`のプレハブ |
 
 - 統計・実績・クレジットの中身は`Assets/_Project/Data/Features/`のデータに足す。画面の行は自動で増える。
-- 統計と実績の ID は、コードで使う前にデータへ足す。無い ID は記録に残るだけで画面に出ない。
-- クリアの無いゲームでは`CompleteSession()`を呼ばない。使わない統計と実績はデータから消す。
+- 画面に出す統計と実績の ID は、コードで使う前にデータへ足す。
+- クリアの印のように見せない記録の ID は、データへ足さない。足すと統計の画面に並ぶ。
+- クリアの無いゲームでは`CompleteSession()`を呼ばない。使わない統計と実績は、データと`Game Session Statistics`の欄の両方から ID を消す。
+- 次のものは無い。要るなら作る：曲と遊びの効果音、ほかの言葉、キー割り当ての変更、ステージ選択。
 
 ## 守ること
 
 - ゲームのコードは`Assets/_Project/Scripts/Runtime/<作品名>/`に置く。名前空間も作品名にする。
-- `Game`の`Menu`（クリアするのボタン）は仮のもの。遊びの入力を作る前に消す。残すと Space や A で押される。
+- ひな形のコードやプレハブも、作品に合わせて直してよい。足りない機能は足し、使わないものは消す。
+- `Game`の`Placeholder`は仮の文字とボタン。遊びの入力を作る前に丸ごと消す。残すと Space や A で押される。
 - `Light2D`などの型が見つからなければ、`Unity2DTemplate.Runtime.asmdef`の参照に足す。
 - スプライトには光が当たらない。光を使うなら README の「2Dの光」のとおりに変える。
 - シーン・プレハブ・アセットのファイルを文字として書き換えない。Unity Editor か MCP for Unity で編集して保存する。
+  操作を決める`InputSystem_Actions.inputactions`は JSON なので、文字として直してよい。
 - `.meta`ファイルを消さない。ファイルを移すときは`.meta`も一緒に移す。
-- 画面に出すものはコードで作らず、シーンかプレハブに置く。数が変わる行や弾だけはプレハブから生成する。
+- 画面に出すものはコードで作らず、シーンかプレハブに置く。数が変わるもの（弾・行・盤面のマス）はプレハブから生成する。
 - 色・文字の大きさ・角の丸みを直接書かない。`ThemedColor`・`ThemedTextSize`・`ThemedCorner`を付ける。
 - 点数のような大きな文字は、`ThemedTextSize`を付けずに大きさを決めてよい。自分で色を決める文字は、`ThemedColor`を付けてからチェックを外す。
 - キーで選ぶ画面には`UiMenu`を1つだけ、全部のボタンの親に付ける。遊んでいる間に出すボタンはその外に置く。
+- Inspector でつなぐ欄を空のままにするなら、コードの`Tooltip`に「空でもよい」と書く。書かないとテストが失敗する。
 - 押さない絵は`Raycast Target`をオフにする。オンのままだと、その上を押しても遊びに届かない。
 - 入力は Input System で読む。古い`Input.GetKey`は動かない。
 - ゲームの操作は`GameTime.IsPaused`が`false`のときだけ読む。
@@ -76,7 +95,8 @@ AI は`Game`シーンに遊びを作り、ほかの画面を作品に合わせ�
 - 自分で作るゆれには`GameSettings.ShakeStrength`を掛ける。光には`GameSettings.FlashScale`を掛ける。
 - 速さや待ち時間などの調整する値は、ScriptableObject か Inspector に出す。
 - `static`の値は Play し直しても残る。足したら`GameResult.cs`の`ResetState`と同じ形で初期化する。
-- 新しいシーンは`Game.unity`を複製して作り、Build Profiles の`Scene List`に足す。遊ぶシーンでなければ`Game Session Statistics`を消す。
+- 遊ぶ画面を足すときは`Game.unity`を複製する。ボタンを並べる画面なら`Extras.unity`を複製する。
+  Build Profiles の`Scene List`にも足す。
 - 素材を足したら、作者と使用条件を`CreditsCatalog.asset`に書く。使用条件が分からない素材は入れない。
 
 ## テスト
@@ -88,10 +108,11 @@ AI は`Game`シーンに遊びを作り、ほかの画面を作品に合わせ�
 "<Unity.exe>" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults Logs/EditMode.xml -logFile Logs/EditMode.log
 ```
 
-- `Game`の`Menu`を消したら、`GamePlaceholderTests.cs`も消す。
+- `Game`の`Placeholder`を消したら、`GamePlaceholderTests.cs`も消す。
 - 自分のゲームのテストを足す。PlayMode のテストは全部`ScreenTestBase`を継ぐ。
 - ほかのテストが失敗したら、テストではなくゲームのほうを直す。
-- 画面の流れ・設定の項目・ポーズのキーをわざと変えたときだけは、テストを合わせて直す。直す所は README の「自動テスト」の表にある。何を直したか人に伝える。
+- README の「自動テスト」の表にあるものをわざと変えたときだけは、テストを合わせて直す。何を直したか人に伝える。
+- 全部の画面の写真が、PlayMode のテストのあとで`Logs/Screens/`に残る。自分のテストの途中で撮るなら`yield return TakePictures("stage1");`と書く。
 - Unity の窓を最小化すると Play が進まない。テストが終わらないときは人に戻してもらう。
 
 ## コミット
@@ -107,5 +128,5 @@ AI は`Game`シーンに遊びを作り、ほかの画面を作品に合わせ�
 2. EditMode と PlayMode のテストが通る。通った数と失敗した数を報告する。
 3. `Title`から Play して結果まで進める。やり直しとタイトルへの移動もできる。
 4. ポーズを開いて閉じても、ゲームが続きから動く。
-5. 「ゲームの名前」「名前を書く」などの仮の文字が画面に残っていない。
+5. `Logs/Screens/`の写真を見て、文字やボタンの重なりが無い。「ゲームの名前」「名前を書く」などの仮の文字も残っていない。
 6. 確かめていないことを、確かめたと書かない。

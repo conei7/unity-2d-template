@@ -1,0 +1,34 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Unity2DTemplate.Tests.PlayMode
+{
+    /// <summary>
+    /// 全部の画面の写真を Logs/Screens に入れる。
+    /// 文字の重なりや、合わない色はテストでは分からないので、写真を見て確かめる。
+    /// </summary>
+    public sealed class ScreenPicturesTests : ScreenTestBase
+    {
+        // 現れる動きと、点数の数え上げが終わるまで待つ。
+        private const float SettleSeconds = 1f;
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator EveryScreenCanBeDrawnInThreeShapes()
+        {
+            foreach (string scene in SceneNames.ToArray())
+            {
+                yield return Open(scene);
+                yield return new WaitForSecondsRealtime(SettleSeconds);
+                yield return TakePictures(scene);
+            }
+
+            yield return OpenGame();
+            yield return OpenSettings();
+            yield return WaitForSettingsToOpen();
+            yield return TakePictures(GameScene + " Pause");
+        }
+    }
+}

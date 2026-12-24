@@ -19,6 +19,7 @@ namespace Unity2DTemplate
         [SerializeField, Tooltip("ゆれの強さを変えたとき、見本としてゆらす物")] private ScreenShake shakeSample;
         [SerializeField, Tooltip("光の強さを変えたとき、見本として光らせる物")] private ScreenFlash flash;
         [SerializeField, Tooltip("画面の右上に置く、設定を開くボタン。タイトル画面では隠す")] private GameObject openButton;
+        [SerializeField, Tooltip("「Esc / P ポーズ」のような案内。開けない間は隠す。空でもよい")] private GameObject openGuide;
         [SerializeField] private ConfirmationDialog confirmationDialog;
         [SerializeField] private SceneLoader sceneLoader;
         [SerializeField] private string titleSceneName = "Title";
@@ -40,7 +41,8 @@ namespace Unity2DTemplate
         private bool IsTitle => gameObject.scene.name == titleSceneName;
 
         /// <summary>
-        /// 開けるか。ゲームのシーンの中で結果やカウントダウンを出す間だけ false にする。右上のボタンも隠れる。
+        /// 開けるか。ゲームのシーンの中で結果やカウントダウンを出す間だけ false にする。
+        /// 右上のボタンとキーの案内も隠れる。
         /// </summary>
         public bool CanOpen
         {
@@ -221,9 +223,12 @@ namespace Unity2DTemplate
                 () => LeaveTo(titleSceneName));
         }
 
-        // 画面が替わるまで開いたままにして、止めたゲームが動いて見えるのを防ぐ。次のシーンが開くと時間は動き出す。
-        private void LeaveTo(string sceneName)
+        /// <summary>
+        /// ポーズから別のシーンへ移る。「ステージ選択へ」などのボタンを足すときは、On Click からこれを呼ぶ。
+        /// </summary>
+        public void LeaveTo(string sceneName)
         {
+            // 画面が替わるまで開いたままにして、止めたゲームが動いて見えるのを防ぐ。次のシーンが開くと時間は動き出す。
             AudioManager.Instance?.SaveVolumeSettings();
             sceneLoader.LoadScene(sceneName);
         }
@@ -233,6 +238,11 @@ namespace Unity2DTemplate
             if (openButton != null)
             {
                 openButton.SetActive(canOpen && !IsTitle);
+            }
+
+            if (openGuide != null)
+            {
+                openGuide.SetActive(canOpen);
             }
         }
 

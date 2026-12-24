@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -52,6 +53,55 @@ namespace Unity2DTemplate.Tests.EditMode
                     AssertConnected($"{path} の {PathOf(button.transform)}", button, sceneNames);
                 }
             });
+        }
+
+        // 空のままだと、その場面まで遊んで初めてエラーになる。空でよい欄は Tooltip に「空」と書いておく。
+        [TestCaseSource(nameof(ScenePaths))]
+        public void SceneFieldsAreFilled(string path)
+        {
+            InScene(path, roots =>
+            {
+                foreach (MonoBehaviour script in roots.SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true)))
+                {
+                    if (script != null && IsOurs(script))
+                    {
+                        AssertFilled($"{path} の {PathOf(script.transform)} の {script.GetType().Name}", script);
+                    }
+                }
+            });
+        }
+
+        private static bool IsOurs(MonoBehaviour script)
+        {
+            return AssetDatabase.GetAssetPath(MonoScript.FromMonoBehaviour(script)).StartsWith("Assets/_Project/");
+        }
+
+        private static void AssertFilled(string place, MonoBehaviour script)
+        {
+            const BindingFlags Declared =
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+            var data = new SerializedObject(script);
+            for (Type type = script.GetType(); type != typeof(MonoBehaviour); type = type.BaseType)
+            {
+                foreach (FieldInfo field in type.GetFields(Declared))
+                {
+                    SerializedProperty property = data.FindProperty(field.Name);
+                    string tooltip = field.GetCustomAttribute<TooltipAttribute>()?.tooltip ?? string.Empty;
+                    Assert.That(property == null || tooltip.Contains("空") || !IsEmpty(property), Is.True,
+                        $"{place} の {field.Name} が空。空でよいなら、コードの Tooltip に「空でもよい」と書く");
+                }
+            }
+        }
+
+        private static bool IsEmpty(SerializedProperty property)
+        {
+            if (property.propertyType == SerializedPropertyType.ObjectReference)
+            {
+                return property.objectReferenceValue == null;
+            }
+
+            return property.isArray && property.propertyType != SerializedPropertyType.String
+                && Enumerable.Range(0, property.arraySize).Any(i => IsEmpty(property.GetArrayElementAtIndex(i)));
         }
 
         // コードでつなぐボタンもあるので、何もつないでいないだけなら通す。

@@ -132,13 +132,16 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTest]
         public IEnumerator PauseCanBeRefusedForAWhile()
         {
+            GameObject guide = GameObject.Find("UI Canvas/Help Footer/Key Hint");
             Settings.CanOpen = false;
             Assert.That(GameObject.Find("Open Button"), Is.Null);
+            Assert.That(guide != null && guide.activeInHierarchy, Is.False, "押せないキーの案内は出さない");
             yield return Press(keyboard.escapeKey);
             Assert.That(SettingsPanel.activeSelf, Is.False);
 
             Settings.CanOpen = true;
             Assert.That(GameObject.Find("Open Button"), Is.Not.Null);
+            Assert.That(guide == null || guide.activeInHierarchy, Is.True);
             yield return Press(keyboard.escapeKey);
             Assert.That(SettingsPanel.activeSelf, Is.True);
         }

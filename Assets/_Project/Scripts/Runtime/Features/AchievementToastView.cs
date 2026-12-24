@@ -41,6 +41,7 @@ namespace Unity2DTemplate.Features
             if (GameProfile.Instance != null)
             {
                 GameProfile.Instance.AchievementUnlocked += Show;
+                GameProfile.Instance.Cleared += ClearWaiting;
             }
         }
 
@@ -49,6 +50,7 @@ namespace Unity2DTemplate.Features
             if (GameProfile.Instance != null)
             {
                 GameProfile.Instance.AchievementUnlocked -= Show;
+                GameProfile.Instance.Cleared -= ClearWaiting;
             }
         }
 

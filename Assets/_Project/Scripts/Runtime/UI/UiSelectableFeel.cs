@@ -15,7 +15,7 @@ namespace Unity2DTemplate
         IPointerMoveHandler, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, ISubmitHandler
     {
         [SerializeField, Tooltip("選ばれる部品。空なら同じ場所の部品を使う")] private Selectable selectable;
-        [SerializeField, Tooltip("大きさを変える見た目")] private RectTransform visual;
+        [SerializeField, Tooltip("大きさを変える見た目。空なら変えない")] private RectTransform visual;
         [SerializeField, Tooltip("押せないときに薄くする。空でもよい")] private CanvasGroup visualGroup;
         [SerializeField, Range(1f, 1.2f)] private float selectedScale = 1.03f;
         [SerializeField, Range(0.8f, 1f)] private float pressedScale = 0.96f;

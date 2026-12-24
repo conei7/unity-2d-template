@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -27,6 +28,19 @@ namespace Unity2DTemplate.Tests.PlayMode
         // 遅いパソコンや、読み込みで画面が固まったときに誤って失敗しないように、秒数とフレーム数の両方を待つ。
         private const float EnoughSeconds = 3f;
         private const int EnoughFrames = 60;
+
+        private const string PictureFolder = "Logs/Screens";
+
+        // 写真を撮る間だけ、画面の部品をゲームの絵より手前に描く。
+        private const int PictureOrder = 1000;
+
+        // 16:9、21:9、4:3 の順。
+        private static readonly Vector2Int[] PictureSizes =
+        {
+            new Vector2Int(1920, 1080),
+            new Vector2Int(2520, 1080),
+            new Vector2Int(1440, 1080)
+        };
 
         protected readonly InputTestFixture input = new InputTestFixture();
         protected Keyboard keyboard;
@@ -214,14 +228,14 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return null;
         }
 
-        protected IEnumerator Swipe(Vector2 from, Vector2 to)
+        /// <summary>指で払う。押し続けると繰り返す操作では、steps を減らして速く払う。</summary>
+        protected IEnumerator Swipe(Vector2 from, Vector2 to, int steps = 8)
         {
-            const int Steps = 8;
             input.BeginTouch(1, from, queueEventOnly: true, screen: touch);
             yield return null;
-            for (int i = 1; i <= Steps; i++)
+            for (int i = 1; i <= steps; i++)
             {
-                input.MoveTouch(1, Vector2.Lerp(from, to, i / (float)Steps), (to - from) / Steps, queueEventOnly: true, screen: touch);
+                input.MoveTouch(1, Vector2.Lerp(from, to, i / (float)steps), (to - from) / steps, queueEventOnly: true, screen: touch);
                 yield return null;
             }
 
@@ -271,6 +285,64 @@ namespace Unity2DTemplate.Tests.PlayMode
             var rect = (RectTransform)target.transform;
             var local = new Vector2(Mathf.Lerp(rect.rect.xMin, rect.rect.xMax, horizontal), rect.rect.center.y);
             return RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(local));
+        }
+
+        /// <summary>
+        /// 今の画面を、形の違う3つの窓で開いたときの写真に撮り、Logs/Screens に入れる。
+        /// 遊びのテストの途中で呼ぶと、その場面が残る。
+        /// </summary>
+        protected static IEnumerator TakePictures(string name)
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            {
+                yield break;
+            }
+
+            // 窓の大きさは変えられないので、画面の部品もカメラに写して、決めた大きさの絵に描く。
+            Camera camera = Camera.main;
+            Canvas[] canvases = Object.FindObjectsByType<Canvas>()
+                .Where(canvas => canvas.isRootCanvas && canvas.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
+            int[] layers = canvases.Select(canvas => canvas.sortingLayerID).ToArray();
+            foreach (Canvas canvas in canvases)
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.sortingLayerID = SortingLayer.layers[SortingLayer.layers.Length - 1].id;
+                canvas.sortingOrder += PictureOrder;
+            }
+
+            foreach (Vector2Int size in PictureSizes)
+            {
+                var target = new RenderTexture(size.x, size.y, 24);
+                camera.targetTexture = target;
+                yield return null;
+                yield return null;
+                camera.Render();
+                SavePicture(target, $"{PictureFolder}/{name}-{size.x}x{size.y}.png");
+                camera.targetTexture = null;
+                target.Release();
+                Object.Destroy(target);
+            }
+
+            for (int i = 0; i < canvases.Length; i++)
+            {
+                canvases[i].renderMode = RenderMode.ScreenSpaceOverlay;
+                canvases[i].sortingLayerID = layers[i];
+                canvases[i].sortingOrder -= PictureOrder;
+            }
+
+            yield return null;
+        }
+
+        private static void SavePicture(RenderTexture target, string path)
+        {
+            var picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            RenderTexture.active = target;
+            picture.ReadPixels(new Rect(0f, 0f, target.width, target.height), 0, 0);
+            RenderTexture.active = null;
+            Directory.CreateDirectory(PictureFolder);
+            File.WriteAllBytes(path, picture.EncodeToPNG());
+            Object.Destroy(picture);
         }
 
         /// <summary>一覧のデータを、番号の付いた項目だけにする。テストが終わると元に戻る。</summary>

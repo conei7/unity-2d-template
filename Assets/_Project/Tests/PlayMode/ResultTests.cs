@@ -15,10 +15,12 @@ namespace Unity2DTemplate.Tests.PlayMode
     {
         private const string ResultScene = "Result";
 
-        // 結果の画面の1つ目のボタン。遊び直すためのボタンを置く。
-        private static GameObject FirstButton =>
+        private static Button[] Buttons =>
             Object.FindAnyObjectByType<UiMenu>().GetComponentsInChildren<Button>()
-                .First(button => button.IsInteractable()).gameObject;
+                .Where(button => button.IsInteractable()).ToArray();
+
+        // 結果の画面の1つ目のボタン。遊び直すためのボタンを置く。
+        private static GameObject FirstButton => Buttons[0].gameObject;
 
         [UnityTest]
         public IEnumerator ScoreAndBestScoreAreShown()
@@ -39,6 +41,26 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator StagesKeepTheirOwnRecordAndFewerCanBeBetter()
+        {
+            GameProfile.DeleteAll();
+            SceneManager.sceneLoaded += PreferFewer;
+            GameResult.BestStatisticId = "test_stage_1";
+            GameResult.Score = 12;
+            yield return Open(ResultScene);
+            yield return WaitUntil(() => GameObject.Find("New Record") != null);
+
+            GameResult.Score = 20;
+            yield return Open(ResultScene);
+            yield return WaitUntil(() => GameObject.Find("Best") != null);
+            Assert.That(TextOf("Best"), Does.Contain("12"), "少ないほうが残る");
+
+            GameResult.BestStatisticId = "test_stage_2";
+            yield return Open(ResultScene);
+            yield return WaitUntil(() => GameObject.Find("New Record") != null);
+        }
+
+        [UnityTest]
         public IEnumerator MashingDoesNotSkipTheResult()
         {
             yield return Open(ResultScene);
@@ -50,6 +72,20 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return WaitUntil(() => SelectedName == FirstButton.name);
             yield return Press(keyboard.enterKey);
             yield return WaitUntil(HasLeft);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryButtonLeavesTheResult()
+        {
+            yield return Open(ResultScene);
+            foreach (string button in Buttons.Select(button => button.name).ToArray())
+            {
+                yield return Open(ResultScene);
+                yield return WaitUntil(() => SelectedName == FirstButton.name);
+                yield return Select(button);
+                yield return Press(keyboard.enterKey);
+                yield return WaitUntil(HasLeft);
+            }
         }
 
         [UnityTest]
@@ -71,6 +107,23 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return WaitUntil(() => SelectedName == FirstButton.name);
             yield return Tap(FirstButton.name);
             yield return WaitUntil(HasLeft);
+        }
+
+        [TearDown]
+        public void ResetResult()
+        {
+            SceneManager.sceneLoaded -= PreferFewer;
+            GameResult.BestStatisticId = null;
+        }
+
+        // 記録を調べる Start より前に変える。
+        private static void PreferFewer(Scene scene, LoadSceneMode mode)
+        {
+            ResultView view = Object.FindAnyObjectByType<ResultView>();
+            if (view != null)
+            {
+                JsonUtility.FromJsonOverwrite("{\"lowerIsBetter\":true}", view);
+            }
         }
 
         private static bool HasLeft()

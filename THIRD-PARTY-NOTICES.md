@@ -16,7 +16,7 @@
 - TextMesh Pro: uGUI copyright © 2015 Unity Technologies
 - Unityの2D用ひな形: com.unity.template.universal-2d copyright © 2021 Unity Technologies
 
-Web版のページ（`Assets/WebGLTemplates/Fit16x9/`）は、読み込みの部分をUnityの標準のページから写しています。
+`Assets/WebGLTemplates/Fit16x9/`はWeb版のページです。読み込みの部分はUnityの標準のページから写しています。
 
 ## ゲームを配るとき
 
@@ -30,9 +30,4 @@ Web版のページ（`Assets/WebGLTemplates/Fit16x9/`）は、読み込みの部
 
 Unityのパッケージと MCP for Unity はこのリポジトリに入っていません。初めて開くとUnityが取り寄せます。
 
-MCP for Unity を入れたままWindows版を書き出すと、次の2つがゲームに入ります。どちらも MIT License です。
-
-- `MCPForUnity.Runtime.dll`
-- `Newtonsoft.Json.dll`
-
-ゲームには要らないものです。配る前に`Packages/manifest.json`から`com.coplaydev.unity-mcp`の行を消すと入りません。
+MCP for Unity（MIT License）は Editor の中だけで動きます。書き出したゲームには入りません。

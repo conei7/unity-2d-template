@@ -9,7 +9,7 @@ namespace Unity2DTemplate
     /// </summary>
     public sealed class UiHelpFooter : MonoBehaviour
     {
-        [SerializeField, Tooltip("説明を出す並び")] private UiMenu menu;
+        [SerializeField, Tooltip("説明を出す並び。空ならキーの案内だけを出す")] private UiMenu menu;
         [SerializeField] private TMP_Text helpLabel;
         [SerializeField, Tooltip("キーの案内。文字にはキーボード用を書いておく")] private TMP_Text keyHintLabel;
         [SerializeField, Tooltip("ゲームパッドを使っているときの案内")] private string gamepadHint;

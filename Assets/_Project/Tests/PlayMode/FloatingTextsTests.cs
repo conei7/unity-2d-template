@@ -33,5 +33,19 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(label.gameObject.activeSelf, Is.True, "出し終えた文字を使い回す");
             Assert.That(label.text, Is.EqualTo("+200"));
         }
+
+        [UnityTest]
+        public IEnumerator TextsAtTheSamePlaceDoNotOverlap()
+        {
+            yield return OpenGame();
+            var texts = Object.FindAnyObjectByType<FloatingTexts>();
+            texts.Show("+100", Vector3.zero);
+            yield return null;
+            texts.Show("+200", Vector3.zero);
+            Renderer[] labels = texts.GetComponentsInChildren<Renderer>();
+            Assert.That(labels, Has.Length.EqualTo(2));
+            yield return WaitUntil(() => labels[1].transform.localScale.x >= 1f
+                && labels[0].bounds.min.y >= labels[1].bounds.max.y);
+        }
     }
 }
