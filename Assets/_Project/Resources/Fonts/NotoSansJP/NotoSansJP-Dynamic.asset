@@ -129,14 +129,14 @@ MonoBehaviour:
   m_FaceInfo:
     m_FaceIndex: 0
     m_FamilyName: Noto Sans JP
-    m_StyleName: Thin
+    m_StyleName: Medium
     m_PointSize: 90
     m_Scale: 1
     m_UnitsPerEM: 1000
     m_LineHeight: 130.32
     m_AscentLine: 104.4
-    m_CapLine: 66
-    m_MeanLine: 48
+    m_CapLine: 67
+    m_MeanLine: 50
     m_Baseline: 0
     m_DescentLine: -25.92
     m_SuperscriptOffset: 104.4
@@ -145,7 +145,7 @@ MonoBehaviour:
     m_SubscriptSize: 0.5
     m_UnderlineOffset: -13.500001
     m_UnderlineThickness: 4.5
-    m_StrikethroughOffset: 19.2
+    m_StrikethroughOffset: 20
     m_StrikethroughThickness: 4.5
     m_TabWidth: 20
   m_Material: {fileID: -8342087596349896261}
