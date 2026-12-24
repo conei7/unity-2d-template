@@ -8,6 +8,13 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
+/.utmp/
+/*_BurstDebugInformation_DoNotShip/
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
+/[Aa]ssets/InitTestScene*.unity
+/[Aa]ssets/InitTestScene*.unity.meta
 
 # IDE and editor files
 /.vs/
@@ -15,6 +22,8 @@
 /.vscode/
 *.csproj
 *.sln
+*.slnx
+.vsconfig
 *.suo
 *.user
 *.userprefs
@@ -31,6 +40,7 @@
 *.pdb.meta
 *.mdb.meta
 sysinfo.txt
+*.log
 *.apk
 *.aab
 *.unitypackage
@@ -49,6 +59,9 @@ TestResults/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# AI agent settings for one machine
+.claude/settings.local.json
 
 # Optional Asset Store tooling
 /[Aa]ssets/AssetStoreTools*

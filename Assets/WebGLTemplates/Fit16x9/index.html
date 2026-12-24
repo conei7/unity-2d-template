@@ -36,6 +36,7 @@
     <script>
       var canvas = document.querySelector("#unity-canvas");
       var banner = document.querySelector("#banner");
+      var loading = document.querySelector("#loading");
 
       function unityShowBanner(msg, type) {
         var div = document.createElement("div");
@@ -43,7 +44,15 @@
         div.style.padding = "8px";
         div.style.background = type == "error" ? "#b00020" : "#806000";
         banner.appendChild(div);
-        if (type != "error") setTimeout(function () { banner.removeChild(div); }, 5000);
+        if (type == "error") loading.style.display = "none";
+        else setTimeout(function () { banner.removeChild(div); }, 5000);
+      }
+
+      function showLoadError(detail) {
+        console.error(detail);
+        unityShowBanner("ゲームを読み込めませんでした。ページを開き直してください。", "error");
+        // WebGL の使えないブラウザなど、Unity が理由を返したときはそれも出す。
+        if (typeof detail == "string") unityShowBanner(detail, "error");
       }
 
       // Unity はどのゲームも記録を同じ名前のデータベース（/idbfs）に入れ、保存のたびに自分の知らないファイルを消す。
@@ -82,21 +91,21 @@
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
         showBanner: unityShowBanner,
       };
+      // 画面の細かいスマホで、描く画素が増えすぎないようにする。
+      if (window.devicePixelRatio > 2) config.devicePixelRatio = 2;
 
       var script = document.createElement("script");
       script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
       script.onload = function () {
-        var loading = document.querySelector("#loading");
         var fill = document.querySelector("#loading-fill");
         createUnityInstance(canvas, config, function (progress) {
           fill.style.width = 100 * progress + "%";
         }).then(function () {
           loading.style.display = "none";
           canvas.focus();
-        }).catch(function (message) {
-          alert(message);
-        });
+        }).catch(showLoadError);
       };
+      script.onerror = function () { showLoadError(new Error("読み込めないファイル: " + script.src)); };
       document.body.appendChild(script);
     </script>
   </body>
