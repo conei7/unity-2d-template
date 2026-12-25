@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Unity2DTemplate
 {
     /// <summary>
-    /// 画面の絵と文字、ゲームの中のスプライトとタイルマップの色を、見た目の設定から塗る。
+    /// 画面の絵と文字、ゲームの中のスプライト・タイルマップ・粒（Particle System）の色を、見た目の設定から塗る。
     /// ボタンと行の中では、選んだときの色へも変わる。
     /// </summary>
     [DisallowMultipleComponent]
@@ -70,6 +70,15 @@ namespace Unity2DTemplate
             else if (tilemap != null || TryGetComponent(out tilemap))
             {
                 tilemap.color = color;
+            }
+            else if (TryGetComponent(out ParticleSystem particles))
+            {
+                ParticleSystem.MainModule main = particles.main;
+                main.startColor = color;
+            }
+            else if (Application.isPlaying)
+            {
+                Debug.LogWarning("ThemedColor で塗れる物が付いていない。ThemedCameraColor.cs を手本に、その物を塗るコードを書く。", this);
             }
         }
     }

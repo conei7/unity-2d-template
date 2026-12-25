@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,11 +28,13 @@ namespace Unity2DTemplate
         // 画面に出したスティックやボタン（On-Screen Stick など）は、この印の付いた仮のゲームパッドになる。
         private static readonly InternedString OnScreenUsage = new InternedString("OnScreen");
 
+        // 遊びの画面を押している指とマウス。押した順に並べる。
+        private static readonly List<(ButtonControl button, Vector2Control point, Vector2 start)> HeldPresses =
+            new List<(ButtonControl button, Vector2Control point, Vector2 start)>();
+
         private static InputAction pause;
         private static int cancelUsedFrame;
         private static int typingFrame;
-        private static ButtonControl heldButton;
-        private static Vector2Control heldPoint;
         private static uint? heldUpdate;
 
         /// <summary>最後に使った操作の道具。</summary>
@@ -90,7 +93,7 @@ namespace Unity2DTemplate
             pause = null;
             cancelUsedFrame = -1;
             typingFrame = -2;
-            heldButton = null;
+            HeldPresses.Clear();
             heldUpdate = null;
             Device = Application.isMobilePlatform ? UiInputDevice.Touch : UiInputDevice.Keyboard;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
@@ -101,7 +104,7 @@ namespace Unity2DTemplate
         // 入れ直すと今の場所がもう一度届くので、動かさずに押しても効く。
         private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            heldButton = null;
+            HeldPresses.Clear();
             if (Module != null && Module.point != null)
             {
                 Module.point.action.Disable();
@@ -117,16 +120,34 @@ namespace Unity2DTemplate
 
         /// <summary>
         /// 画面を押している所。マウスの左ボタンか、最後に触れた指の場所を返す。押していなければ false。
+        /// その指が離れたら、まだ触れている前の指の場所に戻る。
         /// Update か FixedUpdate で毎回呼ぶ。ボタンなどの上で押し始めたものは除く。
         /// </summary>
         public static bool TryGetHeldPoint(out Vector2 point)
         {
-            FollowHeldPoint();
-            point = heldButton != null ? heldPoint.ReadValue() : default;
-            return heldButton != null;
+            return TryGetHeldPoint(out point, out _);
         }
 
-        private static void FollowHeldPoint()
+        /// <summary>
+        /// 押し始めた所も一緒に返す。払う操作や、触れた所を中心にするスティックで使う。
+        /// 指が入れ替わると start も替わるので、押し始めた所を自分で覚えておくより間違えにくい。
+        /// </summary>
+        public static bool TryGetHeldPoint(out Vector2 point, out Vector2 start)
+        {
+            FollowHeldPresses();
+            if (HeldPresses.Count == 0)
+            {
+                point = start = default;
+                return false;
+            }
+
+            Vector2Control place;
+            (_, place, start) = HeldPresses[HeldPresses.Count - 1];
+            point = place.ReadValue();
+            return true;
+        }
+
+        private static void FollowHeldPresses()
         {
             // フレームではなく、入力が届いた回数で数える。FixedUpdate は、そのフレームの入力が届くより先に動く。
             if (heldUpdate == InputState.updateCount)
@@ -135,25 +156,16 @@ namespace Unity2DTemplate
             }
 
             heldUpdate = InputState.updateCount;
-            // 押したフレームのうちに離した軽い一押しも、1フレームだけは返す。押したまま抜いたマウスは忘れる。
-            if (!FindNewPress() && heldButton != null && (!heldButton.device.added || !heldButton.isPressed))
-            {
-                heldButton = null;
-            }
-        }
-
-        private static bool FindNewPress()
-        {
-            bool found = false;
+            // 離したものと、押したまま抜いたマウスを忘れる。
+            // 新しく押したものは後から足すので、押したフレームのうちに離した軽い一押しも、1フレームだけは返る。
+            HeldPresses.RemoveAll(press => !press.button.device.added || !press.button.isPressed);
             if (Touchscreen.current != null)
             {
                 foreach (TouchControl touch in Touchscreen.current.touches)
                 {
                     if (touch.press.wasPressedThisFrame && !IsTouchOverUi(touch.touchId.ReadValue()))
                     {
-                        heldButton = touch.press;
-                        heldPoint = touch.position;
-                        found = true;
+                        AddHeldPress(touch.press, touch.position);
                     }
                 }
             }
@@ -161,12 +173,14 @@ namespace Unity2DTemplate
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame
                 && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             {
-                heldButton = Mouse.current.leftButton;
-                heldPoint = Mouse.current.position;
-                found = true;
+                AddHeldPress(Mouse.current.leftButton, Mouse.current.position);
             }
+        }
 
-            return found;
+        private static void AddHeldPress(ButtonControl button, Vector2Control point)
+        {
+            HeldPresses.RemoveAll(press => press.button == button);
+            HeldPresses.Add((button, point, point.ReadValue()));
         }
 
         /// <summary>ポーズの入力を受け付け始める。終わるときに <see cref="StopPause"/> を呼ぶ。</summary>
@@ -229,7 +243,7 @@ namespace Unity2DTemplate
 
             // 押した瞬間しか分からないので、ゲームが止まっている間も見ておく。
             // 「つづける」を押してから動き出すまでに置いた指も、そのまま使える。
-            FollowHeldPoint();
+            FollowHeldPresses();
         }
 
         private static bool GamepadPressed()

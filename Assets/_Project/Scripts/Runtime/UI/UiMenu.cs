@@ -8,6 +8,7 @@ namespace Unity2DTemplate
     /// <summary>
     /// ボタンや行の並びを、キーボードかゲームパッドだけで操作できるようにする。1つの画面に1つだけ、全部のボタンの親に付ける。
     /// 開いたとき最初の項目を選び、端まで行くと反対の端へ回る。項目が増減すると、次のフレームで並びを作り直す。
+    /// 押せない項目は通らない。選んでいる間に押せなくなった項目は、プレイヤーが動かすまで選んだままにする。
     /// HorizontalLayoutGroup で横に並べた項目どうしは、左右キーで移る。
     /// ステージ選択のような格子は、GridLayoutGroup の Constraint を Fixed Column Count にすると列の数が伝わる。
     /// 「戻る」を押すと、決めておいた項目を押したのと同じになる。
@@ -185,13 +186,13 @@ namespace Unity2DTemplate
             GameObject selected = events.currentSelectedGameObject;
             bool isInMenu = selected != null && selected.transform.IsChildOf(transform);
             if (isInMenu && !(ignoresHeldMove && selectedItem != null)
-                && selected.TryGetComponent(out Selectable item) && CanSelect(item))
+                && selected.TryGetComponent(out Selectable item) && CanStayOn(item))
             {
                 selectedItem = item;
                 return;
             }
 
-            if (!CanSelect(selectedItem))
+            if (!CanStayOn(selectedItem))
             {
                 selectedItem = ItemInstead();
             }
@@ -223,6 +224,14 @@ namespace Unity2DTemplate
         private static bool CanSelect(Selectable item)
         {
             return item != null && item.isActiveAndEnabled && item.IsInteractable();
+        }
+
+        // 品物を買ってお金が足りなくなったときのように、押した項目がそのまま押せなくなることがある。
+        // そこで選択を隣へ移すと、続けて押したときに違う物を買ってしまう。
+        private bool CanStayOn(Selectable item)
+        {
+            return CanSelect(item)
+                || (item != null && item == selectedItem && item.isActiveAndEnabled && !item.interactable);
         }
 
         private void Rebuild()
@@ -258,7 +267,7 @@ namespace Unity2DTemplate
         private void FindItems(List<Selectable> result)
         {
             GetComponentsInChildren(false, result);
-            result.RemoveAll(item => !CanSelect(item) || item.navigation.mode == Navigation.Mode.None);
+            result.RemoveAll(item => !CanStayOn(item) || item.navigation.mode == Navigation.Mode.None);
         }
 
         private bool HasChanged()

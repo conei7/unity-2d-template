@@ -65,7 +65,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator LockedOrRemovedItemHandsTheSelectionToItsPlace()
+        public IEnumerator RemovedItemHandsTheSelectionToItsPlace()
         {
             yield return MakeGrid(4, "1", "2", "3", "4");
             yield return Select("2");
@@ -75,12 +75,36 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(SelectedName, Is.EqualTo("3"), "消えた項目の場所に来た項目を選ぶ");
             yield return Press(keyboard.leftArrowKey);
             Assert.That(SelectedName, Is.EqualTo("1"), "消えた項目は通らない");
+        }
 
-            yield return Select("4");
-            Lock("4");
-            yield return null;
-            yield return null;
+        // 品物を買ってお金が足りなくなると、押した項目がそのまま押せなくなる。
+        // そこで選択が隣へ移ると、続けて押したときに違う物を買ってしまう。
+        [UnityTest]
+        public IEnumerator LockedItemStaysSelectedUntilThePlayerMoves()
+        {
+            yield return MakeGrid(1, "1", "2", "3");
+            var pressed = new List<string>();
+            foreach (string name in new[] { "1", "2", "3" })
+            {
+                Item(name).GetComponent<Button>().onClick.AddListener(() =>
+                {
+                    pressed.Add(name);
+                    Lock("2");
+                });
+            }
+
+            yield return Select("2");
+            for (int i = 0; i < 3; i++)
+            {
+                yield return Press(keyboard.enterKey);
+            }
+
+            Assert.That(SelectedName, Is.EqualTo("2"));
+            Assert.That(pressed, Is.EqualTo(new[] { "2" }));
+            yield return Press(keyboard.downArrowKey);
             Assert.That(SelectedName, Is.EqualTo("3"));
+            yield return Press(keyboard.upArrowKey);
+            Assert.That(SelectedName, Is.EqualTo("1"), "離れたあとは、押せない項目を通らない");
         }
 
         [UnityTest]
@@ -323,6 +347,22 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Press(keyboard.downArrowKey);
             Assert.That(SelectedName, Is.EqualTo("1"));
             AssertIsVisible(list, "1");
+        }
+
+        // 買ったボタンが押せなくなったときに一覧が動くと、同じ所をもう一度押しても違うボタンに当たる。
+        [UnityTest]
+        public IEnumerator LongListStaysWhenTheSelectedButtonIsLocked()
+        {
+            ScrollRect list = MakeLongList(10);
+            yield return null;
+            yield return null;
+            list.verticalNormalizedPosition = 0.5f;
+            yield return null;
+            list.content.Find("1").GetComponent<Button>().interactable = false;
+            yield return null;
+            yield return null;
+            Assert.That(SelectedName, Is.EqualTo("1"));
+            Assert.That(list.verticalNormalizedPosition, Is.EqualTo(0.5f).Within(0.01f));
         }
 
         // 触れた指は少しずれる。それだけで一覧が動くと、ボタンを押せない。

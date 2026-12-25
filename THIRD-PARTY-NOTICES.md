@@ -6,7 +6,8 @@
 | 素材 | 場所 | 使用条件 |
 | --- | --- | --- |
 | Noto Sans JP（太さを500に固定したもの） | `Assets/_Project/Fonts/NotoSansJP/` | SIL Open Font License 1.1（同じ場所の`OFL.txt`） |
-| Interface Sounds（Kenney）の2つの音 | `Assets/_Project/Audio/UI/` | CC0 1.0（同じ場所の`License.txt`） |
+| Kenneyのボタンの音 | `Assets/_Project/Audio/UI/` | CC0 1.0（同じ場所の`License.txt`） |
+| Kenneyの効果音 | `Assets/_Project/Audio/Se/` | CC0 1.0（同じ場所の`License.txt`） |
 | TextMesh Proの基本素材 | `Assets/TextMesh Pro/` | [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) |
 | Unityの2D用ひな形の設定 | `Assets/_Project/Settings/`と`ProjectSettings/` | [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) |
 

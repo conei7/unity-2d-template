@@ -56,13 +56,20 @@ namespace Unity2DTemplate.Tests.EditMode
         }
 
         [Test]
-        public void SpritesAndTilemapsCanFollowTheThemeToo()
+        public void ThingsInTheGameCanFollowTheThemeToo()
         {
             var sprite = new GameObject("Sprite", typeof(SpriteRenderer), typeof(ThemedColor));
             var tilemap = new GameObject("Tilemap", typeof(Tilemap), typeof(ThemedColor));
-            Color[] painted = { sprite.GetComponent<SpriteRenderer>().color, tilemap.GetComponent<Tilemap>().color };
+            var particles = new GameObject("Particles", typeof(ParticleSystem), typeof(ThemedColor));
+            Color[] painted =
+            {
+                sprite.GetComponent<SpriteRenderer>().color,
+                tilemap.GetComponent<Tilemap>().color,
+                particles.GetComponent<ParticleSystem>().main.startColor.color
+            };
             Object.DestroyImmediate(sprite);
             Object.DestroyImmediate(tilemap);
+            Object.DestroyImmediate(particles);
             Assert.That(painted, Is.All.EqualTo(UiThemeSettings.Current.GetColor(UiColorRole.Text)));
         }
 

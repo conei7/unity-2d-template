@@ -28,6 +28,8 @@ namespace Unity2DTemplate
         private readonly Stack<TMP_Text> unused = new Stack<TMP_Text>();
         private Material material;
 
+        internal float Spacing => spacing;
+
         private void OnEnable()
         {
             UiThemeSettings.Changed += PaintOutline;

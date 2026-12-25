@@ -1482,6 +1482,7 @@ MonoBehaviour:
   lowerIsBetter: 0
   bestText: {fileID: 693973839}
   newRecordMark: {fileID: 649176652}
+  newRecordSound: {fileID: 8300000, guid: 0fbd896bca95668488dedc9c828d72ef, type: 3}
 --- !u!1 &1319658824
 GameObject:
   m_ObjectHideFlags: 0

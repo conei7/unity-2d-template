@@ -134,6 +134,29 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(UiInput.TryGetHeldPoint(out _), Is.False);
         }
 
+        // 左の親指を置いたまま、右の指が画面に触れることがある。右を離したら、また左の親指で動かせるようにする。
+        [UnityTest]
+        public IEnumerator HeldPointReturnsToTheFingerStillTouching()
+        {
+            yield return OpenGame();
+            Vector2 field = EmptyPoint();
+            Vector2 moved = field + new Vector2(0f, 20f);
+            input.BeginTouch(1, field, queueEventOnly: true, screen: touch);
+            yield return null;
+            input.MoveTouch(1, moved, moved - field, queueEventOnly: true, screen: touch);
+            yield return null;
+            AssertHeld(moved, field);
+            input.BeginTouch(2, field, queueEventOnly: true, screen: touch);
+            yield return null;
+            AssertHeld(field, field);
+            input.EndTouch(2, field, queueEventOnly: true, screen: touch);
+            yield return null;
+            AssertHeld(moved, field);
+            input.EndTouch(1, moved, queueEventOnly: true, screen: touch);
+            yield return null;
+            Assert.That(UiInput.TryGetHeldPoint(out _), Is.False);
+        }
+
         // 「つづける」を押してから動き出すまでは、遊びのコードが押した所を読まない。その間に構えた指も使えるようにする。
         [UnityTest]
         public IEnumerator FingerPlacedJustBeforeResumingIsUsed()
@@ -282,6 +305,12 @@ namespace Unity2DTemplate.Tests.PlayMode
                 yield return null;
                 AssertFingerSized(scene + " の確認", GameObject.Find("Dialog Panel").GetComponentsInChildren<Selectable>());
             }
+        }
+
+        private static void AssertHeld(Vector2 point, Vector2 start)
+        {
+            Assert.That(UiInput.TryGetHeldPoint(out Vector2 heldPoint, out Vector2 heldStart), Is.True);
+            Assert.That((heldPoint, heldStart), Is.EqualTo((point, start)));
         }
     }
 }

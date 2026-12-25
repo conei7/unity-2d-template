@@ -122,6 +122,26 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(Sources.Any(source => source.clip == submit), Is.False, "押せないボタンは鳴らない");
         }
 
+        // お金が足りない品物のように、薄く見せても選べて、押されたらコードで断るボタン。断った音と重ならないようにする。
+        [UnityTest]
+        public IEnumerator ButtonThatLooksLockedIsPressedWithoutItsSound()
+        {
+            AudioClip submit = UiThemeSettings.Instance.SubmitSound;
+            if (submit == null)
+            {
+                Assert.Ignore("ボタンの音を決めていない");
+            }
+
+            GameObject button = GameObject.Find("Settings Button");
+            button.GetComponent<UiSelectableFeel>().LooksLocked = true;
+            yield return Select("Settings Button");
+            Assert.That(button.GetComponentInChildren<CanvasGroup>().alpha, Is.LessThan(1f));
+            ForgetSounds();
+            yield return Press(keyboard.enterKey);
+            Assert.That(SettingsPanel.activeSelf, Is.True, "押したことはコードに届く");
+            Assert.That(Sources.Any(source => source.clip == submit), Is.False);
+        }
+
         [UnityTest]
         public IEnumerator PausingByKeySoundsLikeAButton()
         {

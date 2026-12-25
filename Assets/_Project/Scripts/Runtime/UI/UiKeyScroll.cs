@@ -63,7 +63,12 @@ namespace Unity2DTemplate
                 return;
             }
 
-            lastSelected = null;
+            // 選んでいるボタンが押せなくなると、選択が外れてすぐ戻る。そのときは送らない。
+            if (selected != null)
+            {
+                lastSelected = null;
+            }
+
             var module = EventSystem.current.currentInputModule as InputSystemUIInputModule;
             if (module != null && module.move != null)
             {

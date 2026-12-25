@@ -1,0 +1,28 @@
+	Sound effects made from packs by Kenney (www.kenney.nl)
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Crediting Kenney or www.kenney.nl is not mandatory.
+
+			------------------------------
+
+	Silence at both ends was cut, loudness was evened out and the files were made mono.
+
+	File            Pack                Original file
+	Bounce.ogg      Impact Sounds       impactWood_light_002.ogg
+	Clear.ogg       Music Jingles       jingles_PIZZI10.ogg
+	Coin.ogg        Interface Sounds    glass_001.ogg
+	Correct.ogg     Interface Sounds    confirmation_001.ogg
+	Damage.ogg      Digital Audio       phaserDown3.ogg
+	Explosion.ogg   Sci-Fi Sounds       explosionCrunch_000.ogg
+	GameOver.ogg    Music Jingles       jingles_PIZZI11.ogg
+	Hit.ogg         Impact Sounds       impactPunch_medium_000.ogg
+	Jump.ogg        Digital Audio       phaseJump3.ogg
+	Place.ogg       Interface Sounds    drop_002.ogg
+	PowerUp.ogg     Digital Audio       powerUp8.ogg
+	Record.ogg      Music Jingles       jingles_STEEL10.ogg
+	Shoot.ogg       Sci-Fi Sounds       laserSmall_000.ogg
+	Tick.ogg        Interface Sounds    tick_004.ogg
+	Wrong.ogg       Interface Sounds    error_004.ogg

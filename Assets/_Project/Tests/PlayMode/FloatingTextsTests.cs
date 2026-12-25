@@ -51,6 +51,11 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             yield return OpenGame();
             FloatingTexts texts = InTheGame();
+            if (texts.Spacing <= 0f)
+            {
+                Assert.Ignore("わざと重ねて出している");
+            }
+
             texts.Show("+100", Vector3.zero);
             yield return null;
             texts.Show("+200", Vector3.zero);

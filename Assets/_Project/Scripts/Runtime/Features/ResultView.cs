@@ -21,6 +21,7 @@ namespace Unity2DTemplate.Features
         [SerializeField, Tooltip("手数や時間のように、少ないほうがよいゲームでオンにする")] private bool lowerIsBetter;
         [SerializeField, Tooltip("最高点に届かなかったときに出す。空でもよい")] private TMP_Text bestText;
         [SerializeField, Tooltip("最高点を超えたときに出す。空でもよい")] private GameObject newRecordMark;
+        [SerializeField, Tooltip("最高点を超えたときに鳴らす。空でもよい")] private AudioClip newRecordSound;
 
         private IEnumerator Start()
         {
@@ -54,6 +55,11 @@ namespace Unity2DTemplate.Features
 
             scoreText.text = best.Format(score);
             ShowRecord(!isNewRecord && bestScore > 0d, isNewRecord);
+            if (isNewRecord)
+            {
+                AudioManager.Instance?.PlaySe(newRecordSound);
+            }
+
             for (float time = 0f; isNewRecord && newRecordMark != null && time < AppearSeconds; time += GameTime.RealDeltaTime)
             {
                 newRecordMark.transform.localScale = Vector3.one * Ease.OutBack(time / AppearSeconds);

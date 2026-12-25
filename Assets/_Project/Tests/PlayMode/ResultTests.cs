@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using TMPro;
 using Unity2DTemplate.Features;
@@ -54,6 +55,29 @@ namespace Unity2DTemplate.Tests.PlayMode
                 GameResult.Set(123456, "test_best");
                 yield return Open(ResultScene);
                 yield return TakePictures($"{ResultScene} {mark}", AssertOnScreen, 1f);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator OnlyANewRecordMakesItsSound()
+        {
+            yield return Open(ResultScene);
+            var sound = (AudioClip)typeof(ResultView)
+                .GetField("newRecordSound", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(Object.FindAnyObjectByType<ResultView>());
+            if (sound == null)
+            {
+                Assert.Ignore("新記録の音を決めていない");
+            }
+
+            AudioSource[] sources = AudioManager.Instance.GetComponentsInChildren<AudioSource>();
+            foreach (string mark in new[] { "New Record", "Best" })
+            {
+                System.Array.ForEach(sources, source => source.clip = null);
+                GameResult.Set(1200, "test_best");
+                yield return Open(ResultScene);
+                yield return WaitUntil(() => IsShown(mark));
+                Assert.That(sources.Any(source => source.clip == sound), Is.EqualTo(mark == "New Record"), mark);
             }
         }
 

@@ -30,7 +30,7 @@ namespace Unity2DTemplate
         private ThemedColor[] colors;
         private UiMenu menu;
         private bool wasSelected;
-        private bool wasInteractable;
+        private bool wasPressable;
         private bool held;
         private bool hovered;
         private float pressedUntil;
@@ -44,6 +44,12 @@ namespace Unity2DTemplate
             set => helpText = value;
         }
 
+        /// <summary>
+        /// 押せないボタンと同じ見た目にする。選ぶことと、On Click が呼ばれることは変わらない。
+        /// お金が足りない品物のように、押せなくても説明を読ませたいボタンで使い、押されたらコードで断る。
+        /// </summary>
+        public bool LooksLocked { get; set; }
+
         private bool IsSelected =>
             EventSystem.current != null
             && selectable != null
@@ -52,14 +58,15 @@ namespace Unity2DTemplate
         // 並びに入れず、押すだけに使うボタンか。
         private bool IsPointerOnly => selectable != null && selectable.navigation.mode == Navigation.Mode.None;
 
-        private bool IsInteractable => selectable == null || selectable.IsInteractable();
+        // 押せるように見せるか。見せないときは薄くして、押しても縮まず、決定の音も鳴らさない。
+        private bool LooksPressable => !LooksLocked && (selectable == null || selectable.IsInteractable());
 
         /// <summary>指で遊んでいて、まだ触っていないので、選んだ印を隠しているか。</summary>
         internal bool HidesSelection => hidesSelectionOnTouch && UiInput.Device == UiInputDevice.Touch && !held;
 
         // 押すだけのボタンは、マウスを乗せている間も光らせる。
         private bool LooksSelected =>
-            !HidesSelection && (IsSelected || (hovered && IsPointerOnly && IsInteractable));
+            !HidesSelection && (IsSelected || (hovered && IsPointerOnly && LooksPressable));
 
         private void Awake()
         {
@@ -85,7 +92,7 @@ namespace Unity2DTemplate
         private void OnEnable()
         {
             wasSelected = IsSelected;
-            wasInteractable = IsInteractable;
+            wasPressable = LooksPressable;
             held = false;
             hovered = false;
             pressedUntil = 0f;
@@ -106,7 +113,7 @@ namespace Unity2DTemplate
                 }
             }
 
-            wasInteractable = IsInteractable;
+            wasPressable = LooksPressable;
             bool selected = LooksSelected;
             bool pressed = held || Time.unscaledTime < pressedUntil;
             float goal = pressed ? pressedScale : selected ? selectedScale : 1f;
@@ -147,7 +154,7 @@ namespace Unity2DTemplate
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            held = IsLeftButton(eventData) && selectable != null && IsInteractable;
+            held = IsLeftButton(eventData) && selectable != null && LooksPressable;
         }
 
         public void OnPointerUp(PointerEventData eventData)
@@ -165,7 +172,11 @@ namespace Unity2DTemplate
 
         public void OnSubmit(BaseEventData eventData)
         {
-            pressedUntil = Time.unscaledTime + changeSeconds;
+            if (wasPressable)
+            {
+                pressedUntil = Time.unscaledTime + changeSeconds;
+            }
+
             PlaySubmitSound();
         }
 
@@ -178,7 +189,7 @@ namespace Unity2DTemplate
 
             if (visualGroup != null)
             {
-                visualGroup.alpha = IsInteractable ? 1f : disabledAlpha;
+                visualGroup.alpha = LooksPressable ? 1f : disabledAlpha;
             }
 
             foreach (ThemedColor color in colors)
@@ -207,7 +218,7 @@ namespace Unity2DTemplate
         // 「買う」「1手戻す」のように、押した処理の中で押せなくするボタンでも鳴るように、押す前の状態で決める。
         private void PlaySubmitSound()
         {
-            if (UiThemeSettings.Instance != null && selectable != null && wasInteractable)
+            if (UiThemeSettings.Instance != null && selectable != null && wasPressable)
             {
                 Play(UiThemeSettings.Instance.SubmitSound);
             }

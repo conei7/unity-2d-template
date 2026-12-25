@@ -18,8 +18,9 @@ namespace Unity2DTemplate.Features
         [SerializeField] private string firstStartAchievementId = "first_steps";
         [SerializeField] private string firstClearAchievementId = "first_clear";
 
-        private float elapsedSeconds;
-        private float committedSeconds;
+        // float だと、開いたまま1日ほど経つと端数が丸められて、時間がずれていく。
+        private double elapsedSeconds;
+        private double committedSeconds;
         private bool completed;
 
         private void Start()
@@ -38,7 +39,7 @@ namespace Unity2DTemplate.Features
             }
         }
 
-        /// <summary>クリアの回数と最速の時間を残す。結果の画面へ移る前に1回だけ呼ぶ。</summary>
+        /// <summary>クリアの回数と最速の時間を残す。クリアしたらすぐに1回だけ呼ぶ。</summary>
         public void CompleteSession()
         {
             if (completed || GameProfile.Instance == null)
@@ -56,8 +57,8 @@ namespace Unity2DTemplate.Features
 
         private void CommitPlayTime()
         {
-            float uncommittedSeconds = elapsedSeconds - committedSeconds;
-            if (uncommittedSeconds <= 0f || GameProfile.Instance == null)
+            double uncommittedSeconds = elapsedSeconds - committedSeconds;
+            if (uncommittedSeconds <= 0d || GameProfile.Instance == null)
             {
                 return;
             }

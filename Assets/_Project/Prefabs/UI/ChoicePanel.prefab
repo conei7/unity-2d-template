@@ -256,7 +256,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: -40, y: 40}
-  m_SizeDelta: {x: 504, y: 100}
+  m_SizeDelta: {x: 824, y: 100}
   m_Pivot: {x: 1, y: 0}
 --- !u!114 &2566584941687749597
 MonoBehaviour:
@@ -275,7 +275,7 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 0
+  m_ChildAlignment: 2
   m_Spacing: 24
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
