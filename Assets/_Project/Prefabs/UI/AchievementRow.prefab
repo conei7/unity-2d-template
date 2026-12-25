@@ -256,6 +256,7 @@ GameObject:
   - component: {fileID: 1888041806996937427}
   - component: {fileID: 1115968449112734378}
   - component: {fileID: 5349331425822657024}
+  - component: {fileID: 541842065905986909}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -411,6 +412,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedTextSize
   size: 2
+--- !u!114 &541842065905986909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 739997938679769143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1 &1198446978096278289
 GameObject:
   m_ObjectHideFlags: 0
@@ -893,6 +906,7 @@ GameObject:
   - component: {fileID: 5498712856057956938}
   - component: {fileID: 7567354562362684859}
   - component: {fileID: 3830110397346689769}
+  - component: {fileID: 5706653713362248162}
   m_Layer: 5
   m_Name: Check
   m_TagString: Untagged
@@ -1048,6 +1062,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedTextSize
   size: 1
+--- !u!114 &5706653713362248162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4358404452011986735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1 &5196756858227310462
 GameObject:
   m_ObjectHideFlags: 0

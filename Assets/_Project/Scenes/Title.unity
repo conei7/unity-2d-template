@@ -849,6 +849,7 @@ GameObject:
   - component: {fileID: 1104593889}
   - component: {fileID: 1104593888}
   - component: {fileID: 1104593887}
+  - component: {fileID: 1104593891}
   m_Layer: 5
   m_Name: Scene Title
   m_TagString: Untagged
@@ -1004,6 +1005,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1104593885}
   m_CullTransparentMesh: 1
+--- !u!114 &1104593891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104593885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1 &1384808795
 GameObject:
   m_ObjectHideFlags: 0
@@ -1018,6 +1031,7 @@ GameObject:
   - component: {fileID: 1384808799}
   - component: {fileID: 1384808798}
   - component: {fileID: 1384808797}
+  - component: {fileID: 1384808802}
   m_Layer: 5
   m_Name: Best Score
   m_TagString: Untagged
@@ -1187,6 +1201,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1384808795}
   m_CullTransparentMesh: 1
+--- !u!114 &1384808802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384808795}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1 &1395221314
 GameObject:
   m_ObjectHideFlags: 0

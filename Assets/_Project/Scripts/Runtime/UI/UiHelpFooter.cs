@@ -13,11 +13,13 @@ namespace Unity2DTemplate
         [SerializeField] private TMP_Text helpLabel;
         [SerializeField, Tooltip("キーの案内。文字にはキーボード用を書いておく")] private TMP_Text keyHintLabel;
         [SerializeField, Tooltip("ゲームパッドを使っているときの案内")] private string gamepadHint;
+        [SerializeField, Tooltip("スライダーかスイッチを選んでいる間だけ、案内の前に足す文。空でもよい")] private string valueHint;
 
         private string keyboardHint;
         private Canvas canvas;
         private GameObject current;
         private UiSelectableFeel item;
+        private bool changesValue;
 
         // 遊んでいる途中で窓を開くと、その並びの説明に替わる。ポーズは別の Canvas なので、後ろの画面には出さない。
         private UiMenu Menu => menu != null ? menu
@@ -34,6 +36,7 @@ namespace Unity2DTemplate
         {
             current = null;
             item = null;
+            changesValue = false;
             helpLabel.text = string.Empty;
             ShowKeyHint();
         }
@@ -54,6 +57,8 @@ namespace Unity2DTemplate
             {
                 current = selected;
                 item = selected != null ? selected.GetComponentInParent<UiSelectableFeel>() : null;
+                changesValue = selected != null
+                    && (selected.GetComponentInParent<UiSliderRow>() != null || selected.GetComponentInParent<UiToggleRow>() != null);
             }
 
             SetText(helpLabel, item != null && !item.HidesSelection ? item.HelpText : string.Empty);
@@ -61,8 +66,9 @@ namespace Unity2DTemplate
 
         private void ShowKeyHint()
         {
-            SetText(keyHintLabel, UiInput.Device == UiInputDevice.Keyboard ? keyboardHint
-                : UiInput.Device == UiInputDevice.Gamepad ? gamepadHint
+            string added = changesValue ? valueHint : string.Empty;
+            SetText(keyHintLabel, UiInput.Device == UiInputDevice.Keyboard ? added + keyboardHint
+                : UiInput.Device == UiInputDevice.Gamepad ? added + gamepadHint
                 : string.Empty);
         }
 

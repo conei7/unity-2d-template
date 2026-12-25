@@ -214,14 +214,22 @@ yield return WaitForPlay();
 
 ## 画面の見た目
 
-色・文字の大きさ・角の丸みは`Assets/_Project/Data/UiThemes/`の設定ファイルにまとめています。
+色・文字・角の丸みは`Assets/_Project/Data/UiThemes/`の設定ファイルにまとめています。
 値を変えると全部の画面が変わります。`Game`のカメラの背景の色もここで決まります。
 Web版の読み込み中のページも、書き出すと同じ色になります。
 
 `Night`（夜）、`Paper`（紙）、`Pop`（ポップ）の3種類があります。標準は夜です。
+題・見出し・ボタン・点数の書体も違います。夜は角ゴシック、紙は明朝、ポップは丸ゴシックです。
 `Tools > Unity 2D Template > 画面の見た目`で切り替えます。Play中でも切り替わります。
 切り替えたあとにシーンやプレハブを保存すると、文字と絵の色の差分もGitに出ます。
 そのまま入れてかまいません。
+
+紙かポップにしたら、`CreditsCatalog.asset`の「使った素材」に書体の行を足します。
+
+- 紙：`Shippori Mincho　Copyright 2021 The Shippori Mincho Project Authors`
+- ポップ：`Zen Maru Gothic　Copyright 2021 The Zen Maru Gothic Project Authors`
+
+自分で足した見出しやボタンの文字には`ThemedFont`を付けます。配色の書体になります。
 
 敵やとげには`Danger`（危険）の色を使います。強調の色と見分けが付くように、配色ごとに選んであります。
 
@@ -353,6 +361,7 @@ Web版の読み込み中のページも、書き出すと同じ色になりま�
 - ほかの操作は`Settings/InputSystem_Actions.inputactions`の`UI`で変えます。
 - 画面の右下にキーの案内が出ます。使っている道具に合わせて替わります。
   タッチのときは出ません。
+  `HelpFooter`の`Value Hint`は、スライダーかスイッチを選んでいる間だけ前に足されます。
 - 案内の文字は自動では変わりません。キーを変えたら`HelpFooter`の文字も直します。
   `HelpFooter.prefab`のほかに、`Title`・`Game`・`Result`にも別の文字が入っています。
   `SettingsMenu.prefab`と`PauseMenu.prefab`の中にもあります。
@@ -867,16 +876,22 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 
 ## 日本語フォント
 
-文字は`Assets/_Project/Fonts/`の次の2つを使っています。中身は`Noto Sans JP`です。
+文字は`Assets/_Project/Fonts/`の次のものを使っています。
 
-- `GameFont.asset`：本文と補足
-- `GameFontBold.asset`：題・見出し・ボタン・点数。英数字・かな・よく使う漢字だけが入っている。
-  無い字は`GameFont.asset`のもので出る
+- `GameFont.asset`：本文と補足。中身は`Noto Sans JP`
+- `GameFontBold.asset`：夜の題・見出し・ボタン・点数。中身は`Noto Sans JP`の太字
+- `ShipporiMincho.asset`：紙の題・見出し・ボタン・点数
+- `ZenMaruGothic.asset`：ポップの題・見出し・ボタン・点数
+
+下の3つに入っているのは英数字・かな・よく使う漢字だけです。無い字は`GameFont.asset`のもので出ます。
+題や見出しの書体は、配色の設定ファイルの`Heading Font`と`Heading Material`で決まります。
+使っていない配色の書体は、書き出したゲームに入りません。
 
 画面で使った文字だけ、その場で絵を作ります。
 増えた絵は保存するときに自動で消すので、Gitの差分には出ません。
 
 別のフォントに替えるときは次の順に作業します。全部の画面が一度に替わります。
+どの配色でも、題や見出しは選んだフォントになります。
 
 1. `Assets/_Project/Fonts/`にフォントのファイル（ttfかotf）を入れて選びます。
    太字のファイルもあれば、名前に`Bold`を入れて2つとも選びます。無ければ全部が同じ太さになります。
@@ -884,9 +899,11 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 3. PlayModeのテストを流して、`Logs/Screens/`の写真を見ます。
    「□」になった所は、そのフォントに無い文字です。
    前のフォントに戻すときも、2つのファイルを選んで同じメニューを押します。
-4. 使わなくなった`Fonts/NotoSansJP/`を消します。
+4. 使わなくなったフォントを消します。
+   - `Fonts/`の`NotoSansJP/`・`ShipporiMincho/`・`ZenMaruGothic/`
+   - 名前が`ShipporiMincho`と`ZenMaruGothic`で始まる`.asset`と`.mat`
 5. 使用条件を新しいフォントのものに替えます。場所は次の3つです。
-   - `Assets/StreamingAssets/Licenses/Noto Sans JP.txt`
+   - `Assets/StreamingAssets/Licenses/`にあるフォントの文
    - `CreditsCatalog.asset`の「使った素材」
    - `THIRD-PARTY-NOTICES.md`
 

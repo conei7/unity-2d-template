@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace Unity2DTemplate
@@ -29,7 +30,7 @@ namespace Unity2DTemplate
     }
 
     /// <summary>
-    /// 画面の見た目の設定。色・文字の大きさ・角の丸みを持つ。
+    /// 画面の見た目の設定。色・文字の大きさ・見出しの書体・角の丸みを持つ。
     /// どの設定を使うかは <see cref="UiThemeSettings"/> で選ぶ。
     /// </summary>
     [CreateAssetMenu(fileName = "UiTheme", menuName = "Unity 2D Template/画面の見た目")]
@@ -52,11 +53,19 @@ namespace Unity2DTemplate
         [SerializeField, Min(8f)] private float smallSize = 28f;
         [SerializeField, Tooltip("ゲームの名前と見出しの字間。0 でふつう。大きくすると広がる")] private float headingSpacing;
 
+        [Header("書体")]
+        [SerializeField, Tooltip("題・見出し・ボタン・点数のフォント。空でもよい。空なら文字に付いているフォントのまま")]
+        private TMP_FontAsset headingFont;
+        [SerializeField, Tooltip("上のフォントで画面に描くときのマテリアル。空でもよい。空ならフォントに付いているものを使う")]
+        private Material headingMaterial;
+
         [Header("形（1920×1080 のとき）")]
         [SerializeField, Range(0f, 60f), Tooltip("0 で四角。大きくすると丸くなる")] private float cornerRadius = 14f;
 
         public float CornerRadius => cornerRadius;
         public float HeadingSpacing => headingSpacing;
+        public TMP_FontAsset HeadingFont => headingFont;
+        public Material HeadingMaterial => headingMaterial != null || headingFont == null ? headingMaterial : headingFont.material;
 
         public Color GetColor(UiColorRole role)
         {

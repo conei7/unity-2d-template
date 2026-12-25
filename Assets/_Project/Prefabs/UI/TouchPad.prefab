@@ -115,7 +115,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 0.11673152
+  m_PixelsPerUnitMultiplier: 0.375
 --- !u!114 &8663116874532831858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -222,7 +222,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 0.11673152
+  m_PixelsPerUnitMultiplier: 0.3846154
 --- !u!114 &8325925087325022460
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -380,7 +380,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 0.11673152
+  m_PixelsPerUnitMultiplier: 0.85714287
 --- !u!114 &8496766336760859805
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -461,6 +461,7 @@ GameObject:
   - component: {fileID: 4060065350352326526}
   - component: {fileID: 4839655454162161317}
   - component: {fileID: 991065171274412796}
+  - component: {fileID: 4364593705033246730}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -616,6 +617,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedTextSize
   size: 2
+--- !u!114 &4364593705033246730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9004084804321307816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1 &9136374567442457479
 GameObject:
   m_ObjectHideFlags: 0
@@ -695,7 +708,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 0.11673152
+  m_PixelsPerUnitMultiplier: 0.54545456
 --- !u!114 &7909775854645510593
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -815,7 +828,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 0.11673152
+  m_PixelsPerUnitMultiplier: 0.5660377
 --- !u!114 &1924884410192074379
 MonoBehaviour:
   m_ObjectHideFlags: 0

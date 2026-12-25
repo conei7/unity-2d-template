@@ -6,6 +6,8 @@
 | 素材 | 場所 | 使用条件 |
 | --- | --- | --- |
 | Noto Sans JP（太さを500に固定したものと、太さを700に固定して使う字を絞ったもの） | `Assets/_Project/Fonts/NotoSansJP/` | SIL Open Font License 1.1（同じ場所の`OFL.txt`） |
+| Shippori Mincho（太字。使う字を絞り、行の高さを変えたもの） | `Assets/_Project/Fonts/ShipporiMincho/` | SIL Open Font License 1.1（同じ場所の`OFL.txt`） |
+| Zen Maru Gothic（太字。使う字を絞り、行の高さを変えたもの） | `Assets/_Project/Fonts/ZenMaruGothic/` | SIL Open Font License 1.1（同じ場所の`OFL.txt`） |
 | Kenneyのボタンの音 | `Assets/_Project/Audio/UI/` | CC0 1.0（同じ場所の`License.txt`） |
 | Kenneyの効果音 | `Assets/_Project/Audio/Se/` | CC0 1.0（同じ場所の`License.txt`） |
 | TextMesh Proの基本素材 | `Assets/TextMesh Pro/` | [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) |
@@ -14,6 +16,8 @@
 著作権表示は次のとおりです。
 
 - Noto Sans JP: Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+- Shippori Mincho: Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho)
+- Zen Maru Gothic: Copyright 2021 The Zen Maru Gothic Project Authors (https://github.com/googlefonts/zen-marugothic)
 - TextMesh Pro: uGUI copyright © 2015 Unity Technologies
 - Unityの2D用ひな形: com.unity.template.universal-2d copyright © 2021 Unity Technologies
 

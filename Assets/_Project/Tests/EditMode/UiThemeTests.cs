@@ -56,6 +56,34 @@ namespace Unity2DTemplate.Tests.EditMode
         }
 
         [Test]
+        public void HeadingFontFollowsTheTheme()
+        {
+            UiTheme before = UiThemeSettings.Current;
+            var label = new GameObject("Label", typeof(TextMeshProUGUI), typeof(ThemedFont));
+            try
+            {
+                foreach (string guid in AssetDatabase.FindAssets("t:UiTheme"))
+                {
+                    var theme = AssetDatabase.LoadAssetAtPath<UiTheme>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (theme.HeadingFont == null)
+                    {
+                        continue;
+                    }
+
+                    UiThemeSettings.Instance.Use(theme);
+                    Assert.That(label.GetComponent<TMP_Text>().font, Is.EqualTo(theme.HeadingFont), theme.name);
+                    Assert.That(theme.HeadingMaterial.mainTexture, Is.EqualTo(theme.HeadingFont.atlasTexture),
+                        $"{theme.name} のマテリアルが、別のフォントのもの");
+                }
+            }
+            finally
+            {
+                UiThemeSettings.Instance.Use(before);
+                Object.DestroyImmediate(label);
+            }
+        }
+
+        [Test]
         public void ThingsInTheGameCanFollowTheThemeToo()
         {
             var sprite = new GameObject("Sprite", typeof(SpriteRenderer), typeof(ThemedColor));

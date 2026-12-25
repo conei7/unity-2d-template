@@ -864,6 +864,7 @@ GameObject:
   - component: {fileID: 720269766}
   - component: {fileID: 720269765}
   - component: {fileID: 720269764}
+  - component: {fileID: 720269767}
   m_Layer: 5
   m_Name: Score
   m_TagString: Untagged
@@ -1006,6 +1007,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 720269761}
   m_CullTransparentMesh: 1
+--- !u!114 &720269767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 720269761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1001 &854860134
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1292,6 +1305,7 @@ GameObject:
   - component: {fileID: 1029592862}
   - component: {fileID: 1029592861}
   - component: {fileID: 1029592860}
+  - component: {fileID: 1029592864}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -1447,6 +1461,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1029592858}
   m_CullTransparentMesh: 1
+--- !u!114 &1029592864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1029592858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1001 &1119877640
 PrefabInstance:
   m_ObjectHideFlags: 0

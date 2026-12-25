@@ -2,7 +2,9 @@ using System.Collections;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Unity2DTemplate.Tests.PlayMode
 {
@@ -48,6 +50,29 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return Press(keyboard.downArrowKey);
             yield return null;
             Assert.That(SettingsHelp, Is.Not.Empty.And.Not.EqualTo(first));
+        }
+
+        // 横に並んだボタンでは、左右キーで値は変わらない。
+        [UnityTest]
+        public IEnumerator ValueKeysAreShownOnlyOnRowsWithAValue()
+        {
+            yield return OpenSettings();
+            yield return null;
+            var hint = SettingsPanel.transform.Find("Help Footer/Key Hint").GetComponent<TMP_Text>();
+            if (SettingsPanel.GetComponentInChildren<UiSliderRow>() == null)
+            {
+                Assert.Ignore("スライダーの行が無い");
+            }
+
+            EventSystem.current.SetSelectedGameObject(SettingsPanel.GetComponentInChildren<UiSliderRow>().GetComponentInChildren<Slider>().gameObject);
+            yield return null;
+            yield return null;
+            string onSlider = hint.text;
+            EventSystem.current.SetSelectedGameObject(SettingsPanel.transform.Find("Menu/Buttons").GetComponentInChildren<Button>().gameObject);
+            yield return null;
+            yield return null;
+            Assert.That(onSlider, Does.Contain("変える"));
+            Assert.That(hint.text, Is.Not.Empty.And.Not.Contain("変える"));
         }
 
         // データから並べた札の説明はコードで入れる。遊んでいる間は、並びを隠したら説明も消えてほしい。

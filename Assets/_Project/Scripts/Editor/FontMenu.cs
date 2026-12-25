@@ -8,13 +8,14 @@ namespace Unity2DTemplate.Editor
 {
     /// <summary>
     /// 画面の文字を、別のフォントに替える。
-    /// どの文字も GameFont か GameFontBold を使っているので、その中身を替えると全部の画面が一度に替わる。
+    /// GameFont と GameFontBold の中身を替え、どの配色でもその2つを使うようにする。
     /// </summary>
     public static class FontMenu
     {
         private const string Item = "Tools/Unity 2D Template/選んだフォントに替える";
 
         private const string BoldAsset = "Assets/_Project/Fonts/GameFontBold.asset";
+        private const string BoldMaterial = "Assets/_Project/Fonts/GameFontBold-UI.mat";
 
         [MenuItem(Item, false, 40)]
         private static void ReplaceBySelected()
@@ -37,6 +38,20 @@ namespace Unity2DTemplate.Editor
         {
             Replace(TMP_Settings.defaultFontAsset, fontPath);
             Replace(AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BoldAsset), string.IsNullOrEmpty(boldPath) ? fontPath : boldPath);
+            foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(UiTheme)))
+            {
+                UseGameFontBold(AssetDatabase.LoadAssetAtPath<UiTheme>(AssetDatabase.GUIDToAssetPath(guid)));
+            }
+        }
+
+        // 紙とポップは見出しに別の書体を使っている。残すと、見出しだけが前の書体のままになる。
+        private static void UseGameFontBold(UiTheme theme)
+        {
+            var data = new SerializedObject(theme);
+            data.FindProperty("headingFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BoldAsset);
+            data.FindProperty("headingMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(BoldMaterial);
+            data.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssetIfDirty(theme);
         }
 
         private static void Replace(TMP_FontAsset asset, string fontPath)

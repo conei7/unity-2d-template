@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3842135197240112828}
   - component: {fileID: 8982260259928338140}
   - component: {fileID: 7843432939378316226}
+  - component: {fileID: 8612822552363005820}
   m_Layer: 5
   m_Name: Best
   m_TagString: Untagged
@@ -168,6 +169,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedTextSize
   size: 3
+--- !u!114 &8612822552363005820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3113512942066929919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1 &6273471622657981440
 GameObject:
   m_ObjectHideFlags: 0
@@ -273,6 +286,7 @@ GameObject:
   - component: {fileID: 4232498862113063922}
   - component: {fileID: 7745237620470120803}
   - component: {fileID: 3578075823672296916}
+  - component: {fileID: 5255002660632386644}
   m_Layer: 5
   m_Name: Cleared Mark
   m_TagString: Untagged
@@ -428,6 +442,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedTextSize
   size: 2
+--- !u!114 &5255002660632386644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9002164823502641273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1001 &2229602119636365300
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -439,6 +465,10 @@ PrefabInstance:
     - target: {fileID: 971231140365180209, guid: 264e315e97e7ca343ae4b0bac155fa46, type: 3}
       propertyPath: size
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1880102556367446605, guid: 264e315e97e7ca343ae4b0bac155fa46, type: 3}
+      propertyPath: maxRadius
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 3753519175208112740, guid: 264e315e97e7ca343ae4b0bac155fa46, type: 3}
       propertyPath: m_text
@@ -547,6 +577,10 @@ PrefabInstance:
     - target: {fileID: 7110171837886302095, guid: 264e315e97e7ca343ae4b0bac155fa46, type: 3}
       propertyPath: m_AnchorMin.y
       value: 0.34
+      objectReference: {fileID: 0}
+    - target: {fileID: 7695943648728937897, guid: 264e315e97e7ca343ae4b0bac155fa46, type: 3}
+      propertyPath: maxRadius
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 7987526372534183235, guid: 264e315e97e7ca343ae4b0bac155fa46, type: 3}
       propertyPath: m_Name

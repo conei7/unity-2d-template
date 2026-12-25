@@ -25,4 +25,6 @@ MonoBehaviour:
   bodySize: 36
   smallSize: 28
   headingSpacing: 6
+  headingFont: {fileID: 11400000, guid: 80a202bf09e509544987b6508847998c, type: 2}
+  headingMaterial: {fileID: 2100000, guid: e67780ef394fc8648b2c0d29479a6103, type: 2}
   cornerRadius: 0

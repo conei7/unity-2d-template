@@ -1283,6 +1283,7 @@ GameObject:
   - component: {fileID: 1773045005}
   - component: {fileID: 1773045004}
   - component: {fileID: 1773045003}
+  - component: {fileID: 1773045007}
   m_Layer: 5
   m_Name: Heading
   m_TagString: Untagged
@@ -1438,6 +1439,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1773045001}
   m_CullTransparentMesh: 1
+--- !u!114 &1773045007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1773045001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

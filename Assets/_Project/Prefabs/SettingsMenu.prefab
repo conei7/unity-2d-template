@@ -204,6 +204,7 @@ GameObject:
   - component: {fileID: 9127429062591828137}
   - component: {fileID: 3225540247031063130}
   - component: {fileID: 9092043039779463693}
+  - component: {fileID: 6385278130112148012}
   m_Layer: 5
   m_Name: Check
   m_TagString: Untagged
@@ -359,6 +360,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedTextSize
   size: 1
+--- !u!114 &6385278130112148012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1124785610537906009}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1 &1422031022302962578
 GameObject:
   m_ObjectHideFlags: 0
@@ -372,6 +385,7 @@ GameObject:
   - component: {fileID: 2157773163227575034}
   - component: {fileID: 8979599893957302945}
   - component: {fileID: 147580909150071191}
+  - component: {fileID: 913421942698192914}
   m_Layer: 5
   m_Name: Heading
   m_TagString: Untagged
@@ -527,6 +541,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedTextSize
   size: 1
+--- !u!114 &913421942698192914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1422031022302962578}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1 &2831490380804046545
 GameObject:
   m_ObjectHideFlags: 0
@@ -702,7 +728,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedCorner
   radiusOffset: 0
-  maxRadius: 0
+  maxRadius: 30
 --- !u!1 &3167495655403437662
 GameObject:
   m_ObjectHideFlags: 0
@@ -809,7 +835,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedCorner
   radiusOffset: 2
-  maxRadius: 0
+  maxRadius: 30
 --- !u!1 &5168411630353672649
 GameObject:
   m_ObjectHideFlags: 0
@@ -898,6 +924,7 @@ GameObject:
   - component: {fileID: 3917341198118339426}
   - component: {fileID: 5995085632261232549}
   - component: {fileID: 6625045306929379412}
+  - component: {fileID: 1489691036404110013}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -1053,6 +1080,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedTextSize
   size: 2
+--- !u!114 &1489691036404110013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5239899121924303597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60328236198a82648aec885b416494c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedFont
 --- !u!1 &5988424164133946775
 GameObject:
   m_ObjectHideFlags: 0
@@ -2990,12 +3029,16 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2057215767991984610}
     - target: {fileID: 5904092062876256396, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: valueHint
+      value: "\u2190 \u2192 \u5909\u3048\u308B\u3000"
+      objectReference: {fileID: 0}
+    - target: {fileID: 5904092062876256396, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: gamepadHint
-      value: "\u2190 \u2192 \u5909\u3048\u308B\u3000A \u6C7A\u5B9A\u3000B \u3068\u3058\u308B"
+      value: "A \u6C7A\u5B9A\u3000B \u3068\u3058\u308B"
       objectReference: {fileID: 0}
     - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_text
-      value: "\u2190 \u2192 \u5909\u3048\u308B\u3000Enter \u6C7A\u5B9A\u3000Esc \u3068\u3058\u308B"
+      value: "Enter \u6C7A\u5B9A\u3000Esc \u3068\u3058\u308B"
       objectReference: {fileID: 0}
     - target: {fileID: 8238073886129797603, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_Name
