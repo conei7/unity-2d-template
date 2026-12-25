@@ -46,15 +46,17 @@ namespace Unity2DTemplate
         [SerializeField, Tooltip("敵・とげ・ミスの知らせ。強調の色と見分けが付く色にする")] private Color danger = Color.red;
 
         [Header("文字の大きさ（1920×1080 のとき）")]
-        [SerializeField, Min(8f)] private float titleSize = 96f;
+        [SerializeField, Min(8f)] private float titleSize = 160f;
         [SerializeField, Min(8f)] private float headingSize = 56f;
         [SerializeField, Min(8f)] private float bodySize = 36f;
         [SerializeField, Min(8f)] private float smallSize = 28f;
+        [SerializeField, Tooltip("ゲームの名前と見出しの字間。0 でふつう。大きくすると広がる")] private float headingSpacing;
 
         [Header("形（1920×1080 のとき）")]
         [SerializeField, Range(0f, 60f), Tooltip("0 で四角。大きくすると丸くなる")] private float cornerRadius = 14f;
 
         public float CornerRadius => cornerRadius;
+        public float HeadingSpacing => headingSpacing;
 
         public Color GetColor(UiColorRole role)
         {

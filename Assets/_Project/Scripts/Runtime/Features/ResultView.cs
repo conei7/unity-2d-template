@@ -59,6 +59,11 @@ namespace Unity2DTemplate.Features
             ShowRecord(!isNewRecord && bestScore > 0d, isNewRecord);
             if (isNewRecord)
             {
+                if (scoreText.TryGetComponent(out ThemedColor scoreColor))
+                {
+                    scoreColor.SetSelectedAmount(1f);
+                }
+
                 AudioManager.Instance?.PlaySe(newRecordSound);
             }
 

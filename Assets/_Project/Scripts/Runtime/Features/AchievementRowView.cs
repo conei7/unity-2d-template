@@ -7,11 +7,11 @@ namespace Unity2DTemplate.Features
     public sealed class AchievementRowView : MonoBehaviour
     {
         [SerializeField] private Image iconImage;
-        [SerializeField, Tooltip("絵を決めていない実績を解除したときに出す印")] private GameObject checkMark;
+        [SerializeField, Tooltip("絵を決めていない実績に出す印")] private GameObject checkMark;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text descriptionText;
         [SerializeField] private TMP_Text statusText;
-        [SerializeField, Tooltip("達成すると強調の色になる部品")] private ThemedColor[] unlockedColors;
+        [SerializeField, Tooltip("達成すると色が変わる部品")] private ThemedColor[] unlockedColors;
 
         public void Bind(AchievementDefinition definition, bool unlocked, System.DateTime? unlockedAtUtc)
         {
@@ -20,13 +20,13 @@ namespace Unity2DTemplate.Features
             descriptionText.text = hideDetails ? "条件は秘密" : definition.description;
             statusText.text = unlocked
                 ? unlockedAtUtc.HasValue
-                    ? $"達成 {unlockedAtUtc.Value.ToLocalTime():yyyy/MM/dd}"
+                    ? $"{unlockedAtUtc.Value.ToLocalTime():yyyy/MM/dd}"
                     : "達成"
-                : "未達成";
+                : string.Empty;
 
             iconImage.sprite = definition.icon;
             iconImage.enabled = !hideDetails && definition.icon != null;
-            checkMark.SetActive(unlocked && definition.icon == null);
+            checkMark.SetActive(!iconImage.enabled);
 
             foreach (ThemedColor color in unlockedColors)
             {

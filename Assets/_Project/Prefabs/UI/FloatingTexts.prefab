@@ -68,8 +68,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: +100
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b109e8597ee5b19408e439e557efa2de, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 9b849acbc32caa44381b746e45bd5edc, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6b95847a5cd58c84ca41b1341660582f, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 7acd3c443eb32ba4aa2f814b5326003f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -99,7 +99,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535

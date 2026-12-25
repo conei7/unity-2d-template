@@ -473,11 +473,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 1240
+      value: 1680
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_SizeDelta.y
-      value: -500
+      value: -520
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_LocalPosition.x
@@ -513,7 +513,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 18
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -539,13 +539,17 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 1443341787517166449, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 5865810706262423066, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 297207858}
+    - targetCorrespondingSourceObject: {fileID: 9207145418832268087, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 297207860}
   m_SourcePrefab: {fileID: 100100000, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
 --- !u!224 &297207855 stripped
 RectTransform:
@@ -577,6 +581,35 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: 601fc9938cccbc541b672b3f8cb1ad6b, type: 2}
   rowPrefab: {fileID: 23588537876081749, guid: 42484089319c9b34b834290c15d03c55, type: 3}
   content: {fileID: 297207856}
+--- !u!1 &297207859 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9207145418832268087, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
+  m_PrefabInstance: {fileID: 297207854}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &297207860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 297207859}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a8695521f0d02e499659fee002a26c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GridLayoutGroup
+  m_Padding:
+    m_Left: 8
+    m_Right: 8
+    m_Top: 8
+    m_Bottom: 8
+  m_ChildAlignment: 0
+  m_StartCorner: 0
+  m_StartAxis: 0
+  m_CellSize: {x: 544, y: 136}
+  m_Spacing: {x: 24, y: 24}
+  m_Constraint: 1
+  m_ConstraintCount: 3
 --- !u!1 &720295418
 GameObject:
   m_ObjectHideFlags: 0
@@ -693,6 +726,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 720295424}
     m_Modifications:
     - target: {fileID: 2789856504326526082, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 2789856504326526082, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -700,6 +737,10 @@ PrefabInstance:
       propertyPath: menu
       value: 
       objectReference: {fileID: 1746549227}
+    - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 28
+      objectReference: {fileID: 0}
     - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4291343785
@@ -1113,8 +1154,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u7D71\u8A08"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b109e8597ee5b19408e439e557efa2de, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 59b14f86eb50da3489c9f11807d1cf9f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6b95847a5cd58c84ca41b1341660582f, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 7acd3c443eb32ba4aa2f814b5326003f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1143,8 +1184,8 @@ MonoBehaviour:
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontSizeMax: 56
+  m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 8192
   m_textAlignment: 65535
@@ -1370,7 +1411,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 120, y: 144}
+  m_AnchoredPosition: {x: 120, y: 156}
   m_SizeDelta: {x: 480, y: 100}
   m_Pivot: {x: 0, y: 0}
 --- !u!1001 &1964997212

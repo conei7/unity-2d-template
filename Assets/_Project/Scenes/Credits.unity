@@ -155,8 +155,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 12, y: 0}
+  m_AnchoredPosition: {x: 28, y: 0}
+  m_SizeDelta: {x: 8, y: 0}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &19939618
 MonoBehaviour:
@@ -254,6 +254,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 720295424}
     m_Modifications:
     - target: {fileID: 2789856504326526082, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 2789856504326526082, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -261,6 +265,10 @@ PrefabInstance:
       propertyPath: menu
       value: 
       objectReference: {fileID: 567870296}
+    - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 28
+      objectReference: {fileID: 0}
     - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4291343785
@@ -600,7 +608,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 120, y: 144}
+  m_AnchoredPosition: {x: 120, y: 156}
   m_SizeDelta: {x: 480, y: 100}
   m_Pivot: {x: 0, y: 0}
 --- !u!1 &720295418
@@ -811,7 +819,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90887bd1e1efb484c8a7d9be25a82873, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity2DTemplate.Runtime::Unity2DTemplate.ThemedColor
-  role: 4
+  role: 7
   changesWhenSelected: 0
   selectedRole: 5
   opacity: 1
@@ -828,7 +836,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6627451, g: 0.70980394, b: 0.78431374, a: 1}
+  m_Color: {r: 0.27450982, g: 0.33333334, b: 0.47843137, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -844,7 +852,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 10
+  m_PixelsPerUnitMultiplier: 15
 --- !u!222 &815150201
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1265,8 +1273,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u30AF\u30EC\u30B8\u30C3\u30C8"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b109e8597ee5b19408e439e557efa2de, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 59b14f86eb50da3489c9f11807d1cf9f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6b95847a5cd58c84ca41b1341660582f, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 7acd3c443eb32ba4aa2f814b5326003f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1295,8 +1303,8 @@ MonoBehaviour:
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontSizeMax: 56
+  m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 8192
   m_textAlignment: 65535
@@ -1380,8 +1388,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 152, y: 18}
-  m_SizeDelta: {x: 1168, y: -500}
+  m_AnchoredPosition: {x: 152, y: 20}
+  m_SizeDelta: {x: 1648, y: -520}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1195422788
 MonoBehaviour:
@@ -1725,7 +1733,7 @@ MonoBehaviour:
     m_Top: 8
     m_Bottom: 8
   m_ChildAlignment: 0
-  m_Spacing: 24
+  m_Spacing: 16
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -1769,8 +1777,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -16, y: 0}
-  m_SizeDelta: {x: -32, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1773045003
 MonoBehaviour:

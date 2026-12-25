@@ -224,7 +224,7 @@ MonoBehaviour:
   normalStyle: 0
   normalSpacingOffset: 0
   boldStyle: 0.3
-  boldSpacing: 7
+  boldSpacing: 0
   italicStyle: 35
   tabSize: 10
   m_fontInfo:

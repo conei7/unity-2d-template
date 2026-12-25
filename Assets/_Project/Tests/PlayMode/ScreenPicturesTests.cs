@@ -24,6 +24,14 @@ namespace Unity2DTemplate.Tests.PlayMode
                 yield return TakePictures(scene, AssertOnScreen, SettleSeconds);
             }
 
+            yield return Open(SceneNames.First());
+            if (Object.FindAnyObjectByType<SettingsMenuController>() != null)
+            {
+                yield return OpenSettings();
+                yield return WaitForSettingsToOpen();
+                yield return TakePictures(SceneNames.First() + " Settings", AssertOnScreen);
+            }
+
             yield return OpenGame();
             if (Object.FindAnyObjectByType<TouchPad>() != null)
             {

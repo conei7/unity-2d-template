@@ -23,13 +23,13 @@ namespace Unity2DTemplate.Tests.PlayMode
             int before = Catalog.Definitions.Count;
             Assert.That(panel.GetComponentsInChildren<StatisticRowView>(), Has.Length.EqualTo(before));
 
-            FillCatalog(Catalog, "label", 12);
+            FillCatalog(Catalog, "label", 24);
             panel.Refresh();
             yield return null;
             yield return null;
             StatisticRowView[] rows = panel.GetComponentsInChildren<StatisticRowView>();
-            Assert.That(rows, Has.Length.EqualTo(12));
-            Assert.That(rows[11].GetComponentInChildren<TMP_Text>().text, Is.EqualTo("項目12"));
+            Assert.That(rows, Has.Length.EqualTo(24));
+            Assert.That(rows[23].GetComponentInChildren<TMP_Text>().text, Is.EqualTo("項目24"));
 
             // 入りきらない行は送って見る。最後の行の下の端まで見える所に来る。
             var scroll = panel.GetComponentInChildren<ScrollRect>();
@@ -40,7 +40,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             yield return null;
             var row = new Vector3[4];
             var view = new Vector3[4];
-            ((RectTransform)rows[11].transform).GetWorldCorners(row);
+            ((RectTransform)rows[23].transform).GetWorldCorners(row);
             scroll.viewport.GetWorldCorners(view);
             Assert.That(row[0].y, Is.GreaterThanOrEqualTo(view[0].y - 1f));
 

@@ -96,7 +96,7 @@ GUIDE は次の節だけ読めば足りる。
 | 買えない品物などを薄く見せる | ボタンに付いた`UiSelectableFeel`の`LooksLocked`を`true`にし、押されたらコードで断る。選べて説明も読める。`Interactable`を切ると、キーでは選べなくなる |
 | データの数だけ札や行を並べる | `RowList.Resize(rows, count, prefab, parent)` |
 | 背景に絵を入れる | `Prefabs/UI/Background.prefab`。`Game`以外の全部の画面に出る。GUIDE の「絵を入れる」 |
-| フォントを替える | フォントを`Assets/_Project/Fonts/`に入れ、Editor で`Unity2DTemplate.Editor.FontMenu.Replace(path)`を呼ぶ。使用条件の文も替える。GUIDE の「日本語フォント」 |
+| フォントを替える | フォントを`Assets/_Project/Fonts/`に入れ、Editor で`Unity2DTemplate.Editor.FontMenu.Replace(path, boldPath)`を呼ぶ。太字のファイルが無ければ`path`だけを渡す。使用条件の文も替える。GUIDE の「日本語フォント」 |
 
 - 統計・実績・クレジットの中身は`Assets/_Project/Data/Features/`のデータに足す。画面の行は自動で増える。
 - 画面に出す統計と実績の ID は、コードで使う前にデータへ足す。

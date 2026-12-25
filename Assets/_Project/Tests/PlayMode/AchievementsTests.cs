@@ -115,12 +115,12 @@ namespace Unity2DTemplate.Tests.PlayMode
                     continue;
                 }
 
-                Assert.That(ToastArea().yMin, Is.GreaterThanOrEqualTo(Screen.height - 1f), $"{scene} の通知は、出る前は画面の外にある");
+                Assert.That(ToastArea().xMin, Is.GreaterThanOrEqualTo(Screen.width - 1f), $"{scene} の通知は、出る前は画面の外にある");
                 view.ShowsHere = true;
                 view.Show(id);
-                yield return WaitUntil(() => Toast.activeSelf && ToastArea().yMax <= Screen.height);
+                yield return WaitUntil(() => Toast.activeSelf && ToastArea().xMax <= Screen.width);
                 Assert.That(ToastArea().width, Is.GreaterThan(Screen.width * 0.2f), $"{scene} の通知が小さすぎて見えない");
-                Assert.That(ToastArea().xMax, Is.LessThanOrEqualTo(Screen.width), $"{scene} の通知が画面からはみ出している");
+                Assert.That(ToastArea().yMin >= 0f && ToastArea().yMax <= Screen.height, Is.True, $"{scene} の通知が画面からはみ出している");
             }
         }
 
@@ -134,7 +134,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         private static int CountUnlockedRows()
         {
             return Object.FindObjectsByType<AchievementRowView>()
-                .Count(row => row.transform.Find("Status").GetComponent<TMP_Text>().text.StartsWith("達成"));
+                .Count(row => row.transform.Find("Status").GetComponent<TMP_Text>().text.Length > 0);
         }
     }
 }

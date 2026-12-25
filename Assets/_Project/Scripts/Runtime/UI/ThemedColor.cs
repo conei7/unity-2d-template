@@ -21,6 +21,20 @@ namespace Unity2DTemplate
         private Tilemap tilemap;
         private float selectedAmount;
 
+        /// <summary>ふだんの色。まだ遊べない札のように、状態で色を替えるときにコードから入れる。</summary>
+        public UiColorRole Role
+        {
+            get => role;
+            set
+            {
+                if (role != value)
+                {
+                    role = value;
+                    Refresh();
+                }
+            }
+        }
+
         /// <summary>0 でふだんの色、1 で選んだときの色。チェックを外してあれば、自分で決めた色のままにする。</summary>
         public void SetSelectedAmount(float amount)
         {

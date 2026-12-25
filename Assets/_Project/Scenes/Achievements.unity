@@ -197,7 +197,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 120, y: 144}
+  m_AnchoredPosition: {x: 120, y: 156}
   m_SizeDelta: {x: 480, y: 100}
   m_Pivot: {x: 0, y: 0}
 --- !u!1001 &248170721
@@ -295,11 +295,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 1240
+      value: 1680
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_SizeDelta.y
-      value: -500
+      value: -520
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_LocalPosition.x
@@ -335,7 +335,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 18
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 2927829273326961595, guid: d00e25ce700f5904dbebdadbff1213f9, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -672,6 +672,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 720295424}
     m_Modifications:
     - target: {fileID: 2789856504326526082, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 2789856504326526082, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -679,6 +683,10 @@ PrefabInstance:
       propertyPath: menu
       value: 
       objectReference: {fileID: 19939617}
+    - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 28
+      objectReference: {fileID: 0}
     - target: {fileID: 6769841776428879003, guid: fd1796b60c2cd36488a31dfa8383de52, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4291343785
@@ -1352,8 +1360,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u5B9F\u7E3E"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b109e8597ee5b19408e439e557efa2de, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 59b14f86eb50da3489c9f11807d1cf9f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6b95847a5cd58c84ca41b1341660582f, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 7acd3c443eb32ba4aa2f814b5326003f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1382,8 +1390,8 @@ MonoBehaviour:
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontSizeMax: 56
+  m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 8192
   m_textAlignment: 65535

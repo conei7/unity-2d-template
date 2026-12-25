@@ -100,6 +100,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stage Select Button
       objectReference: {fileID: 0}
+    - target: {fileID: 9022491435919504785, guid: 264e315e97e7ca343ae4b0bac155fa46, type: 3}
+      propertyPath: m_PreferredWidth
+      value: 544
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -174,6 +178,14 @@ PrefabInstance:
     - target: {fileID: 3049349990766674422, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
       propertyPath: pauseWhenUnfocused
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3222087150938429524, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -40
+      objectReference: {fileID: 0}
+    - target: {fileID: 3222087150938429524, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -28
       objectReference: {fileID: 0}
     - target: {fileID: 3257294204713951997, guid: f8e84b4a09c698e41a17085f109f49df, type: 3}
       propertyPath: m_text

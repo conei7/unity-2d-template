@@ -5,6 +5,7 @@ namespace Unity2DTemplate
 {
     /// <summary>
     /// 角の丸みを見た目の設定から決める。
+    /// 低い部品では、高さの半分までに抑える。超えると端が楕円につぶれる。
     /// 角丸の画像（UiRoundedRect）を Sliced で貼った Image に付ける。
     /// </summary>
     [DisallowMultipleComponent]
@@ -17,6 +18,15 @@ namespace Unity2DTemplate
         [SerializeField, Tooltip("丸みの上限。0 なら制限しない"), Min(0f)] private float maxRadius;
 
         private Image image;
+
+        // 文字の長さで幅が決まる部品もあるので、大きさが変わるたびに決め直す。
+        private void OnRectTransformDimensionsChange()
+        {
+            if (isActiveAndEnabled)
+            {
+                Refresh();
+            }
+        }
 
         protected override void Apply(UiTheme theme)
         {
@@ -34,6 +44,13 @@ namespace Unity2DTemplate
             if (maxRadius > 0f)
             {
                 radius = Mathf.Min(radius, maxRadius);
+            }
+
+            Rect rect = image.rectTransform.rect;
+            float half = Mathf.Min(rect.width, rect.height) / 2f;
+            if (half > SmallestRadius)
+            {
+                radius = Mathf.Min(radius, half);
             }
 
             image.pixelsPerUnitMultiplier = image.sprite.border.x / radius;

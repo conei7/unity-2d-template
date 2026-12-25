@@ -132,7 +132,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             AssertFingerSized("ステージを選ぶ画面", Object.FindAnyObjectByType<UiMenu>().GetComponentsInChildren<Button>());
             yield return Select("Back Button");
             yield return Press(keyboard.upArrowKey);
-            Assert.That(SelectedName, Is.EqualTo("StageCard 36"));
+            Assert.That(SelectedName, Is.EqualTo("StageCard 37"));
             Assert.That(Object.FindAnyObjectByType<ScrollRect>().verticalNormalizedPosition, Is.LessThan(0.02f));
         }
 
