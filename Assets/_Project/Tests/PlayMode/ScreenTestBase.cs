@@ -183,6 +183,7 @@ namespace Unity2DTemplate.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            Time.captureDeltaTime = 0f;
             RestoreCatalog();
             yield return null;
 
@@ -414,6 +415,9 @@ namespace Unity2DTemplate.Tests.PlayMode
                 yield break;
             }
 
+            // 1コマの長さを決めて遊びを流すテストでは、本物の時計で待つ間に遊びだけが何秒も先へ進む。
+            float frameSeconds = Time.captureDeltaTime;
+            Time.captureDeltaTime = 0f;
             yield return new WaitForSecondsRealtime(waitSeconds);
 
             // 窓の大きさは変えられないので、画面の部品もカメラに写して、決めた大きさの絵に描く。
@@ -449,7 +453,7 @@ namespace Unity2DTemplate.Tests.PlayMode
             }
             finally
             {
-                Time.captureDeltaTime = 0f;
+                Time.captureDeltaTime = frameSeconds;
             }
 
             for (int i = 0; i < canvases.Length; i++)

@@ -157,15 +157,18 @@ namespace Unity2DTemplate
 
             heldUpdate = InputState.updateCount;
             // 離したものと、押したまま抜いたマウスを忘れる。
+            // 指を離したのと同じフレームに別の指が触れると、同じ所に新しい指が入る。押し直されたものも前の指として忘れる。
             // 新しく押したものは後から足すので、押したフレームのうちに離した軽い一押しも、1フレームだけは返る。
-            HeldPresses.RemoveAll(press => !press.button.device.added || !press.button.isPressed);
+            HeldPresses.RemoveAll(press =>
+                !press.button.device.added || !press.button.isPressed || press.button.wasPressedThisFrame);
             if (Touchscreen.current != null)
             {
                 foreach (TouchControl touch in Touchscreen.current.touches)
                 {
                     if (touch.press.wasPressedThisFrame && !IsTouchOverUi(touch.touchId.ReadValue()))
                     {
-                        AddHeldPress(touch.press, touch.position);
+                        // 素早く払うと、触れたのと同じフレームのうちに指が進む。今の場所ではなく触れた所を渡す。
+                        AddHeldPress(touch.press, touch.position, touch.startPosition.ReadValue());
                     }
                 }
             }
@@ -173,14 +176,14 @@ namespace Unity2DTemplate
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame
                 && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             {
-                AddHeldPress(Mouse.current.leftButton, Mouse.current.position);
+                AddHeldPress(Mouse.current.leftButton, Mouse.current.position, Mouse.current.position.ReadValue());
             }
         }
 
-        private static void AddHeldPress(ButtonControl button, Vector2Control point)
+        private static void AddHeldPress(ButtonControl button, Vector2Control point, Vector2 start)
         {
             HeldPresses.RemoveAll(press => press.button == button);
-            HeldPresses.Add((button, point, point.ReadValue()));
+            HeldPresses.Add((button, point, start));
         }
 
         /// <summary>ポーズの入力を受け付け始める。終わるときに <see cref="StopPause"/> を呼ぶ。</summary>

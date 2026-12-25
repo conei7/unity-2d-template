@@ -157,6 +157,36 @@ namespace Unity2DTemplate.Tests.PlayMode
             Assert.That(UiInput.TryGetHeldPoint(out _), Is.False);
         }
 
+        // 1コマの長い端末では、触れた知らせと動いた知らせが同じフレームに届く。
+        [UnityTest]
+        public IEnumerator QuickSwipeKeepsThePlaceWhereItBegan()
+        {
+            yield return OpenGame();
+            Vector2 field = EmptyPoint();
+            Vector2 moved = field + new Vector2(0f, 20f);
+            input.BeginTouch(1, field, queueEventOnly: true, screen: touch);
+            input.MoveTouch(1, moved, moved - field, queueEventOnly: true, screen: touch);
+            yield return null;
+            AssertHeld(moved, field);
+        }
+
+        // 離した指の代わりにボタンを押した指を返すと、自機がボタンへ向かって動き続ける。
+        [UnityTest]
+        public IEnumerator FingerOnAButtonDoesNotReplaceTheOneJustLifted()
+        {
+            yield return OpenGame();
+            Vector2 button = ScreenPoint(GameObject.Find("Open Button"), 0.5f);
+            Vector2 field = EmptyPoint();
+            input.BeginTouch(1, field, queueEventOnly: true, screen: touch);
+            yield return null;
+            AssertHeld(field, field);
+            input.EndTouch(1, field, queueEventOnly: true, screen: touch);
+            input.BeginTouch(2, button, queueEventOnly: true, screen: touch);
+            yield return null;
+            Assert.That(UiInput.IsTouchOverUi(2), Is.True);
+            Assert.That(UiInput.TryGetHeldPoint(out _), Is.False);
+        }
+
         // 「つづける」を押してから動き出すまでは、遊びのコードが押した所を読まない。その間に構えた指も使えるようにする。
         [UnityTest]
         public IEnumerator FingerPlacedJustBeforeResumingIsUsed()

@@ -84,18 +84,22 @@ namespace Unity2DTemplate.Tests.PlayMode
         {
             var help = GameObject.Find("UI Canvas/Help Footer/Help").GetComponent<TMP_Text>();
             GameObject card = UiMenu.Front.Current;
-            JsonUtility.FromJsonOverwrite("{\"hidesSelectionOnTouch\":true,\"helpText\":\"札の説明\"}",
-                card.GetComponentInParent<UiSelectableFeel>());
+            var feel = card.GetComponentInParent<UiSelectableFeel>();
+            JsonUtility.FromJsonOverwrite("{\"hidesSelectionOnTouch\":true,\"helpText\":\"札の説明\"}", feel);
             yield return null;
             Assert.That(help.text, Is.EqualTo("札の説明"));
 
             yield return ConnectTouchscreen();
             yield return Tap(EmptyPoint());
             Assert.That(help.text, Is.Empty);
-            input.BeginTouch(1, ScreenPoint(card, 0.5f), queueEventOnly: true, screen: touch);
-            yield return WaitUntil(() => help.text == "札の説明");
-            input.EndTouch(1, EmptyPoint(), queueEventOnly: true, screen: touch);
-            yield return WaitUntil(() => help.text.Length == 0);
+            foreach (bool looksLocked in new[] { false, true })
+            {
+                feel.LooksLocked = looksLocked;
+                input.BeginTouch(1, ScreenPoint(card, 0.5f), queueEventOnly: true, screen: touch);
+                yield return WaitUntil(() => help.text == "札の説明");
+                input.EndTouch(1, EmptyPoint(), queueEventOnly: true, screen: touch);
+                yield return WaitUntil(() => help.text.Length == 0);
+            }
         }
     }
 }

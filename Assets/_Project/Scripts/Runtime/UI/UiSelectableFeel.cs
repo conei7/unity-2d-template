@@ -115,7 +115,8 @@ namespace Unity2DTemplate
 
             wasPressable = LooksPressable;
             bool selected = LooksSelected;
-            bool pressed = held || Time.unscaledTime < pressedUntil;
+            // 薄く見せた物は、押さえても縮まない。押さえている間、説明は出す。
+            bool pressed = (held && LooksPressable) || Time.unscaledTime < pressedUntil;
             float goal = pressed ? pressedScale : selected ? selectedScale : 1f;
             float step = Time.unscaledDeltaTime / changeSeconds;
             scale = Mathf.MoveTowards(scale, goal, step * (selectedScale - pressedScale));
@@ -154,7 +155,7 @@ namespace Unity2DTemplate
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            held = IsLeftButton(eventData) && selectable != null && LooksPressable;
+            held = IsLeftButton(eventData) && selectable != null && selectable.IsInteractable();
         }
 
         public void OnPointerUp(PointerEventData eventData)

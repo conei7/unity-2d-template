@@ -196,7 +196,8 @@ Web版の読み込み中のページも、書き出すと同じ色になりま�
 - `Gauge`：体力や残り時間のゲージ。コードから`Slider`の`value`を0〜1で変える。
   中の`Fill`の`ThemedColor`に`SetSelectedAmount(1f)`を呼ぶと、危険の色になる。
   ボタンや札の中に置くときは`Changes When Selected`をオフにする。
-  オンのままだと、選んだだけで危険の色になる
+  オンのままだと、選んだだけで危険の色になる。
+  危険の色も使うゲージは、ボタンの中ではなく隣に置く
 - `TouchPad`：スマホの画面に出すスティックとボタン
 - `FloatingTexts`：ボタンや文字の上に「+100」などを出す
 - `ScreenFader`：シーンを替えるときのフェード
@@ -233,6 +234,8 @@ Web版の読み込み中のページも、書き出すと同じ色になりま�
   - 縦に並べる：`Content`の`Spacing`を24にする
   - 格子にする：`Vertical Layout Group`を消して`Grid Layout Group`を付ける。
     幅200の札なら5列まで。7列なら`ScrollList`の幅を1584にする
+  - 文だけを並べる：下のボタンが2つ以上なら`Horizontal Layout Group`で横に並べる。
+    縦だと、上下キーで選択も一緒に動く
 - 遊んでいる間に出すボタンは`UiMenu`の外に置きます。
   中に置くと、ジャンプなどのキーでも押されてしまいます。
   外のボタンをキーとゲームパッドでも押せるようにするには`UiShortcut`を付けます。
@@ -840,6 +843,7 @@ Unityが書き出しのために足したものなので、元に戻してかま
 
 光のにじみ（Bloom）などの後処理は、使わないものを書き出しのときに外します。
 使うときは Volume Profile を`Assets/`に作り、その中で強さを0より大きくします。
+Main Camera の`Post Processing`もオンにします。
 コードだけで足した効果は、書き出したゲームに出ません。
 
 メニューや文字は画面の大きさに合わせて縮みます。
@@ -858,6 +862,7 @@ Unityが書き出しのために足したものなので、元に戻してかま
 
 - 書き出したフォルダの`index.html`を直接開いても動きません。
   手元で試すときは`Build And Run`で開きます。
+  書き出したものをそのまま開くコマンドは[AGENTS.md](../AGENTS.md)の「書き出し」にあります。
 - 圧縮はGzipにしてあります。[unityroom](https://unityroom.com/)はこのまま送れます。
 - GitHub Pagesのように圧縮の設定を変えられない所もあります。
   その場合は`Player > Publishing Settings`を開きます。
@@ -888,6 +893,13 @@ PlayModeを実行すると、全部の画面の写真が`Logs/Screens/`に残り
 
 ```csharp
 yield return TakePictures("stage1", AssertOnScreen);
+```
+
+遊びを通しで流すテストでは、初めに1コマの長さを決めます。
+パソコンの速さが変わっても同じ動きになり、待つ時間も短くなります。テストが終わると元へ戻ります。
+
+```csharp
+Time.captureDeltaTime = 1f / 60f;
 ```
 
 `Game`の`Placeholder`を消したら、`GamePlaceholderTests.cs`も消します。

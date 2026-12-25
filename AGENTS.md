@@ -116,6 +116,7 @@ GUIDE は次の節だけ読めば足りる。
 - スプライトには光が当たらない。光を使うなら GUIDE の「2Dの光」のとおりに変える。
 - Bloom などの後処理は、`Assets/`にファイルで作った Volume Profile に足す。強さは0より大きくして保存する。
   シーンの中だけに作ったものやコードで足したものは、書き出したゲームで消える。
+  Main Camera の`Post Processing`もオンにする。
 - シーン・プレハブ・アセットのファイルを文字として書き換えない。Unity Editor か MCP for Unity で編集して保存する。
   操作を決める`InputSystem_Actions.inputactions`は JSON なので、文字として直してよい。
 - `.meta`ファイルを消さない。ファイルを移すときは`.meta`も一緒に移す。
