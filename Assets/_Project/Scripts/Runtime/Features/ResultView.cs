@@ -26,7 +26,9 @@ namespace Unity2DTemplate.Features
         private IEnumerator Start()
         {
             double score = GameResult.Score;
-            string id = string.IsNullOrEmpty(GameResult.BestStatisticId) ? best.id : GameResult.BestStatisticId;
+            string id = !string.IsNullOrEmpty(GameResult.BestStatisticId) ? GameResult.BestStatisticId
+                : !string.IsNullOrEmpty(StageProgress.BestId) ? StageProgress.BestId
+                : best.id;
             GameProfile profile = string.IsNullOrWhiteSpace(id) ? null : GameProfile.Instance;
             bool isNewRecord = profile != null && (lowerIsBetter
                 ? profile.SetLowestPositiveStatistic(id, score)

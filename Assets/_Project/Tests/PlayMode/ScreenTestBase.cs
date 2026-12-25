@@ -151,10 +151,11 @@ namespace Unity2DTemplate.Tests.PlayMode
             }
         }
 
-        // ひな形のコードは、上の SetUp が1つずつ戻している。作品の値を足しやすい GameResult だけは、ここで一緒に戻す。
+        // ひな形のコードは、上の SetUp が1つずつ戻している。作品のテストで触る GameResult と StageProgress は、ここで一緒に戻す。
+        // その機能を消した作品でもコンパイルできるように、名前で見分ける。
         private static bool IsFromTheGame(System.Type type)
         {
-            return type.Assembly == typeof(GameTime).Assembly && (type.Name == "GameResult"
+            return type.Assembly == typeof(GameTime).Assembly && (type.Name is "GameResult" or "StageProgress"
                 || (type.Namespace != typeof(GameTime).Namespace && type.Namespace != typeof(GameProfile).Namespace));
         }
 
@@ -480,14 +481,20 @@ namespace Unity2DTemplate.Tests.PlayMode
         /// <summary>一覧のデータを、番号の付いた項目だけにする。テストが終わると元に戻る。</summary>
         protected void FillCatalog(ScriptableObject target, string nameField, int count)
         {
+            string items = string.Join(",", Enumerable.Range(1, count)
+                .Select(number => $"{{\"id\":\"test_{number}\",\"{nameField}\":\"項目{number}\"}}"));
+            ChangeCatalog(target, $"{{\"definitions\":[{items}]}}");
+        }
+
+        /// <summary>データの欄を、JSON に書いた分だけ替える。テストが終わると元に戻る。</summary>
+        protected void ChangeCatalog(ScriptableObject target, string json)
+        {
             RestoreCatalog();
             catalog = target;
             catalogBefore = JsonUtility.ToJson(target);
             // テストの途中で Play を止めても、仮の項目が残らないようにする。
             Application.quitting += RestoreCatalog;
-            string items = string.Join(",", Enumerable.Range(1, count)
-                .Select(number => $"{{\"id\":\"test_{number}\",\"{nameField}\":\"項目{number}\"}}"));
-            JsonUtility.FromJsonOverwrite($"{{\"definitions\":[{items}]}}", target);
+            JsonUtility.FromJsonOverwrite(json, target);
         }
 
         protected void RestoreCatalog()

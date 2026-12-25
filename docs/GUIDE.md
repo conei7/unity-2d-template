@@ -80,6 +80,8 @@ Title ──> Game ──> Result ──> Title（タイトルへ）か、遊ん
 - `Game`：遊びを作る場所。初めは仮の文字とボタンだけがある
 - `Result`：点数と最高点
 - `Extras`：記録の一覧。統計・実績・クレジットへ進む
+- `StageSelect`：ステージを選ぶ画面。初めは使わない設定で、書き出しにも入らない。
+  [使い始め方](#ステージを選ぶ画面)
 
 ### 画面を移る
 
@@ -97,7 +99,7 @@ sceneLoader.LoadScene("Game");
 1. 近いシーンを複製して名前を変えます。
    - 遊ぶ画面：`Game.unity`。カメラ・ポーズ・遊んだ回数の記録がそろっている。
      遊びを作ったあとなら、写ってきた前の遊びの物を消す
-   - ボタンを並べる画面：`Extras.unity`。ステージ選択などに使う。
+   - ボタンを並べる画面：`Extras.unity`。
      曲が前の画面のまま続くので、ゲームから戻る画面なら`Scene Bgm`を置いて曲を入れる
 2. `File > Build Profiles`の`Scene List`に足します。
 3. 移る側のボタンの`On Click`に、新しいシーンの名前を入れます。
@@ -107,21 +109,13 @@ sceneLoader.LoadScene("Game");
 
 シーンを分けずに1つの`Game`で面を替えるときも、面ごとに`Game`を開き直します。
 開き直さないと、クリアの回数が1回しか増えません。
-面の番号を`static`で覚えてから、`SettingsMenuController`の`Retry`を呼びます。
+[ステージを選ぶ画面](#ステージを選ぶ画面)を使うなら、面の番号は自動で覚えます。
+使わないなら`static`で覚えてから、`SettingsMenuController`の`Retry`を呼びます。
 `static`の値はタイトルへ戻っても残ります。最初の面から始める所で番号を戻してください。
 UnityでPlayし直したときも残るので、`GameResult.cs`の`ResetState`と同じ形でも戻します。
 
-ステージを選ぶ画面では次のものを使います。
-
-- ステージの札：`BoxButton`
-- 並べ方：`GridLayoutGroup`。[共通プレハブ](#共通プレハブ)に設定のしかたがある
-- クリアの印：`stage_1_cleared`のようなIDの[統計](#統計実績の保存)に1を入れて残す
-- 初めに選んでおくステージ：次のどちらか
-  - 前に押した札：`UiMenu`の`Returns To Last Item`をオンにする。`Extras.unity`では初めからオン。
-    札をコードから並べるなら、1枚ずつ違う名前を付ける。`RowList.Resize`で並べると自動で付く
-  - 次に遊ぶステージ：`UiMenu`の`First`を`Start`で入れる。前に押した札よりこちらが選ばれる。
-    「次の面へ」で続けて進めるゲームではこちらを使う
-- ステージごとの記録：[点数を結果の画面へ渡す](#点数を結果の画面へ渡す)
+札をコードから並べる画面では、1枚ずつ違う名前を付けます。前に選んだ札を名前で探すためです。
+`RowList.Resize`で並べると自動で付きます。
 
 何も無いシーンから画面を作るときは、`Extras.unity`から次の3つを写します。
 音を聞く設定と、画面に合わせて縮む設定が付いているためです。
@@ -138,6 +132,68 @@ UnityでPlayし直したときも残るので、`GameResult.cs`の`ResetState`�
 - `SettingsMenu.prefab`：設定。遊ぶ画面には代わりに`PauseMenu.prefab`を置く
 
 `AudioManager`と`GameProfile`はシーンが替わっても残ります。2つ目は自分で消えるので、全部のシーンに置いてかまいません。
+
+### ステージを選ぶ画面
+
+`Tools > Unity 2D Template > ステージを選ぶ画面を使う`を押すと使い始めます。
+`Title`の「はじめる」が`StageSelect`へ進むようになり、`Scene List`にも入ります。
+
+ステージは`Data/Features/StageCatalog.asset`の`Stages`に並べます。初めは仮の10個です。
+
+- `Id`：記録を残すときの名前。公開したあとは変えない。並べ替えても記録は入れ替わらない
+- `Label`：選んだときに画面の下へ出す名前。空なら「ステージ 1」のように出る
+- `Scene`：ステージごとにシーンを分けるときだけ書く。空なら`Game`を開く
+
+`Game`では番号を見て、ステージの中身を並べます。番号は1から数えます。
+
+```csharp
+[SerializeField] private StageData[] stages;  // 自分で作ったデータ。StageCatalogと同じ順に並べる
+
+private void Awake()
+{
+    StageData stage = stages[StageProgress.Number - 1];
+}
+```
+
+クリアしたら`Game Session Statistics`の`CompleteSession()`を呼びます。次のステージが開きます。
+`Game Session Statistics`を外したなら`StageProgress.Clear()`を呼びます。
+
+次のことは自動です。
+
+- 札に番号・クリアの印・最高点が出る。まだ遊べないステージは薄くなる
+- 結果の画面に「次のステージ」と「ステージを選ぶ」が出る。「タイトルへ」は隠れる
+- ポーズの「タイトルへ戻る」が「ステージを選ぶ」に替わる
+- 結果の画面へ進むと、点数がステージごとに残る。渡し方は1つのゲームと同じで、`GameResult.Set(score)`だけでよい
+
+`StageCatalog`では次のことも決めます。
+
+- `Open At Once`：まだクリアしていないステージを、いくつまで遊べるか。
+  1なら順番に開く。2にすると、難しいステージを1つ飛ばせる。
+  ステージの数より大きくすると、初めから全部遊べる
+- `Best`：札に出す記録の名前と見せ方。`Result View`の`Best`と同じにする。
+  違うとEditModeのテストが失敗する。記録を残さないなら、両方の`Id`を空にする
+
+使い始めたら、次のものも合わせて直します。
+
+- `Title`の`Best Score`と、`StatisticsCatalog.asset`の`high_score`を消す
+- [「最速クリア」](#統計実績の保存)を消す
+- 札の見た目は`Prefabs/UI/StageCard.prefab`で変える
+- 選ぶ画面に曲を付けるなら、`StageSelect`の`Scene Bgm`に入れる
+
+`Game`から直接Playすると、番号は1になります。クリアしてもステージの記録は残りません。
+ほかのステージを試すときは、`Title`か`StageSelect`からPlayします。
+`Open At Once`をステージの数より大きくしておくと、後ろのステージもすぐ選べます。試し終えたら戻します。
+
+自分のPlayModeのテストでは、次のようにステージを決めてから開きます。決めないと、いつも1番を調べます。
+
+```csharp
+var stages = UnityEditor.AssetDatabase.LoadAssetAtPath<StageCatalog>(
+    "Assets/_Project/Data/Features/StageCatalog.asset");
+yield return Open(StageProgress.Choose(stages, 3));  // 3番のステージ
+yield return WaitForPlay();
+```
+
+使わないゲームでは、そのままにしておけます。書き出したゲームには入りません。
 
 ### 遊びの画面で空けておく所
 
@@ -372,7 +428,8 @@ private IEnumerator Finish()
 - 時間を競う：点数の代わりに秒数を渡し、`Best`の`Format`を`Duration`にする
 - 手数や時間が少ないほどよい：`Lower Is Better`をオンにする
 - 見出しの「点数」を変える：`Score Label`の文字を「時間」や「手数」にする
-- ステージ別に残す：統計の ID も渡す。例：`GameResult.Set(score, "stage_1_best")`。
+- ステージ別に残す：[ステージを選ぶ画面](#ステージを選ぶ画面)を使うなら自動で分かれる。
+  自分で分けるなら統計の ID も渡す。例：`GameResult.Set(score, "stage_1_best")`。
   `Best`の`Id`は空にする。渡し忘れたときに、記録が出ないので気づける。
   渡すIDは`StatisticsCatalog.asset`にも足す。書き間違えてもエラーは出ず、統計の画面に並ばないだけになる
 - 残さない：`Best`の`Id`を空にする
@@ -794,7 +851,7 @@ IDを変えると前の記録とつながらなくなります。名前や説明
 | 統計の画面 | `Statistics`、`Extras`の`Statistics Button`、`Title`の`Best Score` | `StatisticsCatalog.asset`、名前が`Statistic`で始まる`.cs`（`StatisticDefinition.cs`は残す）、`ListRow.prefab` | `StatisticsTests`、`StatisticsCatalogTests` |
 | 実績 | `Achievements`、`Extras`の`Achievements Button`、`SettingsMenu.prefab`の`Achievement Toast`と、一番上に付いた`AchievementToastView` | `AchievementCatalog.asset`、名前が`Achievement`で始まる4つの`.cs`、`AchievementRow.prefab` | `AchievementsTests`、`AchievementCatalogTests` |
 | 記録の画面ぜんぶ | 上の2つと`Extras`、`Credits`、`Title`の`Records Button` | 上の2つと`CreditsCatalog.asset`、名前が`Credit`で始まる3つの`.cs`、`CreditSection.prefab` | 上の2つと`RecordScreensTests` |
-| 結果の画面 | `Result`、`Game`の`Placeholder` | `GameResult.cs`、`ResultView.cs` | `ResultTests`、`GamePlaceholderTests` |
+| 結果の画面 | `Result`、`Game`の`Placeholder` | `GameResult.cs`、`ResultView.cs` | `ResultTests`、`GamePlaceholderTests`、`StageSelectTests` |
 
 - 実績を外したら、`Game Session Statistics`の実績のID2つも空にします。
 - クレジットの画面を外したら、フォントとひな形の行をほかの場所に書きます。
@@ -802,6 +859,10 @@ IDを変えると前の記録とつながらなくなります。名前や説明
   `SetHighestStatistic("high_score", score)`を自分で呼びます。
   呼ばないなら`StatisticsCatalog.asset`の`high_score`と、`Title`の`Best Score`も消します。
 - 結果を`Game`の中に出すなら、[負けたとき](#負けたとき)と同じ窓を作ります。
+- [ステージを選ぶ画面](#ステージを選ぶ画面)を使うゲームで結果の画面を外すなら、次のように作ります。
+  - 記録は`"high_score"`の代わりに`StageProgress.BestId`へ残す。札に出る
+  - クリアの窓のボタンに`StageButton`を付け、`Role`を「次のステージへ」にする
+  - `CompleteSession()`を呼んでから窓を開く。逆にすると「次のステージ」が出ない
 
 ## 日本語フォント
 

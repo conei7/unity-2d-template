@@ -39,7 +39,7 @@ namespace Unity2DTemplate.Features
             }
         }
 
-        /// <summary>クリアの回数と最速の時間を残す。クリアしたらすぐに1回だけ呼ぶ。</summary>
+        /// <summary>クリアの回数と最速の時間を残す。ステージを選んで遊んでいるなら、次のステージも開く。クリアしたらすぐに1回だけ呼ぶ。</summary>
         public void CompleteSession()
         {
             if (completed || GameProfile.Instance == null)
@@ -48,6 +48,7 @@ namespace Unity2DTemplate.Features
             }
 
             completed = true;
+            StageProgress.Clear();
             CommitPlayTime();
             GameProfile.Instance.AddStatistic(clearsStatisticId, 1d);
             GameProfile.Instance.SetLowestPositiveStatistic(bestClearTimeStatisticId, elapsedSeconds);

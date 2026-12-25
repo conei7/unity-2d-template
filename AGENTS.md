@@ -53,10 +53,10 @@ GUIDE は次の節だけ読めば足りる。
 | --- | --- |
 | 画面を移る | `Scene Loader`の`LoadScene("Game")` |
 | 点数を結果へ渡す | `GameResult.Set(score);`のあと`LoadScene("Result")`。最高点は自動で残る |
-| 手数や時間を競う、ステージごとに記録を分ける | `Result View`の`Best`と`Lower Is Better`、`GameResult.Set(score, id)`。`StatisticsCatalog`の同じ ID も合わせる。GUIDE の「点数を結果の画面へ渡す」 |
+| 手数や時間を競う | `Result View`の`Best`と`Lower Is Better`。`StatisticsCatalog`の同じ ID も合わせる。難しさなどで記録を分けるなら`GameResult.Set(score, id)`。ステージごとの記録には使わない。GUIDE の「点数を結果の画面へ渡す」 |
 | 負けたときに、その場でやり直せる窓を出す | `Prefabs/UI/ChoicePanel.prefab`を`Game`の`UI Canvas`に置き、付いている`UiPanelFade`の`Open()`を呼ぶ。GUIDE の「負けたとき」 |
 | 1つ前のシーンへ戻る | `Scene Loader`の`LoadPreviousScene("Game")`。結果の「もう一回」に入れてある。前のシーンが分からないときだけ`Game`を開く |
-| ステージを選ぶ画面を作る | `Extras.unity`を複製する。GUIDE の「新しいシーンを作る」 |
+| ステージのあるゲームにする | Editor で`Unity2DTemplate.Editor.StageSelectMenu.Use()`を呼ぶ。`StageCatalog`に並べたステージが札になり、`Game`では`StageProgress.Number`（1から）で中身を分ける。クリアしたら`CompleteSession()`を呼ぶと次が開く。記録はステージごとに自動で分かれるので`GameResult.Set(score)`でよい。`StageCatalog`の`Best`は`Result View`の`Best`と同じにする。GUIDE の「ステージを選ぶ画面」 |
 | ポーズ中か調べる | `GameTime.IsPaused` |
 | 強化を選ぶ間などにゲームを止める | `GameTime.SetPaused(true)`。終わったら`false`にする。選ぶ窓は`ChoicePanel.prefab`で作る |
 | ヒットストップ、スロー | `GameTime.HitStop(seconds)`、`GameTime.Speed` |
@@ -89,7 +89,7 @@ GUIDE は次の節だけ読めば足りる。
 | はい・いいえを聞く | `SettingsMenu`（`Game`では`PauseMenu`）の中の`Confirmation Dialog`の`Show(title, body, onYes)`。記録を消すボタンは`Game`に置かない |
 | 設定を変える、ポーズを変える | 設定は`SettingsMenu.prefab`。ポーズはそのバリアントの`PauseMenu.prefab` |
 | 結果などを見せる間、ポーズを止める | `SettingsMenuController`の`CanOpen`を`false`にする |
-| ポーズから別のシーンへ移る | `SettingsMenuController`の`LeaveTo("StageSelect")`をボタンの On Click から呼ぶ。ボタンは`PauseMenu.prefab`の`Buttons`で、「つづける」の左に足す |
+| ポーズから別のシーンへ移る | `SettingsMenuController`の`LeaveTo("Shop")`をボタンの On Click から呼ぶ。ボタンは`PauseMenu.prefab`の`Buttons`で、「つづける」の左に足す |
 | ボタンや行を置く | `Assets/_Project/Prefabs/UI/`のプレハブ。縦に並べるボタンは`MenuButton`、横に並べるボタンやステージの札は`BoxButton`。絵や文字は中の`Visual`へ足す。文字は`Label`を複製する。新しく作ると、選んだときに読めなくなる |
 | 遊んでいる間に出すボタンを、キーとゲームパッドでも押せるようにする | ボタンに`UiShortcut`を付け、`InputSystem_Actions`に足した操作を`Player/Undo`のように書く |
 | 選んだ項目の説明を画面の下に出す | ボタンに付いた`UiSelectableFeel`の`Help Text`。中身が変わる札にはコードから`HelpText`を入れる。指では触るまで出ず、離すと決まる。選ぶのに要ることは札の中にも書く |
@@ -103,7 +103,7 @@ GUIDE は次の節だけ読めば足りる。
 - クリアの印のように見せない記録の ID は、データへ足さない。足すと統計の画面に並ぶ。
 - クリアの無いゲームでは`CompleteSession()`を呼ばない。
 - 使わない統計と実績は、データと`Game Session Statistics`の欄の両方から ID を消す。「最速クリア」は、ステージのあるゲーム・時間を競うゲーム・決めた時間を生き残るゲームでは消す。
-- 次のものは無い。要るなら作る：自機を追うカメラ、ステージ選択、曲、ほかの言葉。
+- 次のものは無い。要るなら作る：自機を追うカメラ、曲、ほかの言葉。
   キー割り当ての変更、複数のセーブ、文字の入力欄、縦長の画面も無い。
 
 ## 守ること
